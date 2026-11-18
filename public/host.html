@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
     <link rel="stylesheet" href="css/app.css">
 </head>
 
@@ -13,10 +14,15 @@
         <p class="eyebrow">모두의 벨</p>
         <h1>호스트</h1>
         <p id="status">연결 중...</p>
-        <button id="create" type="button" hidden>방 만들기</button>
+        <button id="create" class="primary" type="button" hidden>방 만들기</button>
         <section id="room" hidden>
             <p class="code-label">방 코드</p>
             <p id="code" class="code"></p>
+            <button id="start" class="primary" type="button" hidden>문제 시작</button>
+            <section id="question" hidden>
+                <p id="timer" class="timer"></p>
+                <p id="prompt" class="prompt"></p>
+            </section>
             <h2>참가자 <span id="count">0</span></h2>
             <ul id="players"></ul>
         </section>

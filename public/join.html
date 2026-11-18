@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>참가</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
     <link rel="stylesheet" href="css/app.css">
 </head>
 
@@ -19,12 +20,20 @@
             <label for="nickname-input">닉네임
                 <input id="nickname-input" name="nickname" maxlength="16" autocomplete="nickname" required>
             </label>
-            <button id="join" type="submit">입장</button>
+            <button id="join" class="primary" type="submit">입장하기</button>
             <p id="status"></p>
         </form>
         <section id="waiting" class="waiting" hidden>
             <strong id="welcome"></strong>
-            <p>큰 화면을 봐 주세요.</p>
+            <p id="look-up">큰 화면을 봐 주세요.</p>
+        </section>
+        <section id="answer" hidden>
+            <p id="player-prompt" class="prompt"></p>
+            <div class="ox">
+                <button id="answer-o" type="button">O</button>
+                <button id="answer-x" type="button">X</button>
+            </div>
+            <p id="answer-status"></p>
         </section>
     </main>
     <script type="module" src="js/join.js"></script>

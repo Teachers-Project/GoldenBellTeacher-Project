@@ -4,12 +4,20 @@ import {
     collection,
     doc,
     getDoc,
+    getDocs,
     getFirestore,
     onSnapshot,
     serverTimestamp,
-    setDoc
+    setDoc,
+    updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { CODE_ALPHABET, firebaseConfig } from "./config.js";
+import { loadFirstQuestion } from "./first-question.js";
+
+// 학생 화면이 불러오는 문제 파일에는 정답을 넣지 않는다.
+const ANSWER_KEY = {
+    q1: "O"
+};
 
 const ROOM_KEY = "goldenbell.hostRoomCode";
 const status = document.getElementById("status");
@@ -18,11 +26,26 @@ const roomSection = document.getElementById("room");
 const codeText = document.getElementById("code");
 const countText = document.getElementById("count");
 const playerList = document.getElementById("players");
+const startButton = document.getElementById("start");
+const questionSection = document.getElementById("question");
+const timerText = document.getElementById("timer");
+const promptText = document.getElementById("prompt");
 
 const auth = getAuth(initializeApp(firebaseConfig));
 const db = getFirestore(auth.app);
 let hostUid = null;
+let roomCode = null;
 let stopPlayers = null;
+let stopRoom = null;
+let stopAnswers = null;
+let stopResults = null;
+let stopTimer = null;
+let playerDocs = [];
+let answerDocs = [];
+let resultsById = new Map();
+let firstQuestion = null;
+let scoreTask = null;
+let scoredQuestionId = null;
 
 function showStatus(message, isError = false) {
     status.hidden = false;
@@ -36,16 +59,19 @@ function makeCode() {
     return Array.from(values, (value) => CODE_ALPHABET[value % CODE_ALPHABET.length]).join("");
 }
 
-function renderPlayers(snapshot) {
-    const names = snapshot.docs
-        .map((player) => player.data().nickname)
-        .filter((nickname) => typeof nickname === "string" && nickname.length > 0)
-        .sort((left, right) => left.localeCompare(right, "ko"));
+function renderPlayers() {
+    const players = playerDocs
+        .map((player) => ({
+            id: player.id,
+            nickname: player.data().nickname
+        }))
+        .filter((player) => typeof player.nickname === "string" && player.nickname.length > 0)
+        .sort((left, right) => left.nickname.localeCompare(right.nickname, "ko"));
 
-    countText.textContent = String(names.length);
+    countText.textContent = String(players.length);
     playerList.replaceChildren();
 
-    if (names.length === 0) {
+    if (players.length === 0) {
         const item = document.createElement("li");
         item.className = "empty";
         item.textContent = "아직 참가자가 없습니다";
@@ -53,27 +79,162 @@ function renderPlayers(snapshot) {
         return;
     }
 
-    names.forEach((nickname) => {
+    players.forEach((player) => {
         const item = document.createElement("li");
-        item.textContent = nickname;
+        item.textContent = player.nickname;
+        const result = resultsById.get(player.id);
+        const stateLabel = result
+            ? (result.correct ? `정답 ${result.points}점` : "오답")
+            : (answerDocs.some((answer) => answer.id === player.id) ? "답 냄" : "");
+        if (stateLabel) {
+            const state = document.createElement("span");
+            state.className = "player-state";
+            state.textContent = stateLabel;
+            item.append(state);
+        }
         playerList.append(item);
     });
 }
 
 function watchPlayers(code) {
     stopPlayers?.();
-    stopPlayers = onSnapshot(collection(db, "rooms", code, "players"), renderPlayers, (error) => {
+    stopPlayers = onSnapshot(collection(db, "rooms", code, "players"), (snapshot) => {
+        playerDocs = snapshot.docs;
+        renderPlayers();
+    }, (error) => {
+        showStatus(toKoreanError(error), true);
+    });
+}
+
+function watchAnswers(code) {
+    stopAnswers?.();
+    stopAnswers = onSnapshot(collection(db, "rooms", code, "answers"), (snapshot) => {
+        answerDocs = snapshot.docs;
+        renderPlayers();
+    }, (error) => {
+        showStatus(toKoreanError(error), true);
+    });
+}
+
+function watchResults(code) {
+    stopResults?.();
+    stopResults = onSnapshot(collection(db, "rooms", code, "results"), (snapshot) => {
+        resultsById = new Map(snapshot.docs.map((result) => [result.id, result.data()]));
+        renderPlayers();
+    }, (error) => {
+        showStatus(toKoreanError(error), true);
+    });
+}
+
+function speedPoints(room, answer) {
+    const maxPoints = firstQuestion?.points || 1000;
+    if (!firstQuestion?.speedBonus) {
+        return maxPoints;
+    }
+    const limitMs = room.timeLimitSec * 1000;
+    const elapsed = answer.answeredAt.toMillis() - room.startedAt.toMillis();
+    const ratio = Math.min(1, Math.max(0, 1 - elapsed / limitMs));
+    return Math.round(100 + (maxPoints - 100) * ratio);
+}
+
+async function writeScores(room) {
+    const key = ANSWER_KEY[room.questionId];
+    if (!key) {
+        return;
+    }
+    const snapshot = await getDocs(collection(db, "rooms", roomCode, "answers"));
+    if (snapshot.docs.some((answer) => !answer.data().answeredAt?.toMillis)) {
+        return;
+    }
+    const answers = new Map(snapshot.docs.map((answer) => [answer.id, answer.data()]));
+    await Promise.all(playerDocs.map((player) => {
+        const answer = answers.get(player.id);
+        const correct = answer?.questionId === room.questionId && answer?.choice === key;
+        return setDoc(doc(db, "rooms", roomCode, "results", player.id), {
+            correct,
+            points: correct ? speedPoints(room, answer) : 0
+        });
+    }));
+    scoredQuestionId = room.questionId;
+}
+
+function scoreQuestion(room) {
+    if (scoreTask || scoredQuestionId === room.questionId || remainingSeconds(room.startedAt, room.timeLimitSec) > 0) {
+        return;
+    }
+    scoreTask = writeScores(room)
+        .catch((error) => showStatus(toKoreanError(error), true))
+        .finally(() => {
+            scoreTask = null;
+        });
+}
+
+function remainingSeconds(startedAt, timeLimitSec) {
+    const deadline = startedAt.toMillis() + timeLimitSec * 1000;
+    return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+}
+
+function showQuestion(room) {
+    startButton.hidden = true;
+    questionSection.hidden = false;
+    promptText.textContent = firstQuestion.prompt;
+    const paint = () => {
+        const left = remainingSeconds(room.startedAt, room.timeLimitSec);
+        timerText.textContent = String(left);
+        if (left === 0) {
+            scoreQuestion(room);
+        }
+    };
+    stopTimer?.();
+    paint();
+    stopTimer = setInterval(paint, 200);
+}
+
+function watchRoom(code) {
+    stopRoom?.();
+    stopRoom = onSnapshot(doc(db, "rooms", code), async (snapshot) => {
+        const room = snapshot.data();
+        if (room?.phase !== "question" || !room.startedAt) {
+            startButton.hidden = false;
+            questionSection.hidden = true;
+            return;
+        }
+        firstQuestion = firstQuestion || await loadFirstQuestion();
+        showQuestion(room);
+    }, (error) => {
         showStatus(toKoreanError(error), true);
     });
 }
 
 function showRoom(code) {
+    roomCode = code;
     localStorage.setItem(ROOM_KEY, code);
     codeText.textContent = code;
     createButton.hidden = true;
     status.hidden = true;
     roomSection.hidden = false;
     watchPlayers(code);
+    watchAnswers(code);
+    watchResults(code);
+    watchRoom(code);
+}
+
+async function startQuestion() {
+    startButton.disabled = true;
+    try {
+        firstQuestion = await loadFirstQuestion();
+        await updateDoc(doc(db, "rooms", roomCode), {
+            phase: "question",
+            questionId: firstQuestion.id,
+            questionType: firstQuestion.type,
+            prompt: firstQuestion.prompt,
+            timeLimitSec: firstQuestion.timeLimitSec,
+            startedAt: serverTimestamp()
+        });
+    } catch (error) {
+        showStatus(toKoreanError(error), true);
+        startButton.disabled = false;
+    }
 }
 
 async function createRoom() {
@@ -156,4 +317,8 @@ onAuthStateChanged(auth, async (user) => {
 
 createButton.addEventListener("click", () => {
     createRoom();
+});
+
+startButton.addEventListener("click", () => {
+    startQuestion();
 });

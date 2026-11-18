@@ -1,0 +1,28 @@
+[
+  {
+    "id": "q1",
+    "mode": "speed",
+    "type": "ox",
+    "prompt": "예시 문제. 담임은 수업 시작 전에 출석을 확인한다"
+  },
+  {
+    "id": "q2",
+    "mode": "goldenbell",
+    "type": "choice",
+    "prompt": "예시 문제. 학교에서 가정으로 보내는 안내 문서는?",
+    "choices": ["가정통신문", "수행평가", "창의적 체험활동", "학교생활기록부"]
+  },
+  {
+    "id": "q3",
+    "mode": "speed",
+    "type": "short",
+    "prompt": "예시 단답. 학생의 출결과 상담 내용을 적는 학교 문서는?"
+  },
+  {
+    "id": "q4",
+    "mode": "balance",
+    "type": "balance",
+    "prompt": "예시 밸런스. 어느 쪽에 더 가까운가?",
+    "choices": ["방학 없는 담임", "수업 없는 부장"]
+  }
+]

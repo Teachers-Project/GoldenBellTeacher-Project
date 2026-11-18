@@ -37,6 +37,37 @@ service cloud.firestore {
           && (request.auth.uid == playerId
             || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
       }
+
+      // 참가자는 이번 문제의 자기 답만 한 번 쓴다. 문제 문장과 정답은 방에 없다.
+      match /answers/{playerId} {
+        allow read: if request.auth != null
+          && (request.auth.uid == playerId
+            || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
+
+        allow create: if request.auth != null
+          && request.auth.uid == playerId
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.phase == "question"
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "ox"
+          && request.resource.data.questionId == get(/databases/$(database)/documents/rooms/$(roomId)).data.questionId
+          && request.resource.data.choice in ["O", "X"]
+          && request.resource.data.answeredAt is timestamp
+          && request.resource.data.keys().hasOnly(["questionId", "choice", "answeredAt"]);
+      }
+
+      // 채점 결과만 저장한다. 정답 글자는 넣지 않는다.
+      match /results/{playerId} {
+        allow read: if request.auth != null
+          && (request.auth.uid == playerId
+            || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
+
+        allow create, update: if request.auth != null
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid
+          && request.resource.data.correct is bool
+          && request.resource.data.points is int
+          && request.resource.data.points >= 0
+          && request.resource.data.points <= 1000
+          && request.resource.data.keys().hasOnly(["correct", "points"]);
+      }
     }
   }
 }

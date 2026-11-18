@@ -1,0 +1,39 @@
+{
+  "id": "picnic-2026",
+  "title": "야유회",
+  "showRanking": true,
+  "teamMode": "solo",
+  "teamCount": 0,
+  "stages": [
+    {
+      "mode": "speed",
+      "questionIds": ["q1", "q3"],
+      "rules": {
+        "timeLimitSec": 15,
+        "points": 1000,
+        "speedBonus": true
+      }
+    },
+    {
+      "mode": "roulette",
+      "missionIds": ["m1"],
+      "rules": {}
+    },
+    {
+      "mode": "coop-tap",
+      "rules": {
+        "timeLimitSec": 20,
+        "targetCount": 100
+      }
+    },
+    {
+      "mode": "goldenbell",
+      "questionIds": ["q2"],
+      "rules": {
+        "timeLimitSec": 20,
+        "elimination": true,
+        "reviveCount": 1
+      }
+    }
+  ]
+}

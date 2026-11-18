@@ -1,7 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
+import { loadQuestionPrompt } from "./first-question.js";
 
 const JOIN_KEY = "goldenbell.join";
 const form = document.getElementById("join-form");
@@ -11,11 +12,25 @@ const joinButton = document.getElementById("join");
 const status = document.getElementById("status");
 const waiting = document.getElementById("waiting");
 const welcome = document.getElementById("welcome");
+const lookUp = document.getElementById("look-up");
+const answerSection = document.getElementById("answer");
+const playerPrompt = document.getElementById("player-prompt");
+const answerO = document.getElementById("answer-o");
+const answerX = document.getElementById("answer-x");
+const answerStatus = document.getElementById("answer-status");
 
 const auth = getAuth(initializeApp(firebaseConfig));
 const db = getFirestore(auth.app);
 let currentUser = null;
 let pendingJoin = null;
+let joinedCode = null;
+let activeQuestion = null;
+let stopRoom = null;
+let stopOwnAnswer = null;
+let stopAnswerTimer = null;
+let hasAnswered = false;
+let resultLabel = "";
+let stopOwnResult = null;
 
 function showStatus(message, isError = false) {
     status.hidden = message.length === 0;
@@ -23,10 +38,116 @@ function showStatus(message, isError = false) {
     status.classList.toggle("error", isError);
 }
 
+function showAnswerMessage(message) {
+    if (resultLabel && message !== resultLabel) {
+        return;
+    }
+    answerO.hidden = true;
+    answerX.hidden = true;
+    answerStatus.hidden = false;
+    answerStatus.textContent = message;
+}
+
+function watchOwnResult(code) {
+    stopOwnResult?.();
+    stopOwnResult = onSnapshot(doc(db, "rooms", code, "results", currentUser.uid), (snapshot) => {
+        if (!snapshot.exists()) {
+            return;
+        }
+        resultLabel = snapshot.data().correct ? "정답" : "오답";
+        showAnswerMessage(resultLabel);
+    });
+}
+
+function showOxButtons(question) {
+    activeQuestion = question;
+    playerPrompt.textContent = question.prompt;
+    lookUp.hidden = true;
+    answerSection.hidden = false;
+    if (hasAnswered) {
+        showAnswerMessage("답을 냈습니다.");
+        return;
+    }
+    const remaining = question.deadline - Date.now();
+    if (remaining <= 0) {
+        showAnswerMessage("시간이 끝났습니다.");
+        return;
+    }
+    answerO.hidden = false;
+    answerX.hidden = false;
+    answerO.disabled = false;
+    answerX.disabled = false;
+    answerStatus.hidden = true;
+    stopAnswerTimer?.();
+    stopAnswerTimer = setInterval(() => {
+        if (!activeQuestion || hasAnswered) {
+            return;
+        }
+        if (Date.now() >= activeQuestion.deadline) {
+            showAnswerMessage("시간이 끝났습니다.");
+            clearInterval(stopAnswerTimer);
+        }
+    }, 200);
+}
+
+function watchOwnAnswer(code) {
+    stopOwnAnswer?.();
+    stopOwnAnswer = onSnapshot(doc(db, "rooms", code, "answers", currentUser.uid), (snapshot) => {
+        hasAnswered = snapshot.exists();
+        if (hasAnswered && activeQuestion) {
+            showAnswerMessage("답을 냈습니다.");
+        }
+    });
+}
+
+function watchRoom(code) {
+    stopRoom?.();
+    stopRoom = onSnapshot(doc(db, "rooms", code), async (snapshot) => {
+        const room = snapshot.data();
+        if (room?.phase !== "question" || room.questionType !== "ox" || !room.startedAt) {
+            return;
+        }
+        const prompt = room.prompt || await loadQuestionPrompt(room.questionId);
+        showOxButtons({
+            questionId: room.questionId,
+            prompt,
+            deadline: room.startedAt.toMillis() + room.timeLimitSec * 1000
+        });
+    });
+}
+
 function showWaiting(code, nickname) {
+    joinedCode = code;
     form.hidden = true;
     waiting.hidden = false;
     welcome.textContent = `${code} 방에 입장했습니다. ${nickname}`;
+    watchRoom(code);
+    watchOwnAnswer(code);
+    watchOwnResult(code);
+}
+
+async function submitChoice(choice) {
+    if (!activeQuestion || hasAnswered || Date.now() >= activeQuestion.deadline) {
+        if (activeQuestion && Date.now() >= activeQuestion.deadline) {
+            showAnswerMessage("시간이 끝났습니다.");
+        }
+        return;
+    }
+    answerO.disabled = true;
+    answerX.disabled = true;
+    try {
+        await setDoc(doc(db, "rooms", joinedCode, "answers", currentUser.uid), {
+            questionId: activeQuestion.questionId,
+            choice,
+            answeredAt: serverTimestamp()
+        });
+        hasAnswered = true;
+        showAnswerMessage("답을 냈습니다.");
+    } catch (error) {
+        answerO.disabled = false;
+        answerX.disabled = false;
+        showStatus(toKoreanError(error), true);
+    }
 }
 
 async function joinRoom(code, nickname) {
@@ -56,6 +177,14 @@ function toKoreanError(error) {
     }
     return "연결에 실패했습니다. 인터넷 연결을 확인해 주세요.";
 }
+
+answerO.addEventListener("click", () => {
+    submitChoice("O");
+});
+
+answerX.addEventListener("click", () => {
+    submitChoice("X");
+});
 
 codeInput.addEventListener("input", () => {
     codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
