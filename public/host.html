@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>호스트</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+    <main>
+        <p class="eyebrow">모두의 벨</p>
+        <h1>호스트</h1>
+        <p id="status">연결 중...</p>
+        <button id="create" type="button" hidden>방 만들기</button>
+        <section id="room" hidden>
+            <p class="code-label">방 코드</p>
+            <p id="code" class="code"></p>
+            <h2>참가자 <span id="count">0</span></h2>
+            <ul id="players"></ul>
+        </section>
+    </main>
+    <script type="module" src="js/host.js"></script>
+</body>
+
+</html>

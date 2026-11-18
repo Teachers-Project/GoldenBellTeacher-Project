@@ -304,4 +304,7 @@ src/main/resources/uploads/
 
 # direnv
 .envrc.local
+
+# Firebase CLI 로컬 캐시
+.firebase/
 )
