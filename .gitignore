@@ -1,0 +1,307 @@
+# =============================================================================
+# GoldenBell Teacher — Spring Boot .gitignore
+# Java 21 / Spring Boot / Spring Security / JPA / MySQL / Redis
+# 빌드 산출물, IDE 캐시, 로컬 비밀값, DB 덤프는 커밋하지 않는다.
+# 래퍼 jar(gradle-wrapper.jar)와 예시 설정(application-example.yml)은 예외로 둔다.
+# =============================================================================
+
+
+# -----------------------------------------------------------------------------
+# Java
+# -----------------------------------------------------------------------------
+*.class
+*.ctxt
+*.java~
+hs_err_pid*
+replay_pid*
+*.hprof
+*.seed
+
+
+# -----------------------------------------------------------------------------
+# 패키지 / 아카이브
+# Spring Boot 실행 jar·war는 target/ 또는 build/ 에 생기므로 추적하지 않는다.
+# Gradle Wrapper jar만 예외. 래퍼가 없으면 CI와 다른 PC에서 빌드가 깨진다.
+# -----------------------------------------------------------------------------
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+!gradle/wrapper/gradle-wrapper.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+
+# -----------------------------------------------------------------------------
+# Maven
+# -----------------------------------------------------------------------------
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+
+# -----------------------------------------------------------------------------
+# Gradle
+# -----------------------------------------------------------------------------
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Gradle 임시 잠금 / 네이티브
+.gradle-test-kit/
+
+
+# -----------------------------------------------------------------------------
+# Spring Boot / Spring
+# 공통 설정(application.yml)은 커밋한다.
+# 로컬·비밀·개인 프로필만 제외한다. 예시는 application-example.yml 로 남긴다.
+# -----------------------------------------------------------------------------
+application-local.yml
+application-local.yaml
+application-local.properties
+application-secret.yml
+application-secret.yaml
+application-secret.properties
+application-dev-local.yml
+application-dev-local.yaml
+application-dev-local.properties
+
+# 프로필별 비밀 파일. example / sample / template 은 남긴다.
+application-*-secret.yml
+application-*-secret.yaml
+application-*-secret.properties
+!application-*-secret.example.yml
+!application-*-secret.example.yaml
+!application-*-secret.example.properties
+
+# Spring Boot DevTools 재시작 클래스 캐시
+.spring-boot-devtools.properties
+spring-boot-devtools.properties
+
+# STS / Spring Tools
+.springBeans
+.sts4-cache/
+.apt_generated/
+.apt_generated_tests/
+.factorypath
+
+# Spring Shell 히스토리
+spring-shell.log
+.spring-shell/
+
+
+# -----------------------------------------------------------------------------
+# 비밀값 / 자격 증명
+# Firebase Admin SDK, 구글 서비스 계정, JWT 키, DB 비밀번호.
+# 기획상 Spring Boot는 Firestore에 Admin SDK로 접근한다.
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*.pfx
+
+secrets/
+secret/
+credentials.json
+credentials-*.json
+**/credentials.json
+serviceAccount*.json
+service-account*.json
+firebase-adminsdk*.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# 로컬에서만 쓰는 외부 설정 디렉터리
+config/local/
+config/secrets/
+
+
+# -----------------------------------------------------------------------------
+# 로그 / 임시 / 프로세스
+# -----------------------------------------------------------------------------
+logs/
+*.log
+*.log.*
+*.out
+*.err
+*.pid
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.bak
+*.orig
+
+
+# -----------------------------------------------------------------------------
+# 테스트 / 커버리지 / 정적 분석
+# -----------------------------------------------------------------------------
+surefire-reports/
+failsafe-reports/
+test-output/
+jacoco.exec
+*.exec
+coverage/
+.jacoco/
+
+# Checkstyle / SpotBugs / PMD 리포트 (빌드 산출물)
+spotbugs/
+spotbugsXml.xml
+pmd.xml
+cpd.xml
+checkstyle-result.xml
+
+
+# -----------------------------------------------------------------------------
+# MySQL / Redis 로컬 데이터
+# 스키마 예시(schema.sql, data-example.sql)는 커밋해도 된다.
+# 실제 덤프·데이터 디렉터리·바이너리 로그만 제외한다.
+# -----------------------------------------------------------------------------
+*.sql.gz
+*.dump
+dump.sql
+backup.sql
+data.sql
+mysql-data/
+mysql/data/
+redis-data/
+dump.rdb
+appendonly.aof
+appendonlydir/
+
+# Docker Compose가 만드는 이름 있는 볼륨을 바인드 마운트로 둔 경우
+docker/mysql/
+docker/redis/
+.docker/
+
+
+# -----------------------------------------------------------------------------
+# IDE — IntelliJ (기본 IDE)
+# 공유하면 좋은 것은 .idea/codeStyles, runConfigurations 정도다.
+# 개인 워크스페이스·색인·로컬 실행 설정은 제외한다.
+# -----------------------------------------------------------------------------
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# 실행 설정 중 로컬 비밀이 섞이기 쉬우므로 기본은 제외.
+# 공유할 설정만 idea/runConfigurations 같은 별도 경로에 두고 커밋한다.
+!.idea/codeStyles/
+!.idea/codeStyles/**
+
+# Eclipse / STS
+.metadata/
+.settings/
+.classpath
+.project
+bin/
+tmp/
+*.launch
+.recommenders/
+
+# VS Code / Cursor
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.example.json
+
+# NetBeans
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+nbactions.xml
+nb-configuration.xml
+
+
+# -----------------------------------------------------------------------------
+# OS
+# -----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+Desktop.ini
+
+# Windows 바로 가기 / OneDrive 임시
+*.lnk
+~$*
+
+
+# -----------------------------------------------------------------------------
+# Node / 프론트 (같은 저장소에 React 호스트·참가자 화면을 둘 때)
+# 야유회 MVP 화면은 Firebase Hosting(HTML·CSS·JS)이고,
+# 교사용 관리 화면이 이 저장소의 React로 붙을 수 있다.
+# -----------------------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+.npm/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
+dist/
+.cache/
+.parcel-cache/
+.turbo/
+*.tsbuildinfo
+.eslintcache
+.stylelintcache
+
+
+# -----------------------------------------------------------------------------
+# 업로드 / 생성 미디어
+# 교사가 올린 사진·그림, 로컬에서 만든 문제 이미지는 저장소에 넣지 않는다.
+# 견본으로 쓸 파일만 src/main/resources/samples/ 처럼 명시적으로 둔다.
+# -----------------------------------------------------------------------------
+uploads/
+upload/
+files/uploads/
+storage/local/
+src/main/resources/uploads/
+
+
+# -----------------------------------------------------------------------------
+# 기타 도구
+# -----------------------------------------------------------------------------
+# SDKMAN / jEnv / 로컬 JDK 경로 파일
+.java-version.local
+.sdkmanrc.local
+
+# direnv
+.envrc.local
+)

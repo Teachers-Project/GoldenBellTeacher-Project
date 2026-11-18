@@ -1,0 +1,22 @@
+# General Instructions
+- Always respond in Korean unless explicitly asked otherwise.
+- Keep responses clear, concise, and focused on clean, maintainable code.
+- Format inline code explanations with detailed comments directly inside code blocks.
+
+# Tech Stack & Environment
+- Primary Language: Java (Java 21)
+- Framework: Spring Boot, Spring Security, JPA/Hibernate
+- Database: MySQL, Redis
+- Frontend/UI: React (Web Canvas / Fabric.js) / Unity 2D (Mobile)
+- Architecture: RESTful API design, Layered Architecture (Controller - Service - Repository)
+
+# Coding Standards & Guidelines
+- Write self-documenting code with clear variable and function names.
+- Use DTOs for request/response bodies; do not expose domain entities directly to APIs.
+- Handle exceptions gracefully using `@RestControllerAdvice` and structured error responses.
+- Ensure security configurations utilize JWT authentication patterns correctly.
+- When generating SQL or JPA queries, consider indexing and performance optimization.
+
+# Response Guidelines
+- When providing code fixes or refactoring, explain the root cause briefly first, then show the complete or targeted code snippet with inline comments.
+- Follow SOLID principles and clean architecture best practices.
