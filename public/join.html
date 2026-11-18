@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>참가</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+
+<body>
+    <main>
+        <p class="eyebrow">모두의 벨</p>
+        <h1>참가</h1>
+        <form id="join-form">
+            <label for="code-input">방 코드
+                <input id="code-input" name="code" maxlength="4" autocomplete="off" autocapitalize="characters" required>
+            </label>
+            <label for="nickname-input">닉네임
+                <input id="nickname-input" name="nickname" maxlength="16" autocomplete="nickname" required>
+            </label>
+            <button id="join" type="submit">입장</button>
+            <p id="status"></p>
+        </form>
+        <section id="waiting" class="waiting" hidden>
+            <strong id="welcome"></strong>
+            <p>큰 화면을 봐 주세요.</p>
+        </section>
+    </main>
+    <script type="module" src="js/join.js"></script>
+</body>
+
+</html>

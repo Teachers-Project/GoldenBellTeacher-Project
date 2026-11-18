@@ -1,0 +1,157 @@
+:root {
+    color-scheme: dark;
+    --bg: #111827;
+    --card: #1f2937;
+    --text: #f9fafb;
+    --muted: #d1d5db;
+    --line: #374151;
+    --gold: #f5c542;
+    --danger: #fca5a5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+}
+
+main {
+    width: min(720px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: 48px 0 64px;
+}
+
+h1, h2, p {
+    margin: 0;
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+h1 {
+    margin-top: 8px;
+    font-size: 2rem;
+}
+
+#status,
+.hint {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+#status.error {
+    color: var(--danger);
+}
+
+button,
+.entry-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 28px;
+    min-height: 64px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--gold);
+    color: #111827;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.entry-link + .entry-link {
+    margin-left: 12px;
+}
+
+.code-label {
+    margin-top: 36px;
+    color: var(--muted);
+    font-size: 1.25rem;
+}
+
+.code {
+    margin-top: 8px;
+    font-size: clamp(4.5rem, 16vw, 8rem);
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    line-height: 1;
+    color: var(--gold);
+}
+
+h2 {
+    margin-top: 40px;
+    font-size: 1.5rem;
+}
+
+#players {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+#players li,
+.empty {
+    margin-top: 10px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    font-size: 1.6rem;
+}
+
+label {
+    display: block;
+    margin-top: 24px;
+    font-size: 1rem;
+}
+
+input {
+    width: 100%;
+    margin-top: 8px;
+    min-height: 64px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 1.5rem;
+}
+
+#code-input {
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+}
+
+.waiting {
+    margin-top: 28px;
+    padding: 24px;
+    border-radius: 16px;
+    background: var(--card);
+}
+
+.waiting strong {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--gold);
+    font-size: 1.4rem;
+}

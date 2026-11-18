@@ -1,0 +1,5 @@
+id,mode,type,prompt,choice1,choice2,choice3,choice4,answer,timeLimitSec,image
+q1,speed,ox,예시 문제. 담임은 수업 시작 전에 출석을 확인한다,,,,,O,,
+q2,goldenbell,choice,예시 문제. 학교에서 가정으로 보내는 안내 문서는?,가정통신문,수행평가,창의적 체험활동,학교생활기록부,1,,
+q3,speed,short,예시 단답. 학생의 출결과 상담 내용을 적는 학교 문서는?,,,,,학교생활기록부,,
+q4,balance,balance,예시 밸런스. 어느 쪽에 더 가까운가?,방학 없는 담임,수업 없는 부장,,,,
