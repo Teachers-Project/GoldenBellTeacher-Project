@@ -1,3 +1,5 @@
+import { questionFields } from "./round-flow.js";
+
 // 정답은 이 파일에 없다. 학생 화면은 문제 문장만 가져온다.
 let storedGameSet = null;
 let storedQuestions = null;
@@ -33,7 +35,8 @@ export async function loadQuestionPrompt(questionId) {
     return question?.prompt || "";
 }
 
-export const ROUND_SIZE = { speed: 10, goldenbell: 30 };
+// 랜덤으로 뽑을 때 한 판의 문제 수. 묶음을 고르면 묶음 문제 수가 이보다 많을 때만 잘라 쓴다.
+export const ROUND_SIZE = { speed: 10, goldenbell: 30, chosung: 10, estimate: 10, balance: 10, timer: 10 };
 
 function shuffleIds(ids) {
     const copy = [...ids];
@@ -95,10 +98,11 @@ export async function loadRound(mode, bundleId, questionIds) {
     ]);
     const stage = gameSet.stages.find((item) => item.mode === mode);
     const bundle = (gameSet.bundles || []).find((item) => item.id === bundleId);
-    const ids = questionIds?.length ? questionIds : (bundle?.questionIds || stage.questionIds);
-    const rules = bundle?.rules || stage.rules || {};
-    return ids.map((questionId, index) => {
-        const question = questions.find((item) => item.id === questionId);
+    const ids = questionIds?.length ? questionIds : (bundle?.questionIds || stage?.questionIds || []);
+    const rules = bundle?.rules || stage?.rules || {};
+    const byId = new Map(questions.map((item) => [item.id, item]));
+    // 자료에서 빠진 문제는 건너뛴다. 번호는 실제로 나오는 문제 순서대로 다시 매긴다.
+    return ids.map((questionId) => byId.get(questionId)).filter(Boolean).map((question, index) => {
         return {
             id: question.id,
             number: index + 1,
@@ -109,7 +113,9 @@ export async function loadRound(mode, bundleId, questionIds) {
             points: Number(rules.points || 0),
             speedBonus: rules.speedBonus === true,
             elimination: rules.elimination === true,
-            reviveCount: Number(rules.reviveCount || 0)
+            reviveCount: Number(rules.reviveCount || 0),
+            ...questionFields({ ...question, speedBonus: rules.speedBonus === true }),
+            ...(question.targetMs != null ? { targetMs: Number(question.targetMs) } : {})
         };
     });
 }

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261119-stage1">
+    <link rel="stylesheet" href="css/app.css?v=20261119-school">
 </head>
 
 <body class="host">
@@ -19,13 +19,26 @@
             <div class="modes">
                 <button id="audience-teacher" type="button" aria-pressed="true">교사용</button>
                 <button id="audience-student" type="button" aria-pressed="false">학생용</button>
+                <button id="audience-school" type="button" aria-pressed="false">중고등 교과</button>
             </div>
+            <label id="level-label" for="level" hidden>학교급</label>
+            <select id="level" hidden>
+                <option value="middle">중학교</option>
+                <option value="high">고등학교</option>
+            </select>
+            <label id="subject-label" for="subject" hidden>과목</label>
+            <select id="subject" hidden></select>
             <p class="code-label">모드</p>
             <div class="modes">
                 <button id="mode-speed" type="button" aria-pressed="true">속도 퀴즈</button>
                 <button id="mode-goldenbell" type="button" aria-pressed="false">골든벨</button>
                 <button id="mode-roulette" type="button" aria-pressed="false">룰렛</button>
                 <button id="mode-coop" type="button" aria-pressed="false">함께 누르기</button>
+                <button id="mode-balance" type="button" aria-pressed="false">밸런스</button>
+                <button id="mode-estimate" type="button" aria-pressed="false">어림</button>
+                <button id="mode-timer" type="button" aria-pressed="false">타이머</button>
+                <button id="mode-chosung" type="button" aria-pressed="false">초성</button>
+                <button id="mode-assign" type="button" aria-pressed="false">역할 배정</button>
             </div>
             <label id="bundle-label" for="bundle">문제 묶음</label>
             <select id="bundle"></select>
@@ -38,8 +51,16 @@
             <canvas id="qr" hidden></canvas>
             <button id="present" class="secondary" type="button">발표</button>
             <button id="reset" class="secondary" type="button">새 방</button>
-            <p id="lobby-label" class="code-label" hidden>입장 시간</p>
-            <p id="lobby-timer" class="timer" hidden></p>
+            <div id="team-tools" hidden>
+                <label for="team-count">팀</label>
+                <select id="team-count">
+                    <option value="0">혼자</option>
+                    <option value="2">2팀</option>
+                    <option value="3">3팀</option>
+                    <option value="4">4팀</option>
+                </select>
+                <button id="assign-teams" class="secondary" type="button">팀 나누기</button>
+            </div>
             <button id="start" class="primary" type="button" hidden>문제 시작</button>
             <section id="roulette" hidden>
                 <p id="roulette-wheel" class="prompt roulette-wheel"></p>
@@ -51,7 +72,14 @@
                 <p id="coop-count" class="timer">0</p>
                 <p id="coop-target" class="code-label">목표 100</p>
                 <p id="coop-clock" class="timer" hidden></p>
+                <ol id="coop-teams" class="team-list" hidden></ol>
             </section>
+            <section id="assign" hidden>
+                <h2 id="assign-title">역할 배정</h2>
+                <p id="assign-note" class="hint"></p>
+                <ul id="assign-list" class="assign-list"></ul>
+            </section>
+            <button id="deal-again" class="primary" type="button" hidden>다시 뽑기</button>
             <section id="board" hidden>
                 <h2 id="board-title">번호</h2>
                 <div id="numbers" class="numbers"></div>
@@ -61,11 +89,18 @@
                 <p id="prompt" class="prompt"></p>
                 <ol id="choices" class="choices" hidden></ol>
                 <p id="answer-reveal" class="answer-reveal" hidden></p>
+                <p id="explanation" class="prompt" hidden></p>
+                <ol id="fastest" class="fastest" hidden></ol>
+                <ul id="review-list" class="review-list" hidden></ul>
+                <p id="published" class="prompt" hidden></p>
             </section>
+            <button id="publish-answers" class="secondary" type="button" hidden>고른 답 공개</button>
             <button id="reveal" class="primary" type="button" hidden>채점</button>
             <button id="next" class="primary" type="button" hidden>다음</button>
             <button id="back-board" class="primary" type="button" hidden>번호판</button>
             <section id="ranking" hidden>
+                <h2 id="team-ranking-title" hidden>팀 순위</h2>
+                <ol id="team-ranking-list" class="team-list" hidden></ol>
                 <h2>순위</h2>
                 <ol id="ranking-list"></ol>
             </section>
@@ -75,7 +110,7 @@
             </div>
         </section>
     </main>
-    <script type="module" src="js/host.js?v=20261119-stage1b"></script>
+    <script type="module" src="js/host.js?v=20261119-score"></script>
 </body>
 
 </html>

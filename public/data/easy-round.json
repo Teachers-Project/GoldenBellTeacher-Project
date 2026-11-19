@@ -1,0 +1,63 @@
+{
+  "stages": [
+    {
+      "mode": "balance",
+      "questionIds": ["yb01", "yb02", "yb03", "yb04", "yb05", "yb06"],
+      "rules": { "timeLimitSec": 20, "points": 100 }
+    },
+    {
+      "mode": "estimate",
+      "questionIds": ["ye01", "ye02", "ye03", "ye04", "ye05"],
+      "rules": { "timeLimitSec": 20, "points": 100 }
+    },
+    {
+      "mode": "timer",
+      "questionIds": ["yt01", "yt02", "yt03", "yt04", "yt05"],
+      "rules": { "timeLimitSec": 15, "points": 100 }
+    }
+  ],
+  "bundles": [
+    {
+      "id": "easy-balance",
+      "mode": "balance",
+      "title": "밸런스",
+      "audience": "all",
+      "questionIds": ["yb01", "yb02", "yb03", "yb04", "yb05", "yb06"],
+      "rules": { "timeLimitSec": 20, "points": 100 }
+    },
+    {
+      "id": "easy-estimate",
+      "mode": "estimate",
+      "title": "어림",
+      "audience": "all",
+      "questionIds": ["ye01", "ye02", "ye03", "ye04", "ye05"],
+      "rules": { "timeLimitSec": 20, "points": 100 }
+    },
+    {
+      "id": "easy-timer",
+      "mode": "timer",
+      "title": "타이머",
+      "audience": "all",
+      "questionIds": ["yt01", "yt02", "yt03", "yt04", "yt05"],
+      "rules": { "timeLimitSec": 15, "points": 100 }
+    }
+  ],
+  "questions": [
+    { "id": "yb01", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "오늘 저녁은 어느 쪽?", "choices": ["고기", "채소"] },
+    { "id": "yb02", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "쉬는 시간에는?", "choices": ["수다", "조용히 앉기"] },
+    { "id": "yb03", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "여행은 어디로?", "choices": ["바다", "산"] },
+    { "id": "yb04", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "음료는?", "choices": ["커피", "차"] },
+    { "id": "yb05", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "나는 어느 쪽?", "choices": ["아침형", "저녁형"] },
+    { "id": "yb06", "mode": "balance", "type": "choice", "input": "choice", "score": "majority", "prompt": "비가 오면?", "choices": ["실내", "그래도 외출"] },
+    { "id": "ye01", "mode": "estimate", "type": "number", "input": "number", "score": "closest", "prompt": "물은 몇 도에서 끓을까?" },
+    { "id": "ye02", "mode": "estimate", "type": "number", "input": "number", "score": "closest", "prompt": "에베레스트 높이는 몇 m일까?" },
+    { "id": "ye03", "mode": "estimate", "type": "number", "input": "number", "score": "closest", "prompt": "지구를 한 바퀴 돌면 약 몇 km일까?" },
+    { "id": "ye04", "mode": "estimate", "type": "number", "input": "number", "score": "closest", "prompt": "서울에서 부산까지 약 몇 km일까?" },
+    { "id": "ye05", "mode": "estimate", "type": "number", "input": "number", "score": "closest", "prompt": "성인 심장은 1분에 약 몇 번 뛸까?" },
+    { "id": "yt01", "mode": "timer", "type": "timing", "input": "timing", "score": "closest", "targetMs": 3250, "prompt": "3.25초에 멈추세요" },
+    { "id": "yt02", "mode": "timer", "type": "timing", "input": "timing", "score": "closest", "targetMs": 5800, "prompt": "5.80초에 멈추세요" },
+    { "id": "yt03", "mode": "timer", "type": "timing", "input": "timing", "score": "closest", "targetMs": 7350, "prompt": "7.35초에 멈추세요" },
+    { "id": "yt04", "mode": "timer", "type": "timing", "input": "timing", "score": "closest", "targetMs": 8420, "prompt": "8.42초에 멈추세요" },
+    { "id": "yt05", "mode": "timer", "type": "timing", "input": "timing", "score": "closest", "targetMs": 10000, "prompt": "10.00초에 멈추세요" }
+  ]
+}

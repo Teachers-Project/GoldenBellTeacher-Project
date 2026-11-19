@@ -310,14 +310,10 @@ select {
     line-height: 1.5;
 }
 
-.modes,
-.numbers {
+.modes {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-}
-
-.modes {
     margin-top: 8px;
 }
 
@@ -350,20 +346,52 @@ select {
     background: #eef2f7;
 }
 
+#board {
+    padding-top: 0;
+}
+
+#board-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+    margin: 0;
+    font-size: 36px;
+    line-height: 1.2;
+    text-align: center;
+}
+
 .numbers {
-    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 76px));
+    justify-content: center;
+    gap: 12px;
+    width: min(100%, calc(10 * 76px + 9 * 12px));
+    margin: 0 auto;
 }
 
 .numbers button {
-    width: 76px;
+    width: 100%;
     min-height: 72px;
+    border-color: #0b7ec8;
     border-radius: 18px;
+    background: #49c2f2;
+    color: #08304a;
     font-size: 24px;
-    box-shadow: 0 4px 0 #f3dfb0;
+    box-shadow: 0 4px 0 #0b7ec8;
 }
 
-.numbers button:disabled {
+.numbers button:hover {
+    background: #7ad4f7;
+}
+
+.numbers button:disabled,
+.numbers button:disabled:hover {
+    border-color: var(--disabled);
+    background: var(--disabled);
+    color: var(--disabled-text);
     box-shadow: none;
+    opacity: 1;
 }
 
 .choice-buttons {
@@ -386,7 +414,8 @@ select {
 .choices,
 #ranking-list {
     margin: 16px 0 0;
-    padding-left: 1.4em;
+    padding-left: 0;
+    list-style: none;
     font-size: 19px;
     font-weight: 700;
     line-height: 1.5;
@@ -439,6 +468,41 @@ select {
     box-shadow: none;
 }
 
+#team-tools,
+.review-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+#team-tools {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+}
+
+.review-list {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.review-list li,
+#players li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+#slider-input {
+    width: 100%;
+    min-height: 48px;
+}
+
+#published {
+    white-space: pre-line;
+}
+
 #qr {
     display: block;
     width: 180px;
@@ -458,4 +522,77 @@ select {
 
 .presenting .timer {
     font-size: clamp(5rem, 12vw, 9rem);
+}
+
+.team-list,
+.fastest,
+.assign-list {
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+.team-list li,
+.fastest li,
+.assign-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 12px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 4px 0 #f3dfb0;
+}
+
+.team-list li:first-child,
+.fastest li:first-child {
+    border-width: 3px;
+    border-color: var(--primary-strong);
+}
+
+.assign-list .assign-team {
+    margin-top: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--primary-strong);
+}
+
+.assign-list button {
+    margin-top: 0;
+}
+
+#assign {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
+}
+
+#assign h2 {
+    margin-top: 0;
+}
+
+#choice-step {
+    margin-top: 16px;
+}
+
+#my-assignment .prompt {
+    background: #fff3c4;
+}
+
+.presenting .team-list,
+.presenting .fastest,
+.presenting .assign-list {
+    font-size: 26px;
 }

@@ -40,6 +40,12 @@ for (const bundle of bank.bundles) {
             type: question.type,
             prompt: question.prompt
         };
+        const metaKeys = ["subject", "grade", "unit", "standard", "difficulty", "conceptTag", "explanation", "hints", "image", "tolerance", "input", "score", "sliderMin", "sliderMax"];
+        metaKeys.forEach((key) => {
+            if (question[key] !== undefined) {
+                row[key] = question[key];
+            }
+        });
         if (question.type === "ox") {
             if (question.answer !== "O" && question.answer !== "X") {
                 throw new Error(`${question.id} OX 정답`);
@@ -62,6 +68,13 @@ for (const bundle of bank.bundles) {
             }
             row.choices = choices;
             answerKey[question.id] = { choice: String(slot + 1), label: question.correct };
+        } else if (question.type === "number" || question.type === "slider" || question.type === "timing") {
+            const numeric = Number(question.answer);
+            if (!Number.isFinite(numeric)) {
+                throw new Error(`${question.id} 숫자 정답`);
+            }
+            answerKey[question.id] = question.type === "timing" ? { elapsedMs: numeric } : { number: numeric };
+            row.input = question.input || question.type;
         } else {
             throw new Error(`${question.id} 유형`);
         }

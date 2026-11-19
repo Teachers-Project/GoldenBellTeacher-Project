@@ -2,8 +2,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { loadQuestionPrompt, useStoredCatalog } from "./first-question.js";
-import { loadStoredMissions, loadStoredQuestions } from "./catalog.js";
+import { loadQuestionPrompt } from "./first-question.js";
+import { loadStoredMissions } from "./catalog.js";
+import { nicknameProblem } from "./nickname.js";
+import { choiceLabel } from "./round-flow.js";
 import { rouletteView } from "./roulette.js";
 import { resultMessage } from "./standing.js";
 
@@ -34,6 +36,20 @@ const answerX = document.getElementById("answer-x");
 const shortForm = document.getElementById("short-form");
 const shortInput = document.getElementById("short-input");
 const shortSubmit = document.getElementById("short-submit");
+const numberForm = document.getElementById("number-form");
+const numberInput = document.getElementById("number-input");
+const numberSubmit = document.getElementById("number-submit");
+const sliderForm = document.getElementById("slider-form");
+const sliderInput = document.getElementById("slider-input");
+const sliderValue = document.getElementById("slider-value");
+const sliderSubmit = document.getElementById("slider-submit");
+const timingTap = document.getElementById("timing-tap");
+const timingClock = document.getElementById("timing-clock");
+const myTeam = document.getElementById("my-team");
+const choiceStep = document.getElementById("choice-step");
+const myAssignment = document.getElementById("my-assignment");
+const assignmentKind = document.getElementById("assignment-kind");
+const assignmentText = document.getElementById("assignment-text");
 const answerStatus = document.getElementById("answer-status");
 
 const auth = getAuth(initializeApp(firebaseConfig));
@@ -57,6 +73,28 @@ let hasAnswered = false;
 let resultLabel = "";
 let latestResult = null;
 let stopOwnResult = null;
+let timingStarted = 0;
+let stopTiming = null;
+// 다수결 예측: 먼저 내 선택을 고르고, 다음에 다수가 고를 쪽을 고른다.
+let pendingChoice = "";
+let stopOwnAssignment = null;
+let assignmentRound = 0;
+let latestAssignment = null;
+
+function stopTimingClock() {
+    if (stopTiming) {
+        clearInterval(stopTiming);
+        stopTiming = null;
+    }
+}
+
+function timingMillis() {
+    return Math.max(0, Date.now() - timingStarted);
+}
+
+function paintTimingClock(millis = timingMillis()) {
+    timingClock.textContent = (millis / 1000).toFixed(2);
+}
 
 function showStatus(message, isError = false) {
     status.hidden = message.length === 0;
@@ -64,13 +102,21 @@ function showStatus(message, isError = false) {
     status.classList.toggle("error", isError);
 }
 
+function hideInputs() {
+    oxChoices.hidden = true;
+    shortForm.hidden = true;
+    choiceButtons.hidden = true;
+    numberForm.hidden = true;
+    sliderForm.hidden = true;
+    timingTap.hidden = true;
+    choiceStep.hidden = true;
+}
+
 function showAnswerMessage(message) {
     if (resultLabel && message !== resultLabel) {
         return;
     }
-    oxChoices.hidden = true;
-    shortForm.hidden = true;
-    choiceButtons.hidden = true;
+    hideInputs();
     answerStatus.hidden = false;
     answerStatus.textContent = message;
 }
@@ -100,7 +146,7 @@ function renderPlayerChoices(choices) {
     playerChoices.hidden = false;
     choices.forEach((choice, index) => {
         const item = document.createElement("li");
-        item.textContent = `${index + 1}. ${choice}`;
+        item.textContent = choiceLabel(choice, index);
         playerChoices.append(item);
     });
 }
@@ -153,7 +199,7 @@ async function showJoinRoulette(room) {
     }
 }
 
-function renderChoiceButtons(choices) {
+function renderChoiceButtons(choices, onPick = (choice) => submitAnswer({ choice })) {
     choiceButtons.replaceChildren();
     if (!choices?.length) {
         choiceButtons.hidden = true;
@@ -163,11 +209,59 @@ function renderChoiceButtons(choices) {
     choices.forEach((choice, index) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = `${index + 1}. ${choice}`;
+        button.textContent = choiceLabel(choice, index);
         button.addEventListener("click", () => {
-            submitAnswer({ choice: String(index + 1) });
+            onPick(String(index + 1));
         });
         choiceButtons.append(button);
+    });
+}
+
+function renderPredictStep(question) {
+    if (!pendingChoice) {
+        choiceStep.hidden = false;
+        choiceStep.textContent = "1. 나는 어느 쪽인가요?";
+        renderChoiceButtons(question.choices || [], (choice) => {
+            pendingChoice = choice;
+            renderPredictStep(question);
+        });
+        return;
+    }
+    choiceStep.hidden = false;
+    choiceStep.textContent = "2. 가장 많은 사람이 고를 쪽은?";
+    renderChoiceButtons(question.choices || [], (predict) => {
+        submitAnswer({ choice: pendingChoice, predict });
+    });
+}
+
+function hideAssignment() {
+    myAssignment.hidden = true;
+    stopOwnAssignment?.();
+    stopOwnAssignment = null;
+    latestAssignment = null;
+}
+
+// 배정 문서와 방의 회차 중 무엇이 먼저 와도 맞게 그린다.
+function paintAssignment() {
+    const fresh = latestAssignment && Number(latestAssignment.round) === assignmentRound;
+    myAssignment.hidden = false;
+    assignmentText.textContent = fresh ? latestAssignment.text : "곧 정해집니다. 큰 화면을 봐 주세요.";
+}
+
+function showAssignment(room) {
+    answerSection.hidden = true;
+    lookUp.hidden = true;
+    joinRoulette.hidden = true;
+    coopPad.hidden = true;
+    assignmentRound = Number(room.assignRound || 0);
+    assignmentKind.textContent = room.assignKind === "secret" ? "나의 비밀 미션" : `나의 ${room.assignTitle || "역할"}`;
+    if (stopOwnAssignment) {
+        paintAssignment();
+        return;
+    }
+    stopOwnAssignment = onSnapshot(doc(db, "rooms", joinedCode, "assignments", currentUser.uid), (snapshot) => {
+        latestAssignment = snapshot.data() || null;
+        paintAssignment();
     });
 }
 
@@ -191,8 +285,7 @@ function showGoldenbell(room) {
     renderPlayerChoices([]);
     lookUp.hidden = true;
     answerSection.hidden = false;
-    oxChoices.hidden = true;
-    shortForm.hidden = true;
+    hideInputs();
     stopAnswerTimer?.();
     if (lockedOut) {
         showAnswerMessage("탈락");
@@ -217,6 +310,7 @@ function showQuestionControls(question) {
     if (!sameQuestion) {
         resultLabel = "";
         hasAnswered = false;
+        pendingChoice = "";
         shortInput.value = "";
         answerStatus.hidden = true;
         if (latestResult?.questionId === question.questionId) {
@@ -241,12 +335,44 @@ function showQuestionControls(question) {
         return;
     }
     answerStatus.hidden = true;
-    const isShort = question.type === "short";
-    oxChoices.hidden = isShort;
-    shortForm.hidden = !isShort;
+    hideInputs();
+    const kind = question.type;
+    if (kind !== "timing") {
+        timingClock.hidden = true;
+        stopTimingClock();
+    }
+    if (kind === "short") {
+        shortForm.hidden = false;
+    } else if (kind === "number") {
+        numberForm.hidden = false;
+    } else if (kind === "slider") {
+        sliderInput.min = String(question.sliderMin ?? 0);
+        sliderInput.max = String(question.sliderMax ?? 100);
+        sliderInput.value = String(Math.round((Number(sliderInput.min) + Number(sliderInput.max)) / 2));
+        sliderValue.textContent = sliderInput.value;
+        sliderForm.hidden = false;
+    } else if (kind === "timing") {
+        if (!sameQuestion) {
+            timingStarted = Date.now();
+            stopTimingClock();
+            paintTimingClock(0);
+            stopTiming = setInterval(paintTimingClock, 30);
+        }
+        timingClock.hidden = false;
+        timingTap.hidden = false;
+    } else if (kind === "choice" && question.score === "predict") {
+        renderPredictStep(question);
+    } else if (kind === "choice") {
+        renderChoiceButtons(question.choices || []);
+    } else {
+        oxChoices.hidden = false;
+    }
     answerO.disabled = false;
     answerX.disabled = false;
     shortSubmit.disabled = false;
+    numberSubmit.disabled = false;
+    sliderSubmit.disabled = false;
+    timingTap.disabled = false;
     stopAnswerTimer?.();
     stopAnswerTimer = setInterval(() => {
         if (!activeQuestion || hasAnswered || resultLabel) {
@@ -335,6 +461,12 @@ function watchRoom(code) {
             return;
         }
         const room = snapshot.data();
+        if (room?.mode !== "assign" || room.phase !== "assign") {
+            hideAssignment();
+        }
+        const team = room?.teams?.[currentUser?.uid];
+        myTeam.hidden = !team;
+        myTeam.textContent = team ? `${team}팀` : "";
         if (room?.mode === "coop-tap") {
             if (room.phase === "tap" || room.phase === "tap-result") {
                 showCoop(room);
@@ -342,6 +474,14 @@ function watchRoom(code) {
             }
             stopCoop();
             coopPad.hidden = true;
+            showLookUpOnly();
+            return;
+        }
+        if (room?.mode === "assign") {
+            if (room.phase === "assign") {
+                showAssignment(room);
+                return;
+            }
             showLookUpOnly();
             return;
         }
@@ -367,7 +507,7 @@ function watchRoom(code) {
         if (!room?.startedAt || (room.phase !== "question" && room.phase !== "result")) {
             return;
         }
-        if (room.phase === "question" && room.questionType !== "ox" && room.questionType !== "short") {
+        if (room.phase === "question" && !["ox", "short", "choice", "number", "slider", "timing"].includes(room.questionType)) {
             return;
         }
         const prompt = room.prompt || await loadQuestionPrompt(room.questionId);
@@ -375,6 +515,10 @@ function watchRoom(code) {
             questionId: room.questionId,
             type: room.questionType,
             prompt,
+            choices: room.choices || [],
+            score: room.score || "",
+            sliderMin: room.sliderMin,
+            sliderMax: room.sliderMax,
             deadline: room.startedAt.toMillis() + room.timeLimitSec * 1000
         });
     });
@@ -394,6 +538,9 @@ function leaveRoom(message) {
     }
     stopJoinRoulette();
     rouletteRoom = null;
+    hideAssignment();
+    stopTimingClock();
+    timingClock.hidden = true;
     stopCoop();
     coopPad.hidden = true;
     joinedCode = null;
@@ -404,6 +551,7 @@ function leaveRoom(message) {
     waiting.hidden = true;
     joinRoulette.hidden = true;
     answerSection.hidden = true;
+    myTeam.hidden = true;
     lookUp.hidden = false;
     joinButton.disabled = false;
     codeInput.value = "";
@@ -434,6 +582,9 @@ async function submitAnswer(payload) {
     answerO.disabled = true;
     answerX.disabled = true;
     shortSubmit.disabled = true;
+    numberSubmit.disabled = true;
+    sliderSubmit.disabled = true;
+    timingTap.disabled = true;
     choiceButtons.querySelectorAll("button").forEach((button) => {
         button.disabled = true;
     });
@@ -449,6 +600,9 @@ async function submitAnswer(payload) {
         answerO.disabled = false;
         answerX.disabled = false;
         shortSubmit.disabled = false;
+        numberSubmit.disabled = false;
+        sliderSubmit.disabled = false;
+        timingTap.disabled = false;
         choiceButtons.querySelectorAll("button").forEach((button) => {
             button.disabled = false;
         });
@@ -514,6 +668,32 @@ shortForm.addEventListener("submit", (event) => {
     submitAnswer({ text });
 });
 
+numberForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const number = Number(numberInput.value);
+    if (!Number.isFinite(number)) {
+        showStatus("숫자를 입력해 주세요.", true);
+        return;
+    }
+    submitAnswer({ number });
+});
+
+sliderInput.addEventListener("input", () => {
+    sliderValue.textContent = sliderInput.value;
+});
+
+sliderForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitAnswer({ number: Number(sliderInput.value) });
+});
+
+timingTap.addEventListener("click", () => {
+    const elapsedMs = Math.round(timingMillis() / 10) * 10;
+    stopTimingClock();
+    paintTimingClock(elapsedMs);
+    submitAnswer({ elapsedMs });
+});
+
 codeInput.addEventListener("input", () => {
     codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 });
@@ -527,8 +707,9 @@ form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const code = codeInput.value.trim().toUpperCase();
     const nickname = nicknameInput.value.trim();
-    if (code.length !== 4 || nickname.length === 0) {
-        showStatus("방 코드 4자리와 닉네임을 입력해 주세요.", true);
+    const nicknameError = nicknameProblem(nickname);
+    if (code.length !== 4 || nicknameError) {
+        showStatus(nicknameError || "방 코드 4자리와 닉네임을 입력해 주세요.", true);
         return;
     }
 
@@ -555,8 +736,7 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     currentUser = user;
-    const storedQuestions = await loadStoredQuestions(db).catch(() => null);
-    useStoredCatalog(null, storedQuestions);
+    // 문제 문장은 방 문서에 함께 온다. 참가자마다 문제 전체를 읽으면 읽기 횟수가 금방 찬다.
     const joinTarget = pendingJoin;
     pendingJoin = null;
     if (joinTarget) {

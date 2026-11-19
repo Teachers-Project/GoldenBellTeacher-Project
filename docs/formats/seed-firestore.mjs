@@ -76,7 +76,15 @@ if (!token) {
 const questions = JSON.parse(readFileSync(join(root, "public", "data", "questions.json"), "utf8"));
 const gameSet = JSON.parse(readFileSync(join(root, "public", "data", "game-set.json"), "utf8"));
 const missions = JSON.parse(readFileSync(join(root, "public", "data", "missions.json"), "utf8"));
-const answers = JSON.parse(readFileSync(join(root, "docs", "formats", "answer-keys.json"), "utf8"));
+// 기본 정답 + 추가 문제(easy·more·school) 정답
+const answers = Object.assign({}, ...["answer-keys.json", "easy-answers.json", "more-answers.json", "school-answers.json"]
+    .map((name) => {
+        try {
+            return JSON.parse(readFileSync(join(root, "docs", "formats", name), "utf8"));
+        } catch {
+            return {};
+        }
+    }));
 
 const writes = [
     update("gameSets/picnic-2026", gameSet),
