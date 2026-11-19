@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <title>자료 넣기</title>
+</head>
+<body>
+    <button id="login" type="button">교사 로그인</button>
+    <button id="seed" type="button" hidden>자료 넣기</button>
+    <p id="status">교사 계정으로 로그인한 뒤 자료를 넣습니다.</p>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+        import { doc, getFirestore, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+        import { firebaseConfig } from "/public/js/config.js";
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const status = document.getElementById("status");
+        const seedButton = document.getElementById("seed");
+
+        function isTeacher(user) {
+            return Boolean(user?.providerData.some((provider) => provider.providerId === "google.com"));
+        }
+
+        document.getElementById("login").addEventListener("click", () => {
+            signInWithPopup(auth, new GoogleAuthProvider()).catch((error) => {
+                status.textContent = error.code || error.message;
+            });
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            seedButton.hidden = !isTeacher(user);
+            if (isTeacher(user)) {
+                status.textContent = `${user.email} 로 로그인했습니다.`;
+            }
+        });
+
+        async function load(path) {
+            const response = await fetch(path);
+            if (!response.ok) {
+                throw new Error(path);
+            }
+            return response.json();
+        }
+
+        async function commit(writes) {
+            for (let index = 0; index < writes.length; index += 400) {
+                const batch = writeBatch(db);
+                writes.slice(index, index + 400).forEach((item) => {
+                    batch.set(doc(db, item.path), item.data);
+                });
+                await batch.commit();
+            }
+        }
+
+        seedButton.addEventListener("click", async () => {
+            seedButton.disabled = true;
+            status.textContent = "자료를 넣는 중...";
+            try {
+                const [questions, gameSet, missions, answers] = await Promise.all([
+                    load("/public/data/questions.json"),
+                    load("/public/data/game-set.json"),
+                    load("/public/data/missions.json"),
+                    load("/docs/formats/answer-keys.json")
+                ]);
+                const writes = [
+                    { path: "gameSets/picnic-2026", data: gameSet },
+                    ...questions.map((question) => ({ path: `questions/${question.id}`, data: question })),
+                    ...missions.map((mission) => ({ path: `missions/${mission.id}`, data: mission })),
+                    ...Object.entries(answers).map(([id, answer]) => ({ path: `answerKeys/${id}`, data: answer }))
+                ];
+                await commit(writes);
+                status.textContent = `문제 ${questions.length}개, 미션 ${missions.length}개, 정답 ${Object.keys(answers).length}개를 넣었습니다.`;
+            } catch (error) {
+                status.textContent = error.code || error.message;
+                seedButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

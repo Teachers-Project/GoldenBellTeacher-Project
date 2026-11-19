@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
     collection,
     doc,
@@ -13,15 +13,18 @@ import {
     updateDoc
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { CODE_ALPHABET, firebaseConfig } from "./config.js";
-import { ANSWER_KEY } from "./answer-key.js";
-import { ROUND_SIZE, buildRoundIds, loadRound } from "./first-question.js";
+import { ROUND_SIZE, buildRoundIds, loadRound, useStoredCatalog } from "./first-question.js";
+import { loadStoredAnswers, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
 import { rouletteView } from "./roulette.js";
 import { nextStanding, resultMessage } from "./standing.js";
 const LOBBY_LIMIT_SEC = 60;
 
 const ROOM_KEY = "goldenbell.hostRoomCode";
 const status = document.getElementById("status");
+const loginButton = document.getElementById("login");
 const createButton = document.getElementById("create");
+const presentButton = document.getElementById("present");
+const qrImage = document.getElementById("qr");
 const roomSection = document.getElementById("room");
 const codeText = document.getElementById("code");
 const resetButton = document.getElementById("reset");
@@ -66,6 +69,7 @@ const roster = document.getElementById("roster");
 const auth = getAuth(initializeApp(firebaseConfig));
 const db = getFirestore(auth.app);
 let hostUid = null;
+let answerKey = {};
 let roomCode = null;
 let stopPlayers = null;
 let stopRoom = null;
@@ -209,7 +213,7 @@ function speedPoints(room, answer, question) {
 }
 
 function answerMatches(answer, questionId) {
-    const key = ANSWER_KEY[questionId];
+    const key = answerKey[questionId];
     if (!answer || answer.questionId !== questionId || !key) {
         return false;
     }
@@ -222,7 +226,7 @@ function answerMatches(answer, questionId) {
 async function writeScores(room) {
     const question = (roundQuestions || speedRound || []).find((item) => item.id === room.questionId);
     const goldenbell = (room.mode || roomMode) === "goldenbell";
-    if (!question || !ANSWER_KEY[room.questionId]) {
+    if (!question || !answerKey[room.questionId]) {
         return;
     }
     const snapshot = await getDocs(collection(db, "rooms", roomCode, "answers"));
@@ -360,7 +364,7 @@ function renderChoices(choices) {
 }
 
 function showAnswer(questionId) {
-    const key = ANSWER_KEY[questionId];
+    const key = answerKey[questionId];
     const label = key?.label || key?.choice || key?.text || "";
     answerReveal.hidden = !label;
     answerReveal.textContent = label ? `정답 ${label}` : "";
@@ -499,6 +503,10 @@ async function ensureRound(mode) {
 }
 
 async function loadMissions() {
+    const stored = await loadStoredMissions(db).catch(() => null);
+    if (stored?.length) {
+        return stored;
+    }
     const missions = await fetch("/data/missions.json", { cache: "no-store" }).then((response) => response.json());
     return Array.isArray(missions) ? missions : [];
 }
@@ -722,6 +730,7 @@ function showRoom(code) {
     roomCode = code;
     localStorage.setItem(ROOM_KEY, code);
     codeText.textContent = code;
+    drawRoomQr(code);
     createButton.hidden = true;
     modePicker.hidden = true;
     status.hidden = true;
@@ -857,23 +866,49 @@ function toKoreanError(error) {
         return "Authentication을 아직 시작하지 않았습니다. Firebase 콘솔에서 Authentication을 켜고 익명 로그인을 사용해 주세요.";
     }
     if (error.code === "auth/operation-not-allowed" || error.code === "auth/admin-restricted-operation") {
-        return "익명 로그인이 꺼져 있습니다. Firebase 콘솔의 Authentication에서 익명을 켜 주세요.";
+        return "교사 구글 로그인이 꺼져 있습니다. Firebase 콘솔의 Authentication에서 Google을 켜 주세요.";
+    }
+    if (error.code === "auth/popup-closed-by-user") {
+        return "로그인을 마치지 않았습니다. 다시 눌러 주세요.";
+    }
+    if (error.code === "auth/unauthorized-domain") {
+        return "이 주소에서는 구글 로그인을 쓸 수 없습니다. Firebase 콘솔의 승인된 도메인을 확인해 주세요.";
     }
     if (error.code === "permission-denied") {
         return "방을 만들 권한이 없습니다. Firestore 규칙을 배포했는지 확인해 주세요.";
     }
-    return "연결에 실패했습니다. 인터넷 연결을 확인해 주세요.";
+    if (error.code === "permission-denied") {
+        return "정답을 읽을 권한이 없습니다. byeongseon8@gmail.com 계정으로 로그인해 주세요.";
+    }
+    return error.code
+        ? `연결에 실패했습니다. (${error.code})`
+        : "연결에 실패했습니다. 인터넷 연결을 확인해 주세요.";
+}
+
+function isTeacher(user) {
+    return Boolean(user?.providerData.some((provider) => provider.providerId === "google.com"));
+}
+
+async function prepareTeacher(user) {
+    hostUid = user.uid;
+    answerKey = await loadStoredAnswers(db);
+    if (!Object.keys(answerKey).length) {
+        showStatus("정답 자료를 아직 불러오지 못했습니다.", true);
+    }
+    await loadBundles();
 }
 
 onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-        signInAnonymously(auth).catch((error) => showStatus(toKoreanError(error), true));
+    if (!isTeacher(user)) {
+        loginButton.hidden = false;
+        createButton.hidden = true;
+        showStatus(user ? "교사 구글 계정으로 로그인해 주세요." : "교사 계정으로 로그인해 주세요.");
         return;
     }
 
-    hostUid = user.uid;
+    loginButton.hidden = true;
     try {
-        await loadBundles();
+        await prepareTeacher(user);
         const restored = await restoreRoom(user.uid);
         if (!restored) {
             showStatus("방을 만들면 코드가 나타납니다.");
@@ -924,10 +959,23 @@ function selectMode(mode) {
 }
 
 async function loadBundles() {
-    const gameSet = await fetch("/data/game-set.json", { cache: "no-store" }).then((response) => response.json());
+    const [storedGameSet, storedQuestions] = await Promise.all([
+        loadStoredGameSet(db).catch(() => null),
+        loadStoredQuestions(db).catch(() => null)
+    ]);
+    const gameSet = storedGameSet || await fetch("/data/game-set.json", { cache: "no-store" }).then((response) => response.json());
+    useStoredCatalog(gameSet, storedQuestions);
     bundles = gameSet.bundles || [];
     stages = gameSet.stages || [];
     fillBundles();
+}
+
+async function drawRoomQr(code) {
+    const module = await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.4/+esm");
+    const QRCode = module.default || module;
+    const joinUrl = `${location.origin}/join.html?code=${code}`;
+    await QRCode.toCanvas(qrImage, joinUrl, { width: 180, margin: 1 });
+    qrImage.hidden = false;
 }
 
 function fillBundles() {
@@ -1051,6 +1099,26 @@ async function resetRoom() {
         resetButton.disabled = false;
     }
 }
+
+loginButton.addEventListener("click", () => {
+    signInWithPopup(auth, new GoogleAuthProvider())
+        .catch((error) => showStatus(toKoreanError(error), true));
+});
+
+presentButton.addEventListener("click", () => {
+    if (document.fullscreenElement) {
+        document.exitFullscreen();
+        return;
+    }
+    document.documentElement.requestFullscreen()
+        .catch(() => showStatus("이 화면에서는 전체 화면을 열 수 없습니다.", true));
+});
+
+document.addEventListener("fullscreenchange", () => {
+    const presenting = Boolean(document.fullscreenElement);
+    document.body.classList.toggle("presenting", presenting);
+    presentButton.textContent = presenting ? "발표 끄기" : "발표";
+});
 
 createButton.addEventListener("click", () => {
     createRoom();

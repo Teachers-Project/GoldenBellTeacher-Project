@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261119-look">
+    <link rel="stylesheet" href="css/app.css?v=20261119-stage1">
 </head>
 
 <body class="host">
@@ -30,10 +30,13 @@
             <label id="bundle-label" for="bundle">문제 묶음</label>
             <select id="bundle"></select>
         </div>
+        <button id="login" class="primary" type="button" hidden>교사 로그인</button>
         <button id="create" class="primary" type="button" hidden>방 만들기</button>
         <section id="room" hidden>
             <p class="code-label">방 코드</p>
             <p id="code" class="code"></p>
+            <canvas id="qr" hidden></canvas>
+            <button id="present" class="secondary" type="button">발표</button>
             <button id="reset" class="secondary" type="button">새 방</button>
             <p id="lobby-label" class="code-label" hidden>입장 시간</p>
             <p id="lobby-timer" class="timer" hidden></p>
@@ -72,7 +75,7 @@
             </div>
         </section>
     </main>
-    <script type="module" src="js/host.js?v=20261119-audience"></script>
+    <script type="module" src="js/host.js?v=20261119-stage1b"></script>
 </body>
 
 </html>

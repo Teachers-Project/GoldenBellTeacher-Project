@@ -438,3 +438,24 @@ select {
     color: var(--disabled-text);
     box-shadow: none;
 }
+
+#qr {
+    display: block;
+    width: 180px;
+    height: 180px;
+    margin-top: 8px;
+    background: #fff;
+    border-radius: 12px;
+}
+
+.presenting .code {
+    font-size: clamp(5.5rem, 18vw, 11rem);
+}
+
+.presenting .prompt {
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+}
+
+.presenting .timer {
+    font-size: clamp(5rem, 12vw, 9rem);
+}
