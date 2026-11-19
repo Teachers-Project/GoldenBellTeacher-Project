@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>참가</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/app.css?v=20261119-look">
 </head>
 
 <body>
     <main>
-        <p class="eyebrow">모두의 벨</p>
+        <p class="eyebrow"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v1.2A6.2 6.2 0 0 1 18.8 11v3.2l1.6 2.3H3.6L5.2 14.2V11A6.2 6.2 0 0 1 10.8 4.9V3.7A1.2 1.2 0 0 1 12 2.5z"/><circle cx="12" cy="20.2" r="1.8"/></svg>모두의 벨</p>
         <h1>참가</h1>
         <form id="join-form">
             <label for="code-input">방 코드
@@ -26,17 +26,34 @@
         <section id="waiting" class="waiting" hidden>
             <strong id="welcome"></strong>
             <p id="look-up">큰 화면을 봐 주세요.</p>
+            <section id="coop-pad" hidden>
+                <p id="coop-own" class="prompt">0</p>
+                <button id="coop-tap" class="primary" type="button">누르기</button>
+            </section>
+            <section id="join-roulette" hidden>
+                <p id="join-wheel" class="prompt roulette-wheel"></p>
+                <p id="join-mission" class="prompt" hidden></p>
+                <p id="join-roulette-timer" class="timer" hidden></p>
+            </section>
         </section>
         <section id="answer" hidden>
             <p id="player-prompt" class="prompt"></p>
-            <div class="ox">
+            <ol id="player-choices" class="choices" hidden></ol>
+            <div id="choice-buttons" class="choice-buttons" hidden></div>
+            <div id="ox-choices" class="ox">
                 <button id="answer-o" type="button">O</button>
                 <button id="answer-x" type="button">X</button>
             </div>
+            <form id="short-form" hidden>
+                <label for="short-input">답
+                    <input id="short-input" maxlength="40" autocomplete="off" enterkeyhint="send">
+                </label>
+                <button id="short-submit" class="primary" type="submit">답 제출하기</button>
+            </form>
             <p id="answer-status"></p>
         </section>
     </main>
-    <script type="module" src="js/join.js"></script>
+    <script type="module" src="js/join.js?v=20261119-coop"></script>
 </body>
 
 </html>

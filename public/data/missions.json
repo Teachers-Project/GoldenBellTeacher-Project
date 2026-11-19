@@ -1,0 +1,152 @@
+[
+  {
+    "id": "m1",
+    "mission": "10초 동안 무표정으로 팀원을 웃겨 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m2",
+    "mission": "10초 동안 박수만 쳐 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m3",
+    "mission": "옆 사람에게 칭찬 한 마디를 해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m4",
+    "mission": "오늘 가장 고마운 일을 한 문장으로 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m5",
+    "mission": "10초 동안 미소를 유지해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m6",
+    "mission": "좋아하는 음식을 하나만 말해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m7",
+    "mission": "양손으로 하트를 만들어 보여 주세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m8",
+    "mission": "지금 기분을 한 단어로 말해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m9",
+    "mission": "10초 동안 어깨를 천천히 돌려 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m10",
+    "mission": "학생들에게 듣고 싶은 말을 한 마디 해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m11",
+    "mission": "10초 동안 엄지를 들어 유지해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m12",
+    "mission": "이번 학기에 기대되는 일을 한 문장으로 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m13",
+    "mission": "10초 동안 눈을 감고 가만히 있어 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m14",
+    "mission": "좋아하는 계절과 이유를 짧게 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m15",
+    "mission": "10초 동안 손바닥을 비벼 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m16",
+    "mission": "오늘 날씨를 한 단어로 표현해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m17",
+    "mission": "양손을 들어 5초 동안 만세를 해 보세요",
+    "timeLimitSec": 5
+  },
+  {
+    "id": "m18",
+    "mission": "최근에 웃었던 일을 한 문장으로 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m19",
+    "mission": "10초 동안 고개만 끄덕여 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m20",
+    "mission": "나를 닮은 동물을 하나 말해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m21",
+    "mission": "10초 동안 천천히 숨을 들이쉬고 내쉬어 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m22",
+    "mission": "동료에게 수고했다는 말을 전해 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m23",
+    "mission": "10초 동안 손가락으로 하나부터 열까지 세어 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m24",
+    "mission": "우리 학교의 자랑을 한 문장으로 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m25",
+    "mission": "10초 동안 조용히 손을 흔들어 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m26",
+    "mission": "좋아하는 색깔을 말하고 이유를 붙여 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m27",
+    "mission": "10초 동안 노랫말 없이 흥얼거려 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m28",
+    "mission": "오늘 입은 옷에서 마음에 드는 점을 말해 보세요",
+    "timeLimitSec": 15
+  },
+  {
+    "id": "m29",
+    "mission": "10초 동안 등을 펴고 앉아 있어 보세요",
+    "timeLimitSec": 10
+  },
+  {
+    "id": "m30",
+    "mission": "모임이 끝난 뒤 하고 싶은 일을 한 문장으로 말해 보세요",
+    "timeLimitSec": 15
+  }
+]
