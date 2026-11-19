@@ -10,16 +10,24 @@ import {
     deleteDoc,
     serverTimestamp,
     setDoc,
-    updateDoc
+    updateDoc,
+    writeBatch
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { CODE_ALPHABET, firebaseConfig } from "./config.js";
 import { ROUND_SIZE, buildRoundIds, loadRound, useStoredCatalog } from "./first-question.js";
-import { loadStoredAnswers, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
+import { checkTeacher, loadAnswersFor, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
 import { rouletteView } from "./roulette.js";
 import { nextStanding, resultMessage } from "./standing.js";
-const LOBBY_LIMIT_SEC = 60;
-
+import { canPublishText } from "./nickname.js";
+import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, questionTypeOf, roundInput, roundScore, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
+// 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
+const LINEAR_MODES = ["speed", "chosung", "balance", "estimate", "timer"];
+// 묶음 없이 시작하는 모드
+const PLAIN_MODES = ["roulette", "coop-tap"];
+// 사이트에 함께 올리는 추가 자료. 정답은 이 파일들에 없고 Firestore answerKeys에만 있다.
+const EXTRA_FILES = ["/data/easy-round.json", "/data/more-round.json", "/data/school-round.json"];
+const MODE_BUTTONS = {};
 const status = document.getElementById("status");
 const loginButton = document.getElementById("login");
 const createButton = document.getElementById("create");
@@ -31,20 +39,44 @@ const resetButton = document.getElementById("reset");
 const countText = document.getElementById("count");
 const playerList = document.getElementById("players");
 const startButton = document.getElementById("start");
+const teamTools = document.getElementById("team-tools");
+const teamCountSelect = document.getElementById("team-count");
+const assignTeamsButton = document.getElementById("assign-teams");
 const questionSection = document.getElementById("question");
 const timerText = document.getElementById("timer");
-const lobbyLabel = document.getElementById("lobby-label");
-const lobbyTimer = document.getElementById("lobby-timer");
 const promptText = document.getElementById("prompt");
 const answerReveal = document.getElementById("answer-reveal");
+const explanationText = document.getElementById("explanation");
+const reviewList = document.getElementById("review-list");
+const publishedText = document.getElementById("published");
+const publishButton = document.getElementById("publish-answers");
 const choiceList = document.getElementById("choices");
 const modePicker = document.getElementById("mode-picker");
 const audienceTeacherButton = document.getElementById("audience-teacher");
 const audienceStudentButton = document.getElementById("audience-student");
+const audienceSchoolButton = document.getElementById("audience-school");
+const subjectLabel = document.getElementById("subject-label");
+const subjectSelect = document.getElementById("subject");
+const levelLabel = document.getElementById("level-label");
+const levelSelect = document.getElementById("level");
 const modeSpeedButton = document.getElementById("mode-speed");
 const modeGoldenButton = document.getElementById("mode-goldenbell");
 const modeRouletteButton = document.getElementById("mode-roulette");
 const modeCoopButton = document.getElementById("mode-coop");
+const modeBalanceButton = document.getElementById("mode-balance");
+const modeEstimateButton = document.getElementById("mode-estimate");
+const modeTimerButton = document.getElementById("mode-timer");
+const modeChosungButton = document.getElementById("mode-chosung");
+const modeAssignButton = document.getElementById("mode-assign");
+const coopTeams = document.getElementById("coop-teams");
+const assignSection = document.getElementById("assign");
+const assignTitle = document.getElementById("assign-title");
+const assignNote = document.getElementById("assign-note");
+const assignList = document.getElementById("assign-list");
+const dealAgainButton = document.getElementById("deal-again");
+const fastestList = document.getElementById("fastest");
+const teamRankingTitle = document.getElementById("team-ranking-title");
+const teamRankingList = document.getElementById("team-ranking-list");
 const coopSection = document.getElementById("coop");
 const coopCount = document.getElementById("coop-count");
 const coopTarget = document.getElementById("coop-target");
@@ -84,6 +116,12 @@ let roundQuestions = null;
 let roundMode = null;
 let selectedMode = "speed";
 let selectedAudience = "teacher";
+let selectedSubject = "all";
+// 중고등 교과의 학교급. 묶음의 levels에 들어 있는 학교급에서만 보인다.
+let selectedLevel = "middle";
+let assignDocs = [];
+let stopAssignments = null;
+let dealTask = null;
 let roomMode = "speed";
 let bundles = [];
 let stages = [];
@@ -98,6 +136,7 @@ let scoreTask = null;
 let startTask = null;
 let questionOpened = false;
 let scoredQuestionId = null;
+let scoreNoticeId = null;
 let nextTask = null;
 let spinTask = null;
 let missionList = [];
@@ -108,6 +147,7 @@ let lastTapTotal = 0;
 let tapAudio = null;
 let liveRoom = null;
 let roomEpoch = 0;
+let gameTeamCount = 0;
 
 function showStatus(message, isError = false) {
     status.hidden = false;
@@ -119,6 +159,22 @@ function makeCode() {
     const values = new Uint32Array(4);
     crypto.getRandomValues(values);
     return Array.from(values, (value) => CODE_ALPHABET[value % CODE_ALPHABET.length]).join("");
+}
+
+function roundModeOf(mode) {
+    if (mode === "goldenbell") {
+        return "goldenbell";
+    }
+    return LINEAR_MODES.includes(mode) ? mode : "speed";
+}
+
+function nicknameOf(playerId) {
+    const player = playerDocs.find((item) => item.id === playerId);
+    return player?.data().nickname || "";
+}
+
+function hasTeams(room = liveRoom) {
+    return Number(room?.teamCount || 0) >= 2 && room?.teams && Object.keys(room.teams).length > 0;
 }
 
 function renderPlayers() {
@@ -143,10 +199,26 @@ function renderPlayers() {
 
     players.forEach((player) => {
         const item = document.createElement("li");
-        item.textContent = player.nickname;
+        const team = Number(liveRoom?.teams?.[player.id] || 0);
+        item.textContent = team ? `${team}팀 ${player.nickname}` : player.nickname;
+        if (liveRoom?.phase === "lobby" && Number(liveRoom.teamCount) >= 2) {
+            const change = document.createElement("button");
+            change.type = "button";
+            change.className = "secondary";
+            change.textContent = "팀 바꾸기";
+            change.addEventListener("click", () => {
+                const teams = { ...(liveRoom.teams || {}) };
+                teams[player.id] = cycleTeam(teams[player.id], Number(liveRoom.teamCount));
+                updateDoc(doc(db, "rooms", roomCode), { teams })
+                    .catch((error) => showStatus(toKoreanError(error), true));
+            });
+            item.append(change);
+        }
         const result = resultsById.get(player.id);
         const answeredCurrent = answerDocs.some((answer) => answer.id === player.id && answer.data().questionId === currentQuestion?.id);
-        const stateLabel = result?.questionId === currentQuestion?.id
+        // 문제가 없을 때(대기실·역할 배정) undefined === undefined가 참이 되지 않게 둘 다 확인한다.
+        const scoredNow = Boolean(result && currentQuestion && result.questionId === currentQuestion.id);
+        const stateLabel = scoredNow
             ? `${resultMessage(result)} · 합계 ${result.points}점`
             : (result?.eliminated
                 ? ((result.revivesLeft || 0) > 0 ? "부활 기회" : "탈락")
@@ -179,6 +251,9 @@ function watchAnswers(code) {
     stopAnswers = onSnapshot(collection(db, "rooms", code, "answers"), (snapshot) => {
         answerDocs = snapshot.docs;
         renderPlayers();
+        if (liveRoom?.phase === "result" && currentQuestion) {
+            renderReview(liveRoom, currentQuestion);
+        }
     }, (error) => {
         showStatus(toKoreanError(error), true);
     });
@@ -197,59 +272,85 @@ function watchResults(code) {
     });
 }
 
-function normalizeAnswer(value) {
-    return String(value || "").replace(/\s+/g, "");
+function roomQuestionPatch(question, index) {
+    return {
+        phase: "question",
+        questionId: question.id,
+        questionType: questionTypeOf(question),
+        input: roundInput(question),
+        score: roundScore(question),
+        prompt: question.prompt,
+        choices: question.choices || [],
+        sliderMin: Number(question.sliderMin ?? 0),
+        sliderMax: Number(question.sliderMax ?? 100),
+        timeLimitSec: question.timeLimitSec,
+        questionIndex: index,
+        startedAt: serverTimestamp(),
+        revealedAnswers: []
+    };
 }
 
-function speedPoints(room, answer, question) {
-    const maxPoints = question?.points || 1000;
-    if (!question?.speedBonus) {
-        return maxPoints;
+function sayScoreProblem(questionId, message) {
+    if (scoreNoticeId === questionId) {
+        return;
     }
-    const limitMs = room.timeLimitSec * 1000;
-    const elapsed = answer.answeredAt.toMillis() - room.startedAt.toMillis();
-    const ratio = Math.min(1, Math.max(0, 1 - elapsed / limitMs));
-    return Math.round(100 + (maxPoints - 100) * ratio);
-}
-
-function answerMatches(answer, questionId) {
-    const key = answerKey[questionId];
-    if (!answer || answer.questionId !== questionId || !key) {
-        return false;
-    }
-    if (key.choice) {
-        return answer.choice === key.choice;
-    }
-    return normalizeAnswer(answer.text) === normalizeAnswer(key.text);
+    scoreNoticeId = questionId;
+    showStatus(message, true);
 }
 
 async function writeScores(room) {
     const question = (roundQuestions || speedRound || []).find((item) => item.id === room.questionId);
     const goldenbell = (room.mode || roomMode) === "goldenbell";
-    if (!question || !answerKey[room.questionId]) {
+    const score = roundScore(question);
+    // 판을 열 때 정답이 없었으면, 그 사이에 넣은 정답을 한 번 더 읽는다.
+    if (question && answerKey[room.questionId] == null && !["majority", "predict"].includes(score) && question.targetMs == null) {
+        delete answerKey[room.questionId];
+        await loadAnswersFor(db, [room.questionId], answerKey);
+    }
+    const key = answerKey[room.questionId] || (question?.targetMs != null ? { elapsedMs: question.targetMs } : null);
+    if (!question) {
+        sayScoreProblem(room.questionId, "이 문제를 채점할 수 없습니다. 방을 새로 만들어 주세요.");
+        return;
+    }
+    if (!["majority", "predict"].includes(score) && !key) {
+        sayScoreProblem(room.questionId, "이 문제 정답이 없습니다. 자료 넣기를 다시 실행한 뒤 채점해 주세요.");
         return;
     }
     const snapshot = await getDocs(collection(db, "rooms", roomCode, "answers"));
     if (snapshot.docs.some((answer) => answer.data().questionId === room.questionId && !answer.data().answeredAt?.toMillis)) {
+        sayScoreProblem(room.questionId, "답 기록이 아직 안 왔습니다. 잠시 후 다시 눌러 주세요.");
         return;
     }
     const answers = new Map(snapshot.docs.map((answer) => [answer.id, answer.data()]));
+    const judged = new Map(judgeAnswers({
+        score,
+        question,
+        key,
+        limitMs: room.timeLimitSec * 1000,
+        startedAtMs: room.startedAt?.toMillis?.() ?? null,
+        players: playerDocs.map((player) => {
+            const answer = answers.get(player.id);
+            return {
+                id: player.id,
+                answer: answer ? { ...answer, answeredAtMs: answer.answeredAt?.toMillis?.() ?? null } : null
+            };
+        })
+    }).map((result) => [result.id, result]));
     await Promise.all(playerDocs.map((player) => {
-        const answer = answers.get(player.id);
-        const correct = answerMatches(answer, room.questionId);
+        const verdict = judged.get(player.id) || { correct: false, roundPoints: 0 };
         const previous = resultsById.get(player.id);
         const alreadyScored = previous?.questionId === room.questionId;
         const pastPoints = alreadyScored
             ? Math.max(0, (previous.points || 0) - (previous.roundPoints || 0))
             : (previous?.points || 0);
-        const standing = goldenbell ? nextStanding(alreadyScored ? null : previous, question, correct) : null;
-        const award = standing ? standing.award : correct;
+        const standing = goldenbell ? nextStanding(alreadyScored ? null : previous, question, verdict.correct) : null;
+        const award = standing ? standing.award : verdict.correct;
         const roundPoints = award
-            ? (goldenbell ? (question.points || 100) : speedPoints(room, answer, question))
+            ? (goldenbell ? (question.points || 100) : verdict.roundPoints)
             : 0;
         return setDoc(doc(db, "rooms", roomCode, "results", player.id), {
             questionId: room.questionId,
-            correct: award && correct,
+            correct: award && verdict.correct,
             roundPoints,
             points: pastPoints + roundPoints,
             ...(standing ? {
@@ -287,21 +388,7 @@ async function goToNextQuestion(finishedId) {
         await updateDoc(doc(db, "rooms", roomCode), { phase: "ranking" });
         return;
     }
-    await updateDoc(doc(db, "rooms", roomCode), {
-        phase: "question",
-        questionId: next.id,
-        questionType: next.type,
-        prompt: next.prompt,
-        timeLimitSec: next.timeLimitSec,
-        questionIndex: index + 1,
-        startedAt: serverTimestamp()
-    });
-}
-
-function formatClock(totalSeconds) {
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+    await updateDoc(doc(db, "rooms", roomCode), roomQuestionPatch(next, index + 1));
 }
 
 function paintClock() {
@@ -315,20 +402,8 @@ function paintClock() {
         return;
     }
     if (room?.phase === "lobby") {
-        if (!room.lobbyStartedAt) {
-            return;
-        }
-        const left = remainingSeconds(room.lobbyStartedAt, LOBBY_LIMIT_SEC);
-        lobbyLabel.hidden = false;
-        lobbyTimer.hidden = false;
-        lobbyTimer.textContent = formatClock(left);
-        if (left === 0) {
-            beginRound();
-        }
         return;
     }
-    lobbyLabel.hidden = true;
-    lobbyTimer.hidden = true;
     if ((room.mode || roomMode) === "goldenbell") {
         return;
     }
@@ -358,16 +433,90 @@ function renderChoices(choices) {
     choiceList.hidden = false;
     choices.forEach((choice, index) => {
         const item = document.createElement("li");
-        item.textContent = `${index + 1}. ${choice}`;
+        item.textContent = choiceLabel(choice, index);
         choiceList.append(item);
     });
 }
 
 function showAnswer(questionId) {
     const key = answerKey[questionId];
-    const label = key?.label || key?.choice || key?.text || "";
+    const question = (roundQuestions || speedRound || []).find((item) => item.id === questionId);
+    const label = key?.label || (question?.type === "number" || question?.type === "timing" ? (key?.number ?? "") : "") || key?.text || (question?.type === "ox" || question?.type === "choice" ? (key?.choice || "") : "") || (question?.targetMs != null ? `${(question.targetMs / 1000).toFixed(2)}초` : "");
     answerReveal.hidden = !label;
     answerReveal.textContent = label ? `정답 ${label}` : "";
+}
+
+function hideReview() {
+    reviewList.hidden = true;
+    reviewList.replaceChildren();
+    publishButton.hidden = true;
+    publishedText.hidden = true;
+    publishedText.textContent = "";
+    explanationText.hidden = true;
+    explanationText.textContent = "";
+    fastestList.hidden = true;
+    fastestList.replaceChildren();
+}
+
+// 빨리 맞힌 사람 셋. 속도로 점수를 매기는 모드에서만 보여 준다.
+function renderFastest(room, question) {
+    fastestList.replaceChildren();
+    const startedAt = room.startedAt?.toMillis?.();
+    if (roundScore(question) !== "fastest" || startedAt == null) {
+        fastestList.hidden = true;
+        return;
+    }
+    const rows = answerDocs
+        .map((answer) => ({ id: answer.id, data: answer.data() }))
+        .filter((answer) => answer.data.questionId === room.questionId && answer.data.answeredAt?.toMillis)
+        .filter((answer) => {
+            const result = resultsById.get(answer.id);
+            return result?.questionId === room.questionId && result.correct;
+        })
+        .map((answer) => ({ nickname: nicknameOf(answer.id), seconds: (answer.data.answeredAt.toMillis() - startedAt) / 1000 }))
+        .filter((row) => row.nickname)
+        .sort((left, right) => left.seconds - right.seconds)
+        .slice(0, 3);
+    fastestList.hidden = rows.length === 0;
+    rows.forEach((row, index) => {
+        const item = document.createElement("li");
+        item.textContent = `${index === 0 ? "가장 빠른 정답" : `${index + 1}번째`} ${row.nickname} · ${Math.max(0, row.seconds).toFixed(2)}초`;
+        fastestList.append(item);
+    });
+}
+
+function renderPublished(room) {
+    const lines = Array.isArray(room?.revealedAnswers) ? room.revealedAnswers.filter((text) => typeof text === "string" && text) : [];
+    publishedText.hidden = lines.length === 0;
+    publishedText.textContent = lines.join("\n");
+}
+
+function renderReview(room, question) {
+    renderPublished(room);
+    const texts = answerDocs
+        .map((answer) => answer.data())
+        .filter((answer) => answer.questionId === room.questionId && typeof answer.text === "string");
+    const open = roundInput(question) === "text" && room.phase === "result" && texts.length > 0;
+    reviewList.hidden = !open;
+    publishButton.hidden = !open;
+    reviewList.replaceChildren();
+    if (!open) {
+        return;
+    }
+    texts.forEach((answer) => {
+        const item = document.createElement("li");
+        const allowed = canPublishText(answer.text);
+        if (allowed) {
+            const box = document.createElement("input");
+            box.type = "checkbox";
+            box.value = answer.text;
+            item.append(box);
+        }
+        const label = document.createElement("span");
+        label.textContent = allowed ? answer.text : "공개할 수 없는 답";
+        item.append(label);
+        reviewList.append(item);
+    });
 }
 
 function showQuestion(room, question) {
@@ -382,16 +531,19 @@ function showQuestion(room, question) {
     questionSection.hidden = false;
     timerText.hidden = goldenbell;
     promptText.textContent = question.prompt;
-    renderChoices(goldenbell ? question.choices : []);
+    renderChoices((goldenbell || (room.mode || roomMode) === "balance") ? question.choices : []);
     answerReveal.hidden = true;
     answerReveal.textContent = "";
+    hideReview();
     revealButton.hidden = !goldenbell;
+    revealButton.disabled = false;
     nextButton.hidden = true;
     backButton.hidden = true;
     rouletteSection.hidden = true;
     coopSection.hidden = true;
     spinAgainButton.hidden = true;
     if (questionChanged) {
+        scoreNoticeId = null;
         renderPlayers();
     }
     paintClock();
@@ -411,9 +563,36 @@ function showResult(room, question) {
     questionSection.hidden = false;
     timerText.hidden = goldenbell;
     promptText.textContent = question.prompt;
-    renderChoices(goldenbell ? question.choices : []);
+    renderChoices((goldenbell || (room.mode || roomMode) === "balance") ? question.choices : []);
     timerText.textContent = "0";
     showAnswer(room.questionId);
+    if (question.explanation) {
+        explanationText.hidden = false;
+        explanationText.textContent = question.explanation;
+    } else if ((room.mode || roomMode) === "balance") {
+        const answers = answerDocs.map((answer) => answer.data()).filter((data) => data.questionId === room.questionId);
+        const counts = new Map();
+        answers.forEach((data) => {
+            if (data.choice) {
+                counts.set(data.choice, (counts.get(data.choice) || 0) + 1);
+            }
+        });
+        const lines = [(question.choices || [])
+            .map((choice, index) => `${choiceLabel(choice, index)} ${counts.get(String(index + 1)) || 0}명`)
+            .join("  ")];
+        if (roundScore(question) === "predict") {
+            const winners = majorityChoices(answers);
+            const hits = answers.filter((data) => winners.has(String(data.predict || ""))).length;
+            lines.push(`다수를 맞힌 사람 ${hits}명`);
+        }
+        explanationText.hidden = false;
+        explanationText.textContent = lines.join("\n");
+    } else {
+        explanationText.hidden = true;
+        explanationText.textContent = "";
+    }
+    renderReview(room, question);
+    renderFastest(room, question);
     revealButton.hidden = true;
     backButton.hidden = !goldenbell;
     const round = speedRound || [];
@@ -430,6 +609,7 @@ function showResult(room, question) {
 function showRanking() {
     answerReveal.hidden = true;
     answerReveal.textContent = "";
+    hideReview();
     questionSection.hidden = true;
     boardSection.hidden = true;
     revealButton.hidden = true;
@@ -441,6 +621,7 @@ function showRanking() {
     startButton.hidden = true;
     roster.hidden = true;
     rankingSection.hidden = false;
+    renderTeamRanking();
     const rows = playerDocs
         .map((player) => ({
             nickname: player.data().nickname,
@@ -453,6 +634,22 @@ function showRanking() {
         const item = document.createElement("li");
         item.textContent = `${index + 1}위 ${player.nickname} ${player.points}점`;
         rankingList.append(item);
+    });
+}
+
+function renderTeamRanking() {
+    teamRankingList.replaceChildren();
+    const open = hasTeams();
+    teamRankingTitle.hidden = !open;
+    teamRankingList.hidden = !open;
+    if (!open) {
+        return;
+    }
+    const standings = teamStandings(playerDocs.map((player) => player.id), liveRoom.teams, (id) => resultsById.get(id)?.points || 0);
+    standings.forEach((row, index) => {
+        const item = document.createElement("li");
+        item.textContent = `${index + 1}위 ${row.team}팀 · 평균 ${row.average}점 · ${row.members}명 합계 ${row.total}점`;
+        teamRankingList.append(item);
     });
 }
 
@@ -492,11 +689,14 @@ async function ensureRound(mode) {
     if (roundQuestions && roundMode === mode && roundBundleId === id && roundKey === key) {
         return roundQuestions;
     }
-    roundQuestions = await loadRound(mode, id === "random" ? undefined : (id || undefined), ids);
+    const loaded = await loadRound(mode, id === "random" ? undefined : (id || undefined), ids);
+    // 이번 판 문제의 정답만 읽어 둔다. 학생 화면에는 보내지 않는다.
+    await loadAnswersFor(db, loaded.map((question) => question.id), answerKey);
+    roundQuestions = loaded;
     roundMode = mode;
     roundBundleId = id;
     roundKey = key;
-    if (mode === "speed") {
+    if (mode !== "goldenbell") {
         speedRound = roundQuestions;
     }
     return roundQuestions;
@@ -549,8 +749,6 @@ function renderRoulette(room) {
     revealButton.hidden = true;
     nextButton.hidden = true;
     backButton.hidden = true;
-    lobbyLabel.hidden = true;
-    lobbyTimer.hidden = true;
     roster.hidden = false;
     rouletteSection.hidden = false;
     const view = rouletteView(missionList, room, Date.now());
@@ -571,6 +769,9 @@ function startLabel(mode) {
     }
     if (mode === "coop-tap") {
         return "함께 시작";
+    }
+    if (mode === "assign") {
+        return "역할 나누기";
     }
     return "문제 시작";
 }
@@ -603,6 +804,22 @@ function tapTotal() {
     return tapDocs.reduce((sum, tap) => sum + Number(tap.data().count || 0), 0);
 }
 
+function renderCoopTeams(room) {
+    coopTeams.replaceChildren();
+    const open = hasTeams(room);
+    coopTeams.hidden = !open;
+    if (!open) {
+        return;
+    }
+    const counts = new Map(tapDocs.map((tap) => [tap.id, Number(tap.data().count || 0)]));
+    const standings = teamStandings(playerDocs.map((player) => player.id), room.teams, (id) => counts.get(id) || 0);
+    standings.forEach((row) => {
+        const item = document.createElement("li");
+        item.textContent = `${row.team}팀 ${row.total}번 · 1인 평균 ${row.average}번`;
+        coopTeams.append(item);
+    });
+}
+
 function renderCoop(room) {
     liveRoom = room;
     startButton.hidden = true;
@@ -614,14 +831,13 @@ function renderCoop(room) {
     backButton.hidden = true;
     rouletteSection.hidden = true;
     spinAgainButton.hidden = true;
-    lobbyLabel.hidden = true;
-    lobbyTimer.hidden = true;
     roster.hidden = false;
     coopSection.hidden = false;
     const total = tapTotal();
     const target = Number(room.targetCount || 100);
     const left = room.startedAt ? remainingSeconds(room.startedAt, room.timeLimitSec || 20) : 0;
     coopCount.textContent = String(total);
+    renderCoopTeams(room);
     coopTarget.textContent = `목표 ${target}`;
     coopClock.textContent = room.phase === "tap-result" ? (total >= target ? "성공" : "끝") : String(left);
     if (total > lastTapTotal) {
@@ -650,9 +866,14 @@ function watchRoom(code) {
             roomBundleId = room.bundleId || null;
             roomRoundIds = Array.isArray(room.roundIds) ? room.roundIds : null;
         }
+        if (room?.phase !== "assign") {
+            assignSection.hidden = true;
+            dealAgainButton.hidden = true;
+        }
         if (!room || room.phase === "lobby") {
             liveRoom = room || null;
             startButton.hidden = false;
+            teamTools.hidden = false;
             questionSection.hidden = true;
             boardSection.hidden = true;
             rankingSection.hidden = true;
@@ -663,14 +884,14 @@ function watchRoom(code) {
             rouletteSection.hidden = true;
             coopSection.hidden = true;
             spinAgainButton.hidden = true;
-            if (room?.lobbyStartedAt) {
-                lobbyLabel.hidden = false;
-                lobbyTimer.hidden = false;
-                paintClock();
-                if (!stopTimer) {
-                    stopTimer = setInterval(paintClock, 200);
-                }
-            }
+            hideReview();
+            renderPlayers();
+            return;
+        }
+        teamTools.hidden = true;
+        if (room.phase === "assign") {
+            liveRoom = room;
+            renderAssign(room);
             return;
         }
         if (room.phase === "spin") {
@@ -710,7 +931,7 @@ function watchRoom(code) {
         if (room.phase === "question" && !room.startedAt && mode !== "goldenbell") {
             return;
         }
-        const round = await ensureRound(mode === "goldenbell" ? "goldenbell" : "speed");
+        const round = await ensureRound(roundModeOf(mode));
         if (epoch !== roomEpoch) {
             return;
         }
@@ -739,11 +960,12 @@ function showRoom(code) {
     watchAnswers(code);
     watchResults(code);
     watchTaps(code);
+    watchAssignments(code);
     watchRoom(code);
 }
 
 async function beginRound() {
-    if (startTask || questionOpened || ["question", "result", "board", "ranking"].includes(liveRoom?.phase)) {
+    if (startTask || questionOpened || ["question", "result", "board", "ranking", "assign"].includes(liveRoom?.phase)) {
         return;
     }
     const mode = liveRoom?.mode || roomMode;
@@ -752,6 +974,10 @@ async function beginRound() {
     startTask = (async () => {
         if (mode === "roulette") {
             await spinRoulette();
+            return;
+        }
+        if (mode === "assign") {
+            await dealToPlayers();
             return;
         }
         if (mode === "coop-tap") {
@@ -775,18 +1001,10 @@ async function beginRound() {
             });
             return;
         }
-        speedRound = await ensureRound("speed");
+        speedRound = await ensureRound(roundModeOf(mode));
         const opening = speedRound[0];
         currentQuestion = opening;
-        await updateDoc(doc(db, "rooms", roomCode), {
-            phase: "question",
-            questionId: opening.id,
-            questionType: opening.type,
-            prompt: opening.prompt,
-            timeLimitSec: opening.timeLimitSec,
-            questionIndex: 0,
-            startedAt: serverTimestamp()
-        });
+        await updateDoc(doc(db, "rooms", roomCode), roomQuestionPatch(opening, 0));
     })();
     try {
         await startTask;
@@ -800,6 +1018,10 @@ async function beginRound() {
 }
 
 async function createRoom() {
+    if (!PLAIN_MODES.includes(selectedMode) && !bundleSelect.value) {
+        showStatus("고를 묶음이 없습니다. 다른 모드나 과목을 골라 주세요.", true);
+        return;
+    }
     createButton.disabled = true;
     showStatus("방을 만드는 중...");
 
@@ -819,16 +1041,16 @@ async function createRoom() {
                 createdAt: serverTimestamp()
             });
             roomMode = selectedMode;
-            const plainMode = selectedMode === "roulette" || selectedMode === "coop-tap";
+            const plainMode = PLAIN_MODES.includes(selectedMode);
             roomBundleId = plainMode ? null : (bundleSelect.value || null);
-            roomRoundIds = plainMode ? [] : buildRoundIds(audienceBundles(), selectedMode, roomBundleId);
+            roomRoundIds = plainMode || selectedMode === "assign" ? [] : buildRoundIds(audienceBundles(), selectedMode, roomBundleId);
+
             roundQuestions = null;
             roundMode = null;
             roundBundleId = null;
             roundKey = "";
             speedRound = null;
             await updateDoc(roomRef, {
-                lobbyStartedAt: serverTimestamp(),
                 mode: selectedMode,
                 audience: selectedAudience,
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
@@ -875,10 +1097,10 @@ function toKoreanError(error) {
         return "이 주소에서는 구글 로그인을 쓸 수 없습니다. Firebase 콘솔의 승인된 도메인을 확인해 주세요.";
     }
     if (error.code === "permission-denied") {
-        return "방을 만들 권한이 없습니다. Firestore 규칙을 배포했는지 확인해 주세요.";
+        return "권한이 없습니다. 교사 목록에 있는 계정인지, Firestore 규칙을 배포했는지 확인해 주세요.";
     }
-    if (error.code === "permission-denied") {
-        return "정답을 읽을 권한이 없습니다. byeongseon8@gmail.com 계정으로 로그인해 주세요.";
+    if (!error.code && error.message) {
+        return error.message;
     }
     return error.code
         ? `연결에 실패했습니다. (${error.code})`
@@ -891,10 +1113,7 @@ function isTeacher(user) {
 
 async function prepareTeacher(user) {
     hostUid = user.uid;
-    answerKey = await loadStoredAnswers(db);
-    if (!Object.keys(answerKey).length) {
-        showStatus("정답 자료를 아직 불러오지 못했습니다.", true);
-    }
+    answerKey = {};
     await loadBundles();
 }
 
@@ -906,6 +1125,18 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
+    try {
+        if (!await checkTeacher(db, user.email)) {
+            loginButton.hidden = false;
+            createButton.hidden = true;
+            modePicker.hidden = true;
+            showStatus(`${user.email} 계정은 교사 목록에 없습니다. 관리자에게 등록을 요청하거나 다른 계정으로 로그인해 주세요.`, true);
+            return;
+        }
+    } catch (error) {
+        showStatus(toKoreanError(error), true);
+        return;
+    }
     loginButton.hidden = true;
     try {
         await prepareTeacher(user);
@@ -923,7 +1154,61 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 function audienceBundles() {
-    return bundles.filter((item) => (item.audience || "teacher") === selectedAudience);
+    return bundles.filter((item) => {
+        const audience = item.audience || "teacher";
+        if (selectedAudience === "school") {
+            // 중고등 교과 메뉴에는 교과 묶음만 나온다. 과목을 고르면 그 과목만.
+            if (item.mode === "assign") {
+                return audience === "all" || audience === "school";
+            }
+            return audience === "school"
+                && levelsOf(item).includes(selectedLevel)
+                && (selectedSubject === "all" || item.subject === selectedSubject);
+        }
+        return audience === "all" || audience === selectedAudience;
+    });
+}
+
+function levelsOf(item) {
+    return Array.isArray(item.levels) && item.levels.length ? item.levels : ["middle"];
+}
+
+function fillSubjects() {
+    // 이 학교급 전용 과목을 먼저, 중·고 공통 과목(예체능·기술가정)을 뒤에 둔다.
+    const listed = bundles.filter((item) => item.audience === "school" && item.subject && levelsOf(item).includes(selectedLevel));
+    const subjects = [...new Set([
+        ...listed.filter((item) => levelsOf(item).length === 1),
+        ...listed.filter((item) => levelsOf(item).length > 1)
+    ].map((item) => item.subject))];
+    subjectSelect.replaceChildren();
+    const all = document.createElement("option");
+    all.value = "all";
+    all.textContent = "전체 과목";
+    subjectSelect.append(all);
+    subjects.forEach((subject) => {
+        const option = document.createElement("option");
+        option.value = subject;
+        option.textContent = subject;
+        subjectSelect.append(option);
+    });
+    subjectSelect.value = subjects.includes(selectedSubject) ? selectedSubject : "all";
+    selectedSubject = subjectSelect.value;
+}
+
+// 고른 대상과 과목에 묶음이 없는 문제 모드는 숨긴다.
+function refreshModeButtons() {
+    const available = new Set(audienceBundles().map((item) => item.mode));
+    Object.entries(MODE_BUTTONS).forEach(([mode, button]) => {
+        button.hidden = !PLAIN_MODES.includes(mode) && !available.has(mode);
+    });
+    if (MODE_BUTTONS[selectedMode]?.hidden) {
+        const first = Object.keys(MODE_BUTTONS).find((mode) => !MODE_BUTTONS[mode].hidden);
+        if (first) {
+            selectMode(first);
+            return false;
+        }
+    }
+    return true;
 }
 
 function selectAudience(audience) {
@@ -933,10 +1218,12 @@ function selectAudience(audience) {
     selectedAudience = audience;
     audienceTeacherButton.setAttribute("aria-pressed", String(audience === "teacher"));
     audienceStudentButton.setAttribute("aria-pressed", String(audience === "student"));
-    const hasSpeed = audienceBundles().some((item) => item.mode === "speed");
-    modeSpeedButton.hidden = !hasSpeed;
-    if (!hasSpeed && selectedMode === "speed") {
-        selectMode("goldenbell");
+    audienceSchoolButton.setAttribute("aria-pressed", String(audience === "school"));
+    subjectLabel.hidden = audience !== "school";
+    subjectSelect.hidden = audience !== "school";
+    levelLabel.hidden = audience !== "school";
+    levelSelect.hidden = audience !== "school";
+    if (!refreshModeButtons()) {
         return;
     }
     if (bundles.length) {
@@ -949,10 +1236,9 @@ function selectMode(mode) {
         bundleChoice[`${selectedAudience}:${selectedMode}`] = bundleSelect.value;
     }
     selectedMode = mode;
-    modeSpeedButton.setAttribute("aria-pressed", String(mode === "speed"));
-    modeGoldenButton.setAttribute("aria-pressed", String(mode === "goldenbell"));
-    modeRouletteButton.setAttribute("aria-pressed", String(mode === "roulette"));
-    modeCoopButton.setAttribute("aria-pressed", String(mode === "coop-tap"));
+    Object.entries(MODE_BUTTONS).forEach(([key, button]) => {
+        button.setAttribute("aria-pressed", String(key === mode));
+    });
     if (bundles.length) {
         fillBundles();
     }
@@ -964,10 +1250,32 @@ async function loadBundles() {
         loadStoredQuestions(db).catch(() => null)
     ]);
     const gameSet = storedGameSet || await fetch("/data/game-set.json", { cache: "no-store" }).then((response) => response.json());
-    useStoredCatalog(gameSet, storedQuestions);
+    let questions = storedQuestions?.length
+        ? storedQuestions
+        : await fetch("/data/questions.json", { cache: "no-store" }).then((response) => response.json());
+    // 추가 자료를 합친다. 같은 id가 이미 있으면 기존 것을 둔다.
+    const extras = await Promise.all(EXTRA_FILES.map((path) => fetch(path, { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .catch(() => null)));
+    extras.filter(Boolean).forEach((extra) => {
+        const bundleIds = new Set((gameSet.bundles || []).map((item) => item.id));
+        gameSet.bundles = [...(gameSet.bundles || []), ...(extra.bundles || []).filter((item) => !bundleIds.has(item.id))];
+        const stageModes = new Set((gameSet.stages || []).map((item) => item.mode));
+        gameSet.stages = [...(gameSet.stages || []), ...(extra.stages || []).filter((item) => !stageModes.has(item.mode))];
+        const questionIds = new Set(questions.map((item) => item.id));
+        questions = [...questions, ...(extra.questions || []).filter((item) => !questionIds.has(item.id))];
+    });
+    useStoredCatalog(gameSet, questions);
     bundles = gameSet.bundles || [];
     stages = gameSet.stages || [];
-    fillBundles();
+    gameTeamCount = Number(gameSet.teamCount || 0);
+    if ([0, 2, 3, 4].includes(gameTeamCount)) {
+        teamCountSelect.value = String(gameTeamCount);
+    }
+    fillSubjects();
+    if (refreshModeButtons()) {
+        fillBundles();
+    }
 }
 
 async function drawRoomQr(code) {
@@ -979,24 +1287,32 @@ async function drawRoomQr(code) {
 }
 
 function fillBundles() {
-    const roulette = selectedMode === "roulette" || selectedMode === "coop-tap";
-    bundleLabel.hidden = roulette;
-    bundleSelect.hidden = roulette;
-    if (roulette) {
+    const plain = PLAIN_MODES.includes(selectedMode);
+    bundleLabel.hidden = plain;
+    bundleSelect.hidden = plain;
+    if (plain) {
         return;
     }
     const list = audienceBundles().filter((item) => item.mode === selectedMode);
+    bundleLabel.textContent = selectedMode === "assign" ? "나눌 목록" : "문제 묶음";
     bundleSelect.replaceChildren();
-    const randomOption = document.createElement("option");
-    randomOption.value = "random";
-    randomOption.textContent = `랜덤 ${ROUND_SIZE[selectedMode] || ""}문제`;
-    bundleSelect.append(randomOption);
+    if (selectedMode !== "assign" && list.length) {
+        const randomOption = document.createElement("option");
+        randomOption.value = "random";
+        randomOption.textContent = `랜덤 ${ROUND_SIZE[selectedMode] || ""}문제`;
+        bundleSelect.append(randomOption);
+    }
     list.forEach((item) => {
         const option = document.createElement("option");
         option.value = item.id;
-        const limit = ROUND_SIZE[item.mode];
-        const count = limit && item.questionIds.length > limit ? limit : item.questionIds.length;
-        option.textContent = `${item.title} ${count}문제`;
+        if (selectedMode === "assign") {
+            option.textContent = `${item.title} ${(item.items || []).length}개`;
+        } else {
+            const limit = ROUND_SIZE[item.mode];
+            const total = (item.questionIds || []).length;
+            const count = limit && total > limit ? limit : total;
+            option.textContent = `${item.subject && selectedSubject === "all" ? `${item.subject} · ` : ""}${item.title} ${count}문제`;
+        }
         bundleSelect.append(option);
     });
     const saved = bundleChoice[`${selectedAudience}:${selectedMode}`];
@@ -1013,21 +1329,124 @@ async function openNumber(question) {
     try {
         const openedIds = [...(liveRoom?.openedIds || []), question.id];
         await updateDoc(doc(db, "rooms", roomCode), {
-            phase: "question",
-            questionId: question.id,
-            questionType: question.type,
-            prompt: question.prompt,
-            choices: question.choices,
-            questionIndex: question.number - 1,
-            openedIds,
-            startedAt: serverTimestamp(),
-            timeLimitSec: question.timeLimitSec
+            ...roomQuestionPatch(question, question.number - 1),
+            openedIds
         });
     } catch (error) {
         showStatus(toKoreanError(error), true);
     } finally {
         openingNumber = false;
     }
+}
+
+function watchAssignments(code) {
+    stopAssignments?.();
+    stopAssignments = onSnapshot(collection(db, "rooms", code, "assignments"), (snapshot) => {
+        assignDocs = snapshot.docs;
+        if (liveRoom?.phase === "assign") {
+            renderAssign(liveRoom);
+        }
+    }, (error) => {
+        showStatus(toKoreanError(error), true);
+    });
+}
+
+function assignBundle(room = liveRoom) {
+    return bundles.find((item) => item.id === (room?.bundleId || roomBundleId));
+}
+
+// 참가자마다 assignments/{uid} 문서 하나. 다른 참가자의 비밀 미션은 읽을 수 없다.
+async function dealToPlayers() {
+    if (dealTask) {
+        return dealTask;
+    }
+    const bundle = assignBundle();
+    if (!bundle?.items?.length) {
+        throw new Error("나눌 목록이 없습니다.");
+    }
+    const ids = playerDocs.map((player) => player.id);
+    if (!ids.length) {
+        throw new Error("참가자가 아직 없습니다.");
+    }
+    dealAgainButton.disabled = true;
+    dealTask = (async () => {
+        const dealt = dealAssignments(ids, hasTeams() ? liveRoom.teams : null, bundle.items);
+        const round = Number(liveRoom?.assignRound || 0) + 1;
+        const batch = writeBatch(db);
+        Object.entries(dealt).forEach(([id, text]) => {
+            batch.set(doc(db, "rooms", roomCode, "assignments", id), { text, kind: bundle.kind || "role", round });
+        });
+        await batch.commit();
+        await updateDoc(doc(db, "rooms", roomCode), {
+            phase: "assign",
+            assignKind: bundle.kind || "role",
+            assignTitle: bundle.title || "역할",
+            assignRound: round
+        });
+    })();
+    try {
+        await dealTask;
+    } finally {
+        dealTask = null;
+        dealAgainButton.disabled = false;
+    }
+}
+
+function renderAssign(room) {
+    startButton.hidden = true;
+    questionSection.hidden = true;
+    boardSection.hidden = true;
+    rankingSection.hidden = true;
+    revealButton.hidden = true;
+    nextButton.hidden = true;
+    backButton.hidden = true;
+    rouletteSection.hidden = true;
+    coopSection.hidden = true;
+    spinAgainButton.hidden = true;
+    roster.hidden = false;
+    assignSection.hidden = false;
+    dealAgainButton.hidden = false;
+    const secret = room.assignKind === "secret";
+    const bundle = assignBundle(room);
+    const current = assignDocs.filter((item) => item.data().round === room.assignRound);
+    assignTitle.textContent = room.assignTitle || "역할 배정";
+    assignList.replaceChildren();
+    if (secret) {
+        // 비밀 미션은 큰 화면에 내용을 띄우지 않는다.
+        assignNote.textContent = `${current.length}명에게 비밀 미션을 보냈습니다. 각자 휴대폰에서만 보입니다.`;
+        return;
+    }
+    assignNote.textContent = "역할을 바꾸려면 이름 옆 바꾸기를 누릅니다.";
+    const rows = current
+        .map((item) => ({ id: item.id, text: item.data().text, team: Number(room.teams?.[item.id] || 0), nickname: nicknameOf(item.id) }))
+        .filter((row) => row.nickname)
+        .sort((left, right) => left.team - right.team || left.nickname.localeCompare(right.nickname, "ko"));
+    let lastTeam = null;
+    rows.forEach((row) => {
+        if (hasTeams(room) && row.team !== lastTeam) {
+            lastTeam = row.team;
+            const heading = document.createElement("li");
+            heading.className = "assign-team";
+            heading.textContent = row.team ? `${row.team}팀` : "팀 없음";
+            assignList.append(heading);
+        }
+        const item = document.createElement("li");
+        const label = document.createElement("span");
+        label.textContent = `${row.nickname} · ${row.text}`;
+        const change = document.createElement("button");
+        change.type = "button";
+        change.className = "secondary";
+        change.textContent = "바꾸기";
+        change.addEventListener("click", () => {
+            setDoc(doc(db, "rooms", roomCode, "assignments", row.id), {
+                text: nextItem(row.text, bundle?.items),
+                kind: "role",
+                round: room.assignRound
+            }).catch((error) => showStatus(toKoreanError(error), true));
+        });
+        item.append(label, change);
+        assignList.append(item);
+    });
 }
 
 function watchTaps(code) {
@@ -1053,6 +1472,8 @@ function stopRoomWatchers() {
     stopRoom = null;
     stopTaps?.();
     stopTaps = null;
+    stopAssignments?.();
+    stopAssignments = null;
     if (stopTimer) {
         clearInterval(stopTimer);
         stopTimer = null;
@@ -1081,6 +1502,7 @@ async function resetRoom() {
     roundKey = "";
     speedRound = null;
     tapDocs = [];
+    assignDocs = [];
     coopClosing = false;
     lastTapTotal = 0;
     startButton.disabled = false;
@@ -1099,6 +1521,18 @@ async function resetRoom() {
         resetButton.disabled = false;
     }
 }
+
+Object.assign(MODE_BUTTONS, {
+    speed: modeSpeedButton,
+    goldenbell: modeGoldenButton,
+    chosung: modeChosungButton,
+    balance: modeBalanceButton,
+    estimate: modeEstimateButton,
+    timer: modeTimerButton,
+    roulette: modeRouletteButton,
+    "coop-tap": modeCoopButton,
+    assign: modeAssignButton
+});
 
 loginButton.addEventListener("click", () => {
     signInWithPopup(auth, new GoogleAuthProvider())
@@ -1122,6 +1556,22 @@ document.addEventListener("fullscreenchange", () => {
 
 createButton.addEventListener("click", () => {
     createRoom();
+});
+
+assignTeamsButton.addEventListener("click", () => {
+    const teamCount = Number(teamCountSelect.value);
+    const teams = teamCount >= 2 ? dealTeams(playerDocs.map((player) => player.id), teamCount) : {};
+    updateDoc(doc(db, "rooms", roomCode), { teamCount, teams })
+        .catch((error) => showStatus(toKoreanError(error), true));
+});
+
+publishButton.addEventListener("click", () => {
+    const revealedAnswers = [...reviewList.querySelectorAll("input:checked")]
+        .map((box) => box.value)
+        .filter((text) => canPublishText(text))
+        .slice(0, 20);
+    updateDoc(doc(db, "rooms", roomCode), { revealedAnswers })
+        .catch((error) => showStatus(toKoreanError(error), true));
 });
 
 resetButton.addEventListener("click", () => {
@@ -1152,12 +1602,55 @@ modeCoopButton.addEventListener("click", () => {
     selectMode("coop-tap");
 });
 
+modeBalanceButton.addEventListener("click", () => {
+    selectMode("balance");
+});
+
+modeEstimateButton.addEventListener("click", () => {
+    selectMode("estimate");
+});
+
+modeTimerButton.addEventListener("click", () => {
+    selectMode("timer");
+});
+
 spinAgainButton.addEventListener("click", () => {
     spinRoulette().catch((error) => showStatus(toKoreanError(error), true));
 });
 
 bundleSelect.addEventListener("change", () => {
-    bundleChoice[selectedMode] = bundleSelect.value;
+    bundleChoice[`${selectedAudience}:${selectedMode}`] = bundleSelect.value;
+});
+
+levelSelect.addEventListener("change", () => {
+    selectedLevel = levelSelect.value;
+    fillSubjects();
+    if (refreshModeButtons()) {
+        fillBundles();
+    }
+});
+
+subjectSelect.addEventListener("change", () => {
+    selectedSubject = subjectSelect.value;
+    if (refreshModeButtons()) {
+        fillBundles();
+    }
+});
+
+audienceSchoolButton.addEventListener("click", () => {
+    selectAudience("school");
+});
+
+modeChosungButton.addEventListener("click", () => {
+    selectMode("chosung");
+});
+
+modeAssignButton.addEventListener("click", () => {
+    selectMode("assign");
+});
+
+dealAgainButton.addEventListener("click", () => {
+    dealToPlayers().catch((error) => showStatus(toKoreanError(error), true));
 });
 
 startButton.addEventListener("click", () => {

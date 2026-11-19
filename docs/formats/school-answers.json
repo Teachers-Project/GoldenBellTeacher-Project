@@ -1,0 +1,4086 @@
+{
+  "kor-g01": {
+    "choice": "2",
+    "label": "달리다"
+  },
+  "kor-g02": {
+    "choice": "3",
+    "label": "형용사"
+  },
+  "kor-g03": {
+    "choice": "3",
+    "label": "의인법"
+  },
+  "kor-g04": {
+    "choice": "2",
+    "label": "은유법"
+  },
+  "kor-g05": {
+    "choice": "1",
+    "label": "직유법"
+  },
+  "kor-g06": {
+    "choice": "1",
+    "label": "운율"
+  },
+  "kor-g07": {
+    "choice": "2",
+    "label": "심상"
+  },
+  "kor-g08": {
+    "choice": "3",
+    "label": "서술자"
+  },
+  "kor-g09": {
+    "choice": "4",
+    "label": "절정"
+  },
+  "kor-g10": {
+    "choice": "4",
+    "label": "운율"
+  },
+  "kor-g11": {
+    "choice": "2",
+    "label": "세종"
+  },
+  "kor-g12": {
+    "choice": "4",
+    "label": "ㄷ"
+  },
+  "kor-g13": {
+    "choice": "2",
+    "label": "하늘·땅·사람"
+  },
+  "kor-g14": {
+    "choice": "1",
+    "label": "할머니"
+  },
+  "kor-g15": {
+    "choice": "3",
+    "label": "상대 높임법"
+  },
+  "kor-g16": {
+    "choice": "2",
+    "label": "사동 표현"
+  },
+  "kor-g17": {
+    "choice": "3",
+    "label": "피동 표현"
+  },
+  "kor-g18": {
+    "choice": "1",
+    "label": "주어"
+  },
+  "kor-g19": {
+    "choice": "2",
+    "label": "책을"
+  },
+  "kor-g20": {
+    "choice": "3",
+    "label": "수필"
+  },
+  "kor-g21": {
+    "choice": "2",
+    "label": "논설문"
+  },
+  "kor-g22": {
+    "choice": "2",
+    "label": "희곡"
+  },
+  "kor-g23": {
+    "choice": "3",
+    "label": "지문"
+  },
+  "kor-g24": {
+    "choice": "3",
+    "label": "동음이의어"
+  },
+  "kor-g25": {
+    "choice": "1",
+    "label": "상의어"
+  },
+  "kor-g26": {
+    "choice": "2",
+    "label": "며칠"
+  },
+  "kor-g27": {
+    "choice": "2",
+    "label": "금세"
+  },
+  "kor-g28": {
+    "choice": "2",
+    "label": "안 돼요"
+  },
+  "kor-g29": {
+    "choice": "1",
+    "label": "입론"
+  },
+  "kor-g30": {
+    "choice": "4",
+    "label": "진달래꽃"
+  },
+  "kor-o01": {
+    "choice": "O"
+  },
+  "kor-o02": {
+    "choice": "X"
+  },
+  "kor-o03": {
+    "choice": "X"
+  },
+  "kor-o04": {
+    "choice": "O"
+  },
+  "kor-o05": {
+    "choice": "O"
+  },
+  "kor-o06": {
+    "choice": "X"
+  },
+  "kor-o07": {
+    "choice": "O"
+  },
+  "kor-o08": {
+    "choice": "X"
+  },
+  "kor-o09": {
+    "choice": "O"
+  },
+  "kor-o10": {
+    "choice": "X"
+  },
+  "kor-o11": {
+    "choice": "O"
+  },
+  "kor-o12": {
+    "choice": "O"
+  },
+  "kor-o13": {
+    "choice": "X"
+  },
+  "kor-o14": {
+    "choice": "O"
+  },
+  "kor-o15": {
+    "choice": "O"
+  },
+  "kor-c01": {
+    "text": "은유법"
+  },
+  "kor-c02": {
+    "text": "의인법"
+  },
+  "kor-c03": {
+    "text": "서술자"
+  },
+  "kor-c04": {
+    "text": "훈민정음"
+  },
+  "kor-c05": {
+    "text": "동음이의어"
+  },
+  "kor-c06": {
+    "text": "형용사"
+  },
+  "kor-c07": {
+    "text": "논설문"
+  },
+  "kor-c08": {
+    "text": "심상",
+    "accept": [
+      "이미지"
+    ]
+  },
+  "kor-c09": {
+    "text": "절정"
+  },
+  "kor-c10": {
+    "text": "수필"
+  },
+  "eng-g01": {
+    "choice": "2",
+    "label": "apples"
+  },
+  "eng-g02": {
+    "choice": "3",
+    "label": "children"
+  },
+  "eng-g03": {
+    "choice": "2",
+    "label": "went"
+  },
+  "eng-g04": {
+    "choice": "3",
+    "label": "eaten"
+  },
+  "eng-g05": {
+    "choice": "3",
+    "label": "is"
+  },
+  "eng-g06": {
+    "choice": "2",
+    "label": "are"
+  },
+  "eng-g07": {
+    "choice": "2",
+    "label": "sad"
+  },
+  "eng-g08": {
+    "choice": "2",
+    "label": "bigger"
+  },
+  "eng-g09": {
+    "choice": "3",
+    "label": "best"
+  },
+  "eng-g10": {
+    "choice": "2",
+    "label": "since"
+  },
+  "eng-g11": {
+    "choice": "1",
+    "label": "for"
+  },
+  "eng-g12": {
+    "choice": "3",
+    "label": "library"
+  },
+  "eng-g13": {
+    "choice": "4",
+    "label": "부사"
+  },
+  "eng-g14": {
+    "choice": "1",
+    "label": "You're welcome."
+  },
+  "eng-g15": {
+    "choice": "2",
+    "label": "잘 지내니?"
+  },
+  "eng-g16": {
+    "choice": "1",
+    "label": "Do"
+  },
+  "eng-g17": {
+    "choice": "2",
+    "label": "goes"
+  },
+  "eng-g18": {
+    "choice": "2",
+    "label": "Wednesday"
+  },
+  "eng-g19": {
+    "choice": "2",
+    "label": "2월"
+  },
+  "eng-g20": {
+    "choice": "2",
+    "label": "도서관"
+  },
+  "eng-g21": {
+    "choice": "1",
+    "label": "am able to"
+  },
+  "eng-g22": {
+    "choice": "2",
+    "label": "헬멧을 써야 한다"
+  },
+  "eng-g23": {
+    "choice": "2",
+    "label": "The letter was written by me."
+  },
+  "eng-g24": {
+    "choice": "1",
+    "label": "will"
+  },
+  "eng-g25": {
+    "choice": "2",
+    "label": "which"
+  },
+  "eng-g26": {
+    "choice": "1",
+    "label": "who"
+  },
+  "eng-g27": {
+    "choice": "2",
+    "label": "teeth"
+  },
+  "eng-g28": {
+    "choice": "2",
+    "label": "more interesting"
+  },
+  "eng-g29": {
+    "choice": "2",
+    "label": "seeing"
+  },
+  "eng-g30": {
+    "choice": "3",
+    "label": "I have eaten lunch."
+  },
+  "eng-o01": {
+    "choice": "O"
+  },
+  "eng-o02": {
+    "choice": "X"
+  },
+  "eng-o03": {
+    "choice": "X"
+  },
+  "eng-o04": {
+    "choice": "O"
+  },
+  "eng-o05": {
+    "choice": "O"
+  },
+  "eng-o06": {
+    "choice": "X"
+  },
+  "eng-o07": {
+    "choice": "O"
+  },
+  "eng-o08": {
+    "choice": "X"
+  },
+  "eng-o09": {
+    "choice": "O"
+  },
+  "eng-o10": {
+    "choice": "X"
+  },
+  "eng-o11": {
+    "choice": "O"
+  },
+  "eng-o12": {
+    "choice": "O"
+  },
+  "eng-o13": {
+    "choice": "O"
+  },
+  "eng-o14": {
+    "choice": "O"
+  },
+  "eng-o15": {
+    "choice": "O"
+  },
+  "eng-c01": {
+    "text": "부사"
+  },
+  "eng-c02": {
+    "text": "형용사"
+  },
+  "eng-c03": {
+    "text": "명사"
+  },
+  "eng-c04": {
+    "text": "과거분사",
+    "accept": [
+      "pp"
+    ]
+  },
+  "eng-c05": {
+    "text": "관계대명사"
+  },
+  "eng-c06": {
+    "text": "수동태"
+  },
+  "eng-c07": {
+    "text": "비교급"
+  },
+  "eng-c08": {
+    "text": "현재완료"
+  },
+  "eng-c09": {
+    "text": "조동사"
+  },
+  "eng-c10": {
+    "text": "동명사"
+  },
+  "mat-g01": {
+    "choice": "1",
+    "label": "4"
+  },
+  "mat-g02": {
+    "choice": "2",
+    "label": "10"
+  },
+  "mat-g03": {
+    "choice": "2",
+    "label": "8"
+  },
+  "mat-g04": {
+    "choice": "3",
+    "label": "6"
+  },
+  "mat-g05": {
+    "choice": "2",
+    "label": "12"
+  },
+  "mat-g06": {
+    "choice": "3",
+    "label": "21"
+  },
+  "mat-g07": {
+    "choice": "2",
+    "label": "x = 4"
+  },
+  "mat-g08": {
+    "choice": "3",
+    "label": "x = 6"
+  },
+  "mat-g09": {
+    "choice": "3",
+    "label": "7"
+  },
+  "mat-g10": {
+    "choice": "2",
+    "label": "-3"
+  },
+  "mat-g11": {
+    "choice": "2",
+    "label": "180°"
+  },
+  "mat-g12": {
+    "choice": "3",
+    "label": "360°"
+  },
+  "mat-g13": {
+    "choice": "3",
+    "label": "120°"
+  },
+  "mat-g14": {
+    "choice": "3",
+    "label": "9π"
+  },
+  "mat-g15": {
+    "choice": "2",
+    "label": "10π"
+  },
+  "mat-g16": {
+    "choice": "1",
+    "label": "5"
+  },
+  "mat-g17": {
+    "choice": "2",
+    "label": "7"
+  },
+  "mat-g18": {
+    "choice": "2",
+    "label": "(x + 3)(x - 3)"
+  },
+  "mat-g19": {
+    "choice": "2",
+    "label": "x = 2 또는 3"
+  },
+  "mat-g20": {
+    "choice": "2",
+    "label": "a² + 2ab + b²"
+  },
+  "mat-g21": {
+    "choice": "3",
+    "label": "1/2"
+  },
+  "mat-g22": {
+    "choice": "3",
+    "label": "1/4"
+  },
+  "mat-g23": {
+    "choice": "1",
+    "label": "4"
+  },
+  "mat-g24": {
+    "choice": "2",
+    "label": "5"
+  },
+  "mat-g25": {
+    "choice": "2",
+    "label": "4"
+  },
+  "mat-g26": {
+    "choice": "3",
+    "label": "64"
+  },
+  "mat-g27": {
+    "choice": "1",
+    "label": "1/2"
+  },
+  "mat-g28": {
+    "choice": "2",
+    "label": "3"
+  },
+  "mat-g29": {
+    "choice": "2",
+    "label": "29"
+  },
+  "mat-g30": {
+    "choice": "2",
+    "label": "6"
+  },
+  "mat-o01": {
+    "choice": "X"
+  },
+  "mat-o02": {
+    "choice": "X"
+  },
+  "mat-o03": {
+    "choice": "O"
+  },
+  "mat-o04": {
+    "choice": "O"
+  },
+  "mat-o05": {
+    "choice": "O"
+  },
+  "mat-o06": {
+    "choice": "O"
+  },
+  "mat-o07": {
+    "choice": "X"
+  },
+  "mat-o08": {
+    "choice": "X"
+  },
+  "mat-o09": {
+    "choice": "O"
+  },
+  "mat-o10": {
+    "choice": "O"
+  },
+  "mat-o11": {
+    "choice": "O"
+  },
+  "mat-o12": {
+    "choice": "O"
+  },
+  "mat-o13": {
+    "choice": "O"
+  },
+  "mat-o14": {
+    "choice": "X"
+  },
+  "mat-o15": {
+    "choice": "X"
+  },
+  "mat-c01": {
+    "text": "최대공약수"
+  },
+  "mat-c02": {
+    "text": "소인수분해"
+  },
+  "mat-c03": {
+    "text": "일차방정식"
+  },
+  "mat-c04": {
+    "text": "기울기"
+  },
+  "mat-c05": {
+    "text": "피타고라스정리",
+    "accept": [
+      "피타고라스의정리"
+    ]
+  },
+  "mat-c06": {
+    "text": "인수분해"
+  },
+  "mat-c07": {
+    "text": "중앙값"
+  },
+  "mat-c08": {
+    "text": "최빈값"
+  },
+  "mat-c09": {
+    "text": "무리수"
+  },
+  "mat-c10": {
+    "text": "대각선"
+  },
+  "mat-e01": {
+    "number": 1024
+  },
+  "mat-e02": {
+    "number": 5050
+  },
+  "mat-e03": {
+    "number": 10000
+  },
+  "mat-e04": {
+    "number": 1414
+  },
+  "mat-e05": {
+    "number": 314
+  },
+  "sci-g01": {
+    "choice": "1",
+    "label": "H₂O"
+  },
+  "sci-g02": {
+    "choice": "1",
+    "label": "융해"
+  },
+  "sci-g03": {
+    "choice": "2",
+    "label": "기화"
+  },
+  "sci-g04": {
+    "choice": "3",
+    "label": "액화"
+  },
+  "sci-g05": {
+    "choice": "3",
+    "label": "승화"
+  },
+  "sci-g06": {
+    "choice": "3",
+    "label": "100°C"
+  },
+  "sci-g07": {
+    "choice": "2",
+    "label": "광합성"
+  },
+  "sci-g08": {
+    "choice": "3",
+    "label": "엽록체"
+  },
+  "sci-g09": {
+    "choice": "2",
+    "label": "미토콘드리아"
+  },
+  "sci-g10": {
+    "choice": "3",
+    "label": "목성"
+  },
+  "sci-g11": {
+    "choice": "2",
+    "label": "수성"
+  },
+  "sci-g12": {
+    "choice": "2",
+    "label": "1일"
+  },
+  "sci-g13": {
+    "choice": "3",
+    "label": "N"
+  },
+  "sci-g14": {
+    "choice": "2",
+    "label": "J"
+  },
+  "sci-g15": {
+    "choice": "3",
+    "label": "A"
+  },
+  "sci-g16": {
+    "choice": "1",
+    "label": "V = IR"
+  },
+  "sci-g17": {
+    "choice": "2",
+    "label": "굴절"
+  },
+  "sci-g18": {
+    "choice": "2",
+    "label": "푸른색 리트머스 종이"
+  },
+  "sci-g19": {
+    "choice": "3",
+    "label": "전자"
+  },
+  "sci-g20": {
+    "choice": "2",
+    "label": "나트륨"
+  },
+  "sci-g21": {
+    "choice": "2",
+    "label": "철"
+  },
+  "sci-g22": {
+    "choice": "1",
+    "label": "O"
+  },
+  "sci-g23": {
+    "choice": "3",
+    "label": "적혈구"
+  },
+  "sci-g24": {
+    "choice": "1",
+    "label": "입"
+  },
+  "sci-g25": {
+    "choice": "2",
+    "label": "DNA"
+  },
+  "sci-g26": {
+    "choice": "3",
+    "label": "지각"
+  },
+  "sci-g27": {
+    "choice": "3",
+    "label": "석회암"
+  },
+  "sci-g28": {
+    "choice": "2",
+    "label": "월식"
+  },
+  "sci-g29": {
+    "choice": "1",
+    "label": "이동 거리 ÷ 걸린 시간"
+  },
+  "sci-g30": {
+    "choice": "1",
+    "label": "F = ma"
+  },
+  "sci-o01": {
+    "choice": "O"
+  },
+  "sci-o02": {
+    "choice": "X"
+  },
+  "sci-o03": {
+    "choice": "O"
+  },
+  "sci-o04": {
+    "choice": "O"
+  },
+  "sci-o05": {
+    "choice": "X"
+  },
+  "sci-o06": {
+    "choice": "O"
+  },
+  "sci-o07": {
+    "choice": "X"
+  },
+  "sci-o08": {
+    "choice": "X"
+  },
+  "sci-o09": {
+    "choice": "O"
+  },
+  "sci-o10": {
+    "choice": "O"
+  },
+  "sci-o11": {
+    "choice": "X"
+  },
+  "sci-o12": {
+    "choice": "X"
+  },
+  "sci-o13": {
+    "choice": "O"
+  },
+  "sci-o14": {
+    "choice": "O"
+  },
+  "sci-o15": {
+    "choice": "X"
+  },
+  "sci-c01": {
+    "text": "광합성"
+  },
+  "sci-c02": {
+    "text": "엽록체"
+  },
+  "sci-c03": {
+    "text": "미토콘드리아"
+  },
+  "sci-c04": {
+    "text": "승화"
+  },
+  "sci-c05": {
+    "text": "굴절"
+  },
+  "sci-c06": {
+    "text": "전자"
+  },
+  "sci-c07": {
+    "text": "적혈구"
+  },
+  "sci-c08": {
+    "text": "질량보존법칙",
+    "accept": [
+      "질량보존의법칙"
+    ]
+  },
+  "sci-c09": {
+    "text": "중화반응"
+  },
+  "sci-c10": {
+    "text": "관성"
+  },
+  "sci-e01": {
+    "number": 30
+  },
+  "sci-e02": {
+    "number": 38
+  },
+  "sci-e03": {
+    "number": 206
+  },
+  "sci-e04": {
+    "number": 1.5
+  },
+  "sci-e05": {
+    "number": 340
+  },
+  "soc-g01": {
+    "choice": "2",
+    "label": "권력 분립"
+  },
+  "soc-g02": {
+    "choice": "3",
+    "label": "국회"
+  },
+  "soc-g03": {
+    "choice": "2",
+    "label": "정부"
+  },
+  "soc-g04": {
+    "choice": "3",
+    "label": "법원"
+  },
+  "soc-g05": {
+    "choice": "2",
+    "label": "만 18세 이상"
+  },
+  "soc-g06": {
+    "choice": "3",
+    "label": "공개 선거"
+  },
+  "soc-g07": {
+    "choice": "1",
+    "label": "오른다"
+  },
+  "soc-g08": {
+    "choice": "2",
+    "label": "인플레이션"
+  },
+  "soc-g09": {
+    "choice": "2",
+    "label": "GDP"
+  },
+  "soc-g10": {
+    "choice": "2",
+    "label": "적도"
+  },
+  "soc-g11": {
+    "choice": "2",
+    "label": "런던"
+  },
+  "soc-g12": {
+    "choice": "3",
+    "label": "동경 135°"
+  },
+  "soc-g13": {
+    "choice": "4",
+    "label": "러시아"
+  },
+  "soc-g14": {
+    "choice": "3",
+    "label": "태평양"
+  },
+  "soc-g15": {
+    "choice": "1",
+    "label": "열대 기후"
+  },
+  "soc-g16": {
+    "choice": "2",
+    "label": "낙동강"
+  },
+  "soc-g17": {
+    "choice": "3",
+    "label": "제주도"
+  },
+  "soc-g18": {
+    "choice": "2",
+    "label": "경상북도 울릉군"
+  },
+  "soc-g19": {
+    "choice": "2",
+    "label": "가족"
+  },
+  "soc-g20": {
+    "choice": "1",
+    "label": "역할"
+  },
+  "soc-g21": {
+    "choice": "3",
+    "label": "문화 상대주의"
+  },
+  "soc-g22": {
+    "choice": "2",
+    "label": "자문화 중심주의"
+  },
+  "soc-g23": {
+    "choice": "4",
+    "label": "국회의원 선거 실시"
+  },
+  "soc-g24": {
+    "choice": "4",
+    "label": "선택성"
+  },
+  "soc-g25": {
+    "choice": "3",
+    "label": "근로기준법"
+  },
+  "soc-g26": {
+    "choice": "2",
+    "label": "기회비용"
+  },
+  "soc-g27": {
+    "choice": "2",
+    "label": "균형 가격"
+  },
+  "soc-g28": {
+    "choice": "1",
+    "label": "도시화"
+  },
+  "soc-g29": {
+    "choice": "2",
+    "label": "고령화"
+  },
+  "soc-g30": {
+    "choice": "3",
+    "label": "뉴욕"
+  },
+  "soc-o01": {
+    "choice": "O"
+  },
+  "soc-o02": {
+    "choice": "X"
+  },
+  "soc-o03": {
+    "choice": "O"
+  },
+  "soc-o04": {
+    "choice": "O"
+  },
+  "soc-o05": {
+    "choice": "X"
+  },
+  "soc-o06": {
+    "choice": "O"
+  },
+  "soc-o07": {
+    "choice": "O"
+  },
+  "soc-o08": {
+    "choice": "X"
+  },
+  "soc-o09": {
+    "choice": "O"
+  },
+  "soc-o10": {
+    "choice": "X"
+  },
+  "soc-o11": {
+    "choice": "O"
+  },
+  "soc-o12": {
+    "choice": "X"
+  },
+  "soc-o13": {
+    "choice": "O"
+  },
+  "soc-o14": {
+    "choice": "O"
+  },
+  "soc-o15": {
+    "choice": "O"
+  },
+  "soc-c01": {
+    "text": "권력분립"
+  },
+  "soc-c02": {
+    "text": "기회비용"
+  },
+  "soc-c03": {
+    "text": "인플레이션"
+  },
+  "soc-c04": {
+    "text": "문화상대주의"
+  },
+  "soc-c05": {
+    "text": "적도"
+  },
+  "soc-c06": {
+    "text": "고령화"
+  },
+  "soc-c07": {
+    "text": "도시화"
+  },
+  "soc-c08": {
+    "text": "헌법"
+  },
+  "soc-c09": {
+    "text": "균형가격"
+  },
+  "soc-c10": {
+    "text": "사회화"
+  },
+  "soc-e01": {
+    "number": 300
+  },
+  "soc-e02": {
+    "number": 130
+  },
+  "soc-e03": {
+    "number": 1947
+  },
+  "soc-e04": {
+    "number": 2744
+  },
+  "soc-e05": {
+    "number": 193
+  },
+  "his-g01": {
+    "choice": "2",
+    "label": "고조선"
+  },
+  "his-g02": {
+    "choice": "2",
+    "label": "단군왕검"
+  },
+  "his-g03": {
+    "choice": "2",
+    "label": "주몽"
+  },
+  "his-g04": {
+    "choice": "1",
+    "label": "온조"
+  },
+  "his-g05": {
+    "choice": "3",
+    "label": "신라"
+  },
+  "his-g06": {
+    "choice": "3",
+    "label": "고구려"
+  },
+  "his-g07": {
+    "choice": "2",
+    "label": "발해"
+  },
+  "his-g08": {
+    "choice": "2",
+    "label": "왕건"
+  },
+  "his-g09": {
+    "choice": "2",
+    "label": "직지심체요절"
+  },
+  "his-g10": {
+    "choice": "2",
+    "label": "팔만대장경"
+  },
+  "his-g11": {
+    "choice": "2",
+    "label": "이성계"
+  },
+  "his-g12": {
+    "choice": "2",
+    "label": "한양"
+  },
+  "his-g13": {
+    "choice": "2",
+    "label": "이순신"
+  },
+  "his-g14": {
+    "choice": "2",
+    "label": "1592년"
+  },
+  "his-g15": {
+    "choice": "1",
+    "label": "을지문덕"
+  },
+  "his-g16": {
+    "choice": "2",
+    "label": "강감찬"
+  },
+  "his-g17": {
+    "choice": "2",
+    "label": "허준"
+  },
+  "his-g18": {
+    "choice": "1",
+    "label": "김정호"
+  },
+  "his-g19": {
+    "choice": "1",
+    "label": "장영실"
+  },
+  "his-g20": {
+    "choice": "2",
+    "label": "수원 화성"
+  },
+  "his-g21": {
+    "choice": "2",
+    "label": "남한산성"
+  },
+  "his-g22": {
+    "choice": "2",
+    "label": "3·1 운동"
+  },
+  "his-g23": {
+    "choice": "2",
+    "label": "대한민국 임시 정부"
+  },
+  "his-g24": {
+    "choice": "3",
+    "label": "1945년"
+  },
+  "his-g25": {
+    "choice": "3",
+    "label": "1950년"
+  },
+  "his-g26": {
+    "choice": "2",
+    "label": "1948년"
+  },
+  "his-g27": {
+    "choice": "2",
+    "label": "4·19 혁명"
+  },
+  "his-g28": {
+    "choice": "3",
+    "label": "6월 민주 항쟁"
+  },
+  "his-g29": {
+    "choice": "1",
+    "label": "서희"
+  },
+  "his-g30": {
+    "choice": "2",
+    "label": "김부식"
+  },
+  "his-o01": {
+    "choice": "O"
+  },
+  "his-o02": {
+    "choice": "O"
+  },
+  "his-o03": {
+    "choice": "X"
+  },
+  "his-o04": {
+    "choice": "O"
+  },
+  "his-o05": {
+    "choice": "X"
+  },
+  "his-o06": {
+    "choice": "O"
+  },
+  "his-o07": {
+    "choice": "X"
+  },
+  "his-o08": {
+    "choice": "O"
+  },
+  "his-o09": {
+    "choice": "O"
+  },
+  "his-o10": {
+    "choice": "X"
+  },
+  "his-o11": {
+    "choice": "O"
+  },
+  "his-o12": {
+    "choice": "X"
+  },
+  "his-o13": {
+    "choice": "O"
+  },
+  "his-o14": {
+    "choice": "X"
+  },
+  "his-o15": {
+    "choice": "O"
+  },
+  "his-c01": {
+    "text": "고조선"
+  },
+  "his-c02": {
+    "text": "광개토대왕",
+    "accept": [
+      "광개토왕"
+    ]
+  },
+  "his-c03": {
+    "text": "발해"
+  },
+  "his-c04": {
+    "text": "직지심체요절",
+    "accept": [
+      "직지"
+    ]
+  },
+  "his-c05": {
+    "text": "팔만대장경",
+    "accept": [
+      "재조대장경"
+    ]
+  },
+  "his-c06": {
+    "text": "거북선"
+  },
+  "his-c07": {
+    "text": "동의보감"
+  },
+  "his-c08": {
+    "text": "대동여지도"
+  },
+  "his-c09": {
+    "text": "삼일운동",
+    "accept": [
+      "3·1운동",
+      "3.1운동",
+      "31운동"
+    ]
+  },
+  "his-c10": {
+    "text": "임시정부",
+    "accept": [
+      "대한민국임시정부"
+    ]
+  },
+  "his-e01": {
+    "number": 1592
+  },
+  "his-e02": {
+    "number": 1446
+  },
+  "his-e03": {
+    "number": 1392
+  },
+  "his-e04": {
+    "number": 918
+  },
+  "his-e05": {
+    "number": 1919
+  },
+  "eth-g01": {
+    "choice": "1",
+    "label": "역지사지"
+  },
+  "eth-g02": {
+    "choice": "1",
+    "label": "서(恕)"
+  },
+  "eth-g03": {
+    "choice": "1",
+    "label": "효"
+  },
+  "eth-g04": {
+    "choice": "2",
+    "label": "신의"
+  },
+  "eth-g05": {
+    "choice": "1",
+    "label": "절제"
+  },
+  "eth-g06": {
+    "choice": "2",
+    "label": "관용"
+  },
+  "eth-g07": {
+    "choice": "2",
+    "label": "인권"
+  },
+  "eth-g08": {
+    "choice": "4",
+    "label": "도덕적 무관심"
+  },
+  "eth-g09": {
+    "choice": "1",
+    "label": "양심"
+  },
+  "eth-g10": {
+    "choice": "1",
+    "label": "네티켓"
+  },
+  "eth-g11": {
+    "choice": "2",
+    "label": "표절"
+  },
+  "eth-g12": {
+    "choice": "1",
+    "label": "정의"
+  },
+  "eth-g13": {
+    "choice": "1",
+    "label": "측은지심"
+  },
+  "eth-g14": {
+    "choice": "4",
+    "label": "시비지심"
+  },
+  "eth-g15": {
+    "choice": "2",
+    "label": "수오지심"
+  },
+  "eth-g16": {
+    "choice": "3",
+    "label": "소크라테스"
+  },
+  "eth-g17": {
+    "choice": "3",
+    "label": "칸트"
+  },
+  "eth-g18": {
+    "choice": "2",
+    "label": "공리주의"
+  },
+  "eth-g19": {
+    "choice": "4",
+    "label": "폭력"
+  },
+  "eth-g20": {
+    "choice": "3",
+    "label": "일회용품 많이 쓰기"
+  },
+  "eth-g21": {
+    "choice": "1",
+    "label": "지속 가능한 발전"
+  },
+  "eth-g22": {
+    "choice": "2",
+    "label": "차별"
+  },
+  "eth-g23": {
+    "choice": "1",
+    "label": "공감"
+  },
+  "eth-g24": {
+    "choice": "1",
+    "label": "책임"
+  },
+  "eth-g25": {
+    "choice": "1",
+    "label": "방관자"
+  },
+  "eth-g26": {
+    "choice": "1",
+    "label": "무위자연"
+  },
+  "eth-g27": {
+    "choice": "1",
+    "label": "연기"
+  },
+  "eth-g28": {
+    "choice": "1",
+    "label": "중용"
+  },
+  "eth-g29": {
+    "choice": "2",
+    "label": "공용 컴퓨터에서 로그아웃하기"
+  },
+  "eth-g30": {
+    "choice": "1",
+    "label": "사이버 폭력"
+  },
+  "eth-o01": {
+    "choice": "O"
+  },
+  "eth-o02": {
+    "choice": "X"
+  },
+  "eth-o03": {
+    "choice": "X"
+  },
+  "eth-o04": {
+    "choice": "O"
+  },
+  "eth-o05": {
+    "choice": "O"
+  },
+  "eth-o06": {
+    "choice": "X"
+  },
+  "eth-o07": {
+    "choice": "O"
+  },
+  "eth-o08": {
+    "choice": "O"
+  },
+  "eth-o09": {
+    "choice": "O"
+  },
+  "eth-o10": {
+    "choice": "X"
+  },
+  "eth-o11": {
+    "choice": "O"
+  },
+  "eth-o12": {
+    "choice": "O"
+  },
+  "eth-o13": {
+    "choice": "O"
+  },
+  "eth-o14": {
+    "choice": "O"
+  },
+  "eth-o15": {
+    "choice": "X"
+  },
+  "eth-c01": {
+    "text": "관용"
+  },
+  "eth-c02": {
+    "text": "공감"
+  },
+  "eth-c03": {
+    "text": "양심"
+  },
+  "eth-c04": {
+    "text": "공리주의"
+  },
+  "eth-c05": {
+    "text": "측은지심"
+  },
+  "eth-c06": {
+    "text": "중용"
+  },
+  "eth-c07": {
+    "text": "인권"
+  },
+  "eth-c08": {
+    "text": "표절"
+  },
+  "eth-c09": {
+    "text": "네티켓"
+  },
+  "eth-c10": {
+    "text": "방관자"
+  },
+  "inf-g01": {
+    "choice": "2",
+    "label": "CPU"
+  },
+  "inf-g02": {
+    "choice": "2",
+    "label": "RAM"
+  },
+  "inf-g03": {
+    "choice": "2",
+    "label": "8"
+  },
+  "inf-g04": {
+    "choice": "3",
+    "label": "1024"
+  },
+  "inf-g05": {
+    "choice": "2",
+    "label": "1010"
+  },
+  "inf-g06": {
+    "choice": "3",
+    "label": "7"
+  },
+  "inf-g07": {
+    "choice": "2",
+    "label": "알고리즘"
+  },
+  "inf-g08": {
+    "choice": "3",
+    "label": "스크래치"
+  },
+  "inf-g09": {
+    "choice": "2",
+    "label": "print()"
+  },
+  "inf-g10": {
+    "choice": "2",
+    "label": "input()"
+  },
+  "inf-g11": {
+    "choice": "3",
+    "label": "반복 구조"
+  },
+  "inf-g12": {
+    "choice": "2",
+    "label": "선택 구조"
+  },
+  "inf-g13": {
+    "choice": "2",
+    "label": "else"
+  },
+  "inf-g14": {
+    "choice": "2",
+    "label": "0부터 4까지"
+  },
+  "inf-g15": {
+    "choice": "1",
+    "label": "운영 체제"
+  },
+  "inf-g16": {
+    "choice": "4",
+    "label": "Excel"
+  },
+  "inf-g17": {
+    "choice": "1",
+    "label": "URL"
+  },
+  "inf-g18": {
+    "choice": "1",
+    "label": "피싱"
+  },
+  "inf-g19": {
+    "choice": "2",
+    "label": "정렬"
+  },
+  "inf-g20": {
+    "choice": "2",
+    "label": "이진 탐색"
+  },
+  "inf-g21": {
+    "choice": "2",
+    "label": "큐"
+  },
+  "inf-g22": {
+    "choice": "1",
+    "label": "스택"
+  },
+  "inf-g23": {
+    "choice": "1",
+    "label": "머신러닝"
+  },
+  "inf-g24": {
+    "choice": "1",
+    "label": "디버깅"
+  },
+  "inf-g25": {
+    "choice": "1",
+    "label": "추상화"
+  },
+  "inf-g26": {
+    "choice": "2",
+    "label": "분해"
+  },
+  "inf-g27": {
+    "choice": "1",
+    "label": "CCL"
+  },
+  "inf-g28": {
+    "choice": "1",
+    "label": "HTML"
+  },
+  "inf-g29": {
+    "choice": "2",
+    "label": "RGB"
+  },
+  "inf-g30": {
+    "choice": "2",
+    "label": "5"
+  },
+  "inf-o01": {
+    "choice": "X"
+  },
+  "inf-o02": {
+    "choice": "O"
+  },
+  "inf-o03": {
+    "choice": "O"
+  },
+  "inf-o04": {
+    "choice": "X"
+  },
+  "inf-o05": {
+    "choice": "O"
+  },
+  "inf-o06": {
+    "choice": "X"
+  },
+  "inf-o07": {
+    "choice": "O"
+  },
+  "inf-o08": {
+    "choice": "O"
+  },
+  "inf-o09": {
+    "choice": "X"
+  },
+  "inf-o10": {
+    "choice": "O"
+  },
+  "inf-o11": {
+    "choice": "X"
+  },
+  "inf-o12": {
+    "choice": "O"
+  },
+  "inf-o13": {
+    "choice": "X"
+  },
+  "inf-o14": {
+    "choice": "O"
+  },
+  "inf-o15": {
+    "choice": "O"
+  },
+  "inf-c01": {
+    "text": "알고리즘"
+  },
+  "inf-c02": {
+    "text": "디버깅"
+  },
+  "inf-c03": {
+    "text": "반복구조",
+    "accept": [
+      "반복문"
+    ]
+  },
+  "inf-c04": {
+    "text": "운영체제",
+    "accept": [
+      "OS"
+    ]
+  },
+  "inf-c05": {
+    "text": "추상화"
+  },
+  "inf-c06": {
+    "text": "이진탐색"
+  },
+  "inf-c07": {
+    "text": "피싱"
+  },
+  "inf-c08": {
+    "text": "정렬"
+  },
+  "inf-c09": {
+    "text": "변수"
+  },
+  "inf-c10": {
+    "text": "인공지능",
+    "accept": [
+      "AI"
+    ]
+  },
+  "tec-g01": {
+    "choice": "4",
+    "label": "식이섬유"
+  },
+  "tec-g02": {
+    "choice": "2",
+    "label": "탄수화물"
+  },
+  "tec-g03": {
+    "choice": "3",
+    "label": "단백질"
+  },
+  "tec-g04": {
+    "choice": "2",
+    "label": "칼슘"
+  },
+  "tec-g05": {
+    "choice": "2",
+    "label": "철"
+  },
+  "tec-g06": {
+    "choice": "1",
+    "label": "영양 표시"
+  },
+  "tec-g07": {
+    "choice": "2",
+    "label": "소비기한"
+  },
+  "tec-g08": {
+    "choice": "4",
+    "label": "상온에 오래 두기"
+  },
+  "tec-g09": {
+    "choice": "1",
+    "label": "면"
+  },
+  "tec-g10": {
+    "choice": "3",
+    "label": "견"
+  },
+  "tec-g11": {
+    "choice": "1",
+    "label": "사춘기"
+  },
+  "tec-g12": {
+    "choice": "1",
+    "label": "입력 → 과정 → 출력"
+  },
+  "tec-g13": {
+    "choice": "1",
+    "label": "되먹임"
+  },
+  "tec-g14": {
+    "choice": "1",
+    "label": "문제 확인"
+  },
+  "tec-g15": {
+    "choice": "1",
+    "label": "톱"
+  },
+  "tec-g16": {
+    "choice": "2",
+    "label": "드라이버"
+  },
+  "tec-g17": {
+    "choice": "1",
+    "label": "정투상도"
+  },
+  "tec-g18": {
+    "choice": "2",
+    "label": "재생 에너지"
+  },
+  "tec-g19": {
+    "choice": "2",
+    "label": "화석 연료"
+  },
+  "tec-g20": {
+    "choice": "2",
+    "label": "특허권"
+  },
+  "tec-g21": {
+    "choice": "1",
+    "label": "센서"
+  },
+  "tec-g22": {
+    "choice": "2",
+    "label": "전동기(모터)"
+  },
+  "tec-g23": {
+    "choice": "1",
+    "label": "기초"
+  },
+  "tec-g24": {
+    "choice": "1",
+    "label": "청약 철회"
+  },
+  "tec-g25": {
+    "choice": "2",
+    "label": "리콜"
+  },
+  "tec-g26": {
+    "choice": "1",
+    "label": "용돈 기입장"
+  },
+  "tec-g27": {
+    "choice": "1",
+    "label": "가사 분담"
+  },
+  "tec-g28": {
+    "choice": "1",
+    "label": "-18°C 이하"
+  },
+  "tec-g29": {
+    "choice": "2",
+    "label": "적층 제조"
+  },
+  "tec-g30": {
+    "choice": "1",
+    "label": "사물 인터넷"
+  },
+  "tec-o01": {
+    "choice": "O"
+  },
+  "tec-o02": {
+    "choice": "X"
+  },
+  "tec-o03": {
+    "choice": "O"
+  },
+  "tec-o04": {
+    "choice": "X"
+  },
+  "tec-o05": {
+    "choice": "X"
+  },
+  "tec-o06": {
+    "choice": "O"
+  },
+  "tec-o07": {
+    "choice": "X"
+  },
+  "tec-o08": {
+    "choice": "O"
+  },
+  "tec-o09": {
+    "choice": "O"
+  },
+  "tec-o10": {
+    "choice": "X"
+  },
+  "tec-o11": {
+    "choice": "O"
+  },
+  "tec-o12": {
+    "choice": "O"
+  },
+  "tec-o13": {
+    "choice": "X"
+  },
+  "tec-o14": {
+    "choice": "O"
+  },
+  "tec-o15": {
+    "choice": "O"
+  },
+  "tec-c01": {
+    "text": "탄수화물"
+  },
+  "tec-c02": {
+    "text": "단백질"
+  },
+  "tec-c03": {
+    "text": "칼슘"
+  },
+  "tec-c04": {
+    "text": "식중독"
+  },
+  "tec-c05": {
+    "text": "소비기한"
+  },
+  "tec-c06": {
+    "text": "특허권"
+  },
+  "tec-c07": {
+    "text": "정투상도"
+  },
+  "tec-c08": {
+    "text": "되먹임",
+    "accept": [
+      "피드백"
+    ]
+  },
+  "tec-c09": {
+    "text": "사물인터넷",
+    "accept": [
+      "IoT"
+    ]
+  },
+  "tec-c10": {
+    "text": "리콜"
+  },
+  "mus-g01": {
+    "choice": "2",
+    "label": "2분음표"
+  },
+  "mus-g02": {
+    "choice": "3",
+    "label": "4개"
+  },
+  "mus-g03": {
+    "choice": "2",
+    "label": "f"
+  },
+  "mus-g04": {
+    "choice": "3",
+    "label": "p"
+  },
+  "mus-g05": {
+    "choice": "1",
+    "label": "크레셴도"
+  },
+  "mus-g06": {
+    "choice": "2",
+    "label": "리타르단도"
+  },
+  "mus-g07": {
+    "choice": "3",
+    "label": "알레그로"
+  },
+  "mus-g08": {
+    "choice": "1",
+    "label": "안단테"
+  },
+  "mus-g09": {
+    "choice": "2",
+    "label": "샵(♯)"
+  },
+  "mus-g10": {
+    "choice": "2",
+    "label": "플랫(♭)"
+  },
+  "mus-g11": {
+    "choice": "2",
+    "label": "스타카토"
+  },
+  "mus-g12": {
+    "choice": "1",
+    "label": "페르마타"
+  },
+  "mus-g13": {
+    "choice": "1",
+    "label": "C"
+  },
+  "mus-g14": {
+    "choice": "3",
+    "label": "건반 악기"
+  },
+  "mus-g15": {
+    "choice": "1",
+    "label": "현악기"
+  },
+  "mus-g16": {
+    "choice": "2",
+    "label": "금관 악기"
+  },
+  "mus-g17": {
+    "choice": "1",
+    "label": "진양조"
+  },
+  "mus-g18": {
+    "choice": "2",
+    "label": "고수"
+  },
+  "mus-g19": {
+    "choice": "2",
+    "label": "아니리"
+  },
+  "mus-g20": {
+    "choice": "2",
+    "label": "발림"
+  },
+  "mus-g21": {
+    "choice": "2",
+    "label": "12줄"
+  },
+  "mus-g22": {
+    "choice": "2",
+    "label": "술대"
+  },
+  "mus-g23": {
+    "choice": "2",
+    "label": "베토벤"
+  },
+  "mus-g24": {
+    "choice": "1",
+    "label": "바흐"
+  },
+  "mus-g25": {
+    "choice": "1",
+    "label": "슈베르트"
+  },
+  "mus-g26": {
+    "choice": "1",
+    "label": "비발디"
+  },
+  "mus-g27": {
+    "choice": "2",
+    "label": "지휘자"
+  },
+  "mus-g28": {
+    "choice": "2",
+    "label": "3개"
+  },
+  "mus-g29": {
+    "choice": "3",
+    "label": "합창"
+  },
+  "mus-g30": {
+    "choice": "1",
+    "label": "솔(G)"
+  },
+  "mus-o01": {
+    "choice": "O"
+  },
+  "mus-o02": {
+    "choice": "X"
+  },
+  "mus-o03": {
+    "choice": "X"
+  },
+  "mus-o04": {
+    "choice": "O"
+  },
+  "mus-o05": {
+    "choice": "X"
+  },
+  "mus-o06": {
+    "choice": "O"
+  },
+  "mus-o07": {
+    "choice": "O"
+  },
+  "mus-o08": {
+    "choice": "X"
+  },
+  "mus-o09": {
+    "choice": "O"
+  },
+  "mus-o10": {
+    "choice": "X"
+  },
+  "mus-o11": {
+    "choice": "X"
+  },
+  "mus-o12": {
+    "choice": "O"
+  },
+  "mus-o13": {
+    "choice": "O"
+  },
+  "mus-o14": {
+    "choice": "X"
+  },
+  "mus-o15": {
+    "choice": "O"
+  },
+  "mus-c01": {
+    "text": "크레셴도"
+  },
+  "mus-c02": {
+    "text": "스타카토"
+  },
+  "mus-c03": {
+    "text": "페르마타",
+    "accept": [
+      "늘임표"
+    ]
+  },
+  "mus-c04": {
+    "text": "알레그로"
+  },
+  "mus-c05": {
+    "text": "아니리"
+  },
+  "mus-c06": {
+    "text": "추임새"
+  },
+  "mus-c07": {
+    "text": "진양조"
+  },
+  "mus-c08": {
+    "text": "지휘자"
+  },
+  "mus-c09": {
+    "text": "가야금"
+  },
+  "mus-c10": {
+    "text": "합창"
+  },
+  "art-g01": {
+    "choice": "2",
+    "label": "무채색"
+  },
+  "art-g02": {
+    "choice": "2",
+    "label": "보색"
+  },
+  "art-g03": {
+    "choice": "2",
+    "label": "명도"
+  },
+  "art-g04": {
+    "choice": "3",
+    "label": "채도"
+  },
+  "art-g05": {
+    "choice": "4",
+    "label": "노랑"
+  },
+  "art-g06": {
+    "choice": "1",
+    "label": "원근법"
+  },
+  "art-g07": {
+    "choice": "1",
+    "label": "콜라주"
+  },
+  "art-g08": {
+    "choice": "2",
+    "label": "프로타주"
+  },
+  "art-g09": {
+    "choice": "2",
+    "label": "데칼코마니"
+  },
+  "art-g10": {
+    "choice": "1",
+    "label": "마블링"
+  },
+  "art-g11": {
+    "choice": "1",
+    "label": "모자이크"
+  },
+  "art-g12": {
+    "choice": "1",
+    "label": "크로키"
+  },
+  "art-g13": {
+    "choice": "2",
+    "label": "레오나르도 다빈치"
+  },
+  "art-g14": {
+    "choice": "2",
+    "label": "고흐"
+  },
+  "art-g15": {
+    "choice": "1",
+    "label": "인상주의"
+  },
+  "art-g16": {
+    "choice": "2",
+    "label": "입체주의"
+  },
+  "art-g17": {
+    "choice": "1",
+    "label": "피카소"
+  },
+  "art-g18": {
+    "choice": "1",
+    "label": "모네"
+  },
+  "art-g19": {
+    "choice": "1",
+    "label": "초현실주의"
+  },
+  "art-g20": {
+    "choice": "1",
+    "label": "김홍도"
+  },
+  "art-g21": {
+    "choice": "2",
+    "label": "신윤복"
+  },
+  "art-g22": {
+    "choice": "1",
+    "label": "정선"
+  },
+  "art-g23": {
+    "choice": "1",
+    "label": "김정희"
+  },
+  "art-g24": {
+    "choice": "1",
+    "label": "안견"
+  },
+  "art-g25": {
+    "choice": "1",
+    "label": "수묵화"
+  },
+  "art-g26": {
+    "choice": "1",
+    "label": "소조"
+  },
+  "art-g27": {
+    "choice": "2",
+    "label": "조각"
+  },
+  "art-g28": {
+    "choice": "1",
+    "label": "판화"
+  },
+  "art-g29": {
+    "choice": "1",
+    "label": "캘리그래피"
+  },
+  "art-g30": {
+    "choice": "1",
+    "label": "반복"
+  },
+  "art-o01": {
+    "choice": "O"
+  },
+  "art-o02": {
+    "choice": "X"
+  },
+  "art-o03": {
+    "choice": "O"
+  },
+  "art-o04": {
+    "choice": "X"
+  },
+  "art-o05": {
+    "choice": "O"
+  },
+  "art-o06": {
+    "choice": "X"
+  },
+  "art-o07": {
+    "choice": "O"
+  },
+  "art-o08": {
+    "choice": "O"
+  },
+  "art-o09": {
+    "choice": "X"
+  },
+  "art-o10": {
+    "choice": "O"
+  },
+  "art-o11": {
+    "choice": "X"
+  },
+  "art-o12": {
+    "choice": "O"
+  },
+  "art-o13": {
+    "choice": "X"
+  },
+  "art-o14": {
+    "choice": "O"
+  },
+  "art-o15": {
+    "choice": "O"
+  },
+  "art-c01": {
+    "text": "보색"
+  },
+  "art-c02": {
+    "text": "명도"
+  },
+  "art-c03": {
+    "text": "채도"
+  },
+  "art-c04": {
+    "text": "원근법"
+  },
+  "art-c05": {
+    "text": "콜라주"
+  },
+  "art-c06": {
+    "text": "데칼코마니"
+  },
+  "art-c07": {
+    "text": "인상주의"
+  },
+  "art-c08": {
+    "text": "입체주의"
+  },
+  "art-c09": {
+    "text": "수묵화"
+  },
+  "art-c10": {
+    "text": "판화"
+  },
+  "phy-g01": {
+    "choice": "3",
+    "label": "11명"
+  },
+  "phy-g02": {
+    "choice": "1",
+    "label": "5명"
+  },
+  "phy-g03": {
+    "choice": "2",
+    "label": "6명"
+  },
+  "phy-g04": {
+    "choice": "1",
+    "label": "9명"
+  },
+  "phy-g05": {
+    "choice": "3",
+    "label": "3점"
+  },
+  "phy-g06": {
+    "choice": "2",
+    "label": "3번"
+  },
+  "phy-g07": {
+    "choice": "3",
+    "label": "골키퍼"
+  },
+  "phy-g08": {
+    "choice": "1",
+    "label": "셔틀콕"
+  },
+  "phy-g09": {
+    "choice": "1",
+    "label": "11점"
+  },
+  "phy-g10": {
+    "choice": "3",
+    "label": "25점"
+  },
+  "phy-g11": {
+    "choice": "1",
+    "label": "스타팅 블록"
+  },
+  "phy-g12": {
+    "choice": "2",
+    "label": "바통"
+  },
+  "phy-g13": {
+    "choice": "2",
+    "label": "배면뛰기"
+  },
+  "phy-g14": {
+    "choice": "3",
+    "label": "자유형(크롤)"
+  },
+  "phy-g15": {
+    "choice": "1",
+    "label": "개구리 발차기"
+  },
+  "phy-g16": {
+    "choice": "2",
+    "label": "근지구력"
+  },
+  "phy-g17": {
+    "choice": "1",
+    "label": "유연성"
+  },
+  "phy-g18": {
+    "choice": "1",
+    "label": "순발력"
+  },
+  "phy-g19": {
+    "choice": "1",
+    "label": "심폐 지구력"
+  },
+  "phy-g20": {
+    "choice": "1",
+    "label": "준비 운동"
+  },
+  "phy-g21": {
+    "choice": "2",
+    "label": "얼음찜질"
+  },
+  "phy-g22": {
+    "choice": "2",
+    "label": "심폐 소생술"
+  },
+  "phy-g23": {
+    "choice": "1",
+    "label": "하임리히법"
+  },
+  "phy-g24": {
+    "choice": "1",
+    "label": "급과 단"
+  },
+  "phy-g25": {
+    "choice": "1",
+    "label": "쿠베르탱"
+  },
+  "phy-g26": {
+    "choice": "2",
+    "label": "제임스 네이스미스"
+  },
+  "phy-g27": {
+    "choice": "2",
+    "label": "윌리엄 모건"
+  },
+  "phy-g28": {
+    "choice": "3",
+    "label": "5개"
+  },
+  "phy-g29": {
+    "choice": "3",
+    "label": "42.195 km"
+  },
+  "phy-g30": {
+    "choice": "2",
+    "label": "오프사이드"
+  },
+  "phy-o01": {
+    "choice": "O"
+  },
+  "phy-o02": {
+    "choice": "X"
+  },
+  "phy-o03": {
+    "choice": "O"
+  },
+  "phy-o04": {
+    "choice": "O"
+  },
+  "phy-o05": {
+    "choice": "X"
+  },
+  "phy-o06": {
+    "choice": "O"
+  },
+  "phy-o07": {
+    "choice": "O"
+  },
+  "phy-o08": {
+    "choice": "O"
+  },
+  "phy-o09": {
+    "choice": "X"
+  },
+  "phy-o10": {
+    "choice": "O"
+  },
+  "phy-o11": {
+    "choice": "O"
+  },
+  "phy-o12": {
+    "choice": "X"
+  },
+  "phy-o13": {
+    "choice": "O"
+  },
+  "phy-o14": {
+    "choice": "O"
+  },
+  "phy-o15": {
+    "choice": "X"
+  },
+  "phy-c01": {
+    "text": "오프사이드"
+  },
+  "phy-c02": {
+    "text": "셔틀콕"
+  },
+  "phy-c03": {
+    "text": "근지구력"
+  },
+  "phy-c04": {
+    "text": "유연성"
+  },
+  "phy-c05": {
+    "text": "순발력"
+  },
+  "phy-c06": {
+    "text": "준비운동"
+  },
+  "phy-c07": {
+    "text": "심폐소생술",
+    "accept": [
+      "CPR"
+    ]
+  },
+  "phy-c08": {
+    "text": "하임리히법"
+  },
+  "phy-c09": {
+    "text": "배면뛰기"
+  },
+  "phy-c10": {
+    "text": "오륜기"
+  },
+  "hko-g01": {
+    "choice": "1",
+    "label": "비음화"
+  },
+  "hko-g02": {
+    "choice": "2",
+    "label": "유음화"
+  },
+  "hko-g03": {
+    "choice": "3",
+    "label": "구개음화"
+  },
+  "hko-g04": {
+    "choice": "4",
+    "label": "축약"
+  },
+  "hko-g05": {
+    "choice": "3",
+    "label": "첨가"
+  },
+  "hko-g06": {
+    "choice": "3",
+    "label": "합성어"
+  },
+  "hko-g07": {
+    "choice": "2",
+    "label": "파생어"
+  },
+  "hko-g08": {
+    "choice": "4",
+    "label": "관형어"
+  },
+  "hko-g09": {
+    "choice": "2",
+    "label": "안은문장"
+  },
+  "hko-g10": {
+    "choice": "3",
+    "label": "종속적으로 이어진 문장"
+  },
+  "hko-g11": {
+    "choice": "2",
+    "label": "향찰"
+  },
+  "hko-g12": {
+    "choice": "2",
+    "label": "고려 가요"
+  },
+  "hko-g13": {
+    "choice": "3",
+    "label": "시조"
+  },
+  "hko-g14": {
+    "choice": "1",
+    "label": "가사"
+  },
+  "hko-g15": {
+    "choice": "4",
+    "label": "어부사시사"
+  },
+  "hko-g16": {
+    "choice": "2",
+    "label": "판소리계 소설"
+  },
+  "hko-g17": {
+    "choice": "2",
+    "label": "구운몽"
+  },
+  "hko-g18": {
+    "choice": "1",
+    "label": "금오신화"
+  },
+  "hko-g19": {
+    "choice": "1",
+    "label": "홍길동전"
+  },
+  "hko-g20": {
+    "choice": "1",
+    "label": "가전체"
+  },
+  "hko-g21": {
+    "choice": "4",
+    "label": "전지적 작가 시점"
+  },
+  "hko-g22": {
+    "choice": "2",
+    "label": "1인칭 관찰자 시점"
+  },
+  "hko-g23": {
+    "choice": "2",
+    "label": "반어법"
+  },
+  "hko-g24": {
+    "choice": "1",
+    "label": "역설법"
+  },
+  "hko-g25": {
+    "choice": "1",
+    "label": "도치법"
+  },
+  "hko-g26": {
+    "choice": "1",
+    "label": "이별의 정한"
+  },
+  "hko-g27": {
+    "choice": "2",
+    "label": "일제 강점기"
+  },
+  "hko-g28": {
+    "choice": "1",
+    "label": "이상"
+  },
+  "hko-g29": {
+    "choice": "1",
+    "label": "김유정"
+  },
+  "hko-g30": {
+    "choice": "1",
+    "label": "이효석"
+  },
+  "hko-o01": {
+    "choice": "O"
+  },
+  "hko-o02": {
+    "choice": "X"
+  },
+  "hko-o03": {
+    "choice": "X"
+  },
+  "hko-o04": {
+    "choice": "O"
+  },
+  "hko-o05": {
+    "choice": "O"
+  },
+  "hko-o06": {
+    "choice": "X"
+  },
+  "hko-o07": {
+    "choice": "O"
+  },
+  "hko-o08": {
+    "choice": "X"
+  },
+  "hko-o09": {
+    "choice": "O"
+  },
+  "hko-o10": {
+    "choice": "X"
+  },
+  "hko-o11": {
+    "choice": "O"
+  },
+  "hko-o12": {
+    "choice": "X"
+  },
+  "hko-o13": {
+    "choice": "O"
+  },
+  "hko-o14": {
+    "choice": "O"
+  },
+  "hko-o15": {
+    "choice": "X"
+  },
+  "hko-c01": {
+    "text": "비음화"
+  },
+  "hko-c02": {
+    "text": "유음화"
+  },
+  "hko-c03": {
+    "text": "구개음화"
+  },
+  "hko-c04": {
+    "text": "합성어"
+  },
+  "hko-c05": {
+    "text": "파생어"
+  },
+  "hko-c06": {
+    "text": "향찰"
+  },
+  "hko-c07": {
+    "text": "시조"
+  },
+  "hko-c08": {
+    "text": "가사"
+  },
+  "hko-c09": {
+    "text": "전지적 작가 시점"
+  },
+  "hko-c10": {
+    "text": "역설법"
+  },
+  "hen-g01": {
+    "choice": "2",
+    "label": "were"
+  },
+  "hen-g02": {
+    "choice": "2",
+    "label": "would have passed"
+  },
+  "hen-g03": {
+    "choice": "2",
+    "label": "could"
+  },
+  "hen-g04": {
+    "choice": "2",
+    "label": "where"
+  },
+  "hen-g05": {
+    "choice": "2",
+    "label": "What"
+  },
+  "hen-g06": {
+    "choice": "3",
+    "label": "whose"
+  },
+  "hen-g07": {
+    "choice": "1",
+    "label": "be"
+  },
+  "hen-g08": {
+    "choice": "1",
+    "label": "does"
+  },
+  "hen-g09": {
+    "choice": "1",
+    "label": "is"
+  },
+  "hen-g10": {
+    "choice": "2",
+    "label": "are"
+  },
+  "hen-g11": {
+    "choice": "2",
+    "label": "getting"
+  },
+  "hen-g12": {
+    "choice": "2",
+    "label": "talking"
+  },
+  "hen-g13": {
+    "choice": "1",
+    "label": "to lock"
+  },
+  "hen-g14": {
+    "choice": "2",
+    "label": "boring"
+  },
+  "hen-g15": {
+    "choice": "1",
+    "label": "cut"
+  },
+  "hen-g16": {
+    "choice": "2",
+    "label": "Shocked"
+  },
+  "hen-g17": {
+    "choice": "1",
+    "label": "버리다"
+  },
+  "hen-g18": {
+    "choice": "2",
+    "label": "피할 수 없는"
+  },
+  "hen-g19": {
+    "choice": "2",
+    "label": "unwilling"
+  },
+  "hen-g20": {
+    "choice": "2",
+    "label": "increase"
+  },
+  "hen-g21": {
+    "choice": "2",
+    "label": "결과"
+  },
+  "hen-g22": {
+    "choice": "2",
+    "label": "However"
+  },
+  "hen-g23": {
+    "choice": "2",
+    "label": "앞 내용의 예시"
+  },
+  "hen-g24": {
+    "choice": "2",
+    "label": "결론"
+  },
+  "hen-g25": {
+    "choice": "2",
+    "label": "has worked"
+  },
+  "hen-g26": {
+    "choice": "3",
+    "label": "had left"
+  },
+  "hen-g27": {
+    "choice": "2",
+    "label": "was written"
+  },
+  "hen-g28": {
+    "choice": "1",
+    "label": "had"
+  },
+  "hen-g29": {
+    "choice": "2",
+    "label": "It is important to exercise."
+  },
+  "hen-g30": {
+    "choice": "1",
+    "label": "거리를 걷다가 톰을 만났다"
+  },
+  "hen-o01": {
+    "choice": "O"
+  },
+  "hen-o02": {
+    "choice": "X"
+  },
+  "hen-o03": {
+    "choice": "O"
+  },
+  "hen-o04": {
+    "choice": "X"
+  },
+  "hen-o05": {
+    "choice": "O"
+  },
+  "hen-o06": {
+    "choice": "O"
+  },
+  "hen-o07": {
+    "choice": "O"
+  },
+  "hen-o08": {
+    "choice": "X"
+  },
+  "hen-o09": {
+    "choice": "O"
+  },
+  "hen-o10": {
+    "choice": "X"
+  },
+  "hen-o11": {
+    "choice": "O"
+  },
+  "hen-o12": {
+    "choice": "O"
+  },
+  "hen-o13": {
+    "choice": "O"
+  },
+  "hen-o14": {
+    "choice": "X"
+  },
+  "hen-o15": {
+    "choice": "O"
+  },
+  "hen-c01": {
+    "text": "가정법"
+  },
+  "hen-c02": {
+    "text": "관계부사"
+  },
+  "hen-c03": {
+    "text": "분사구문"
+  },
+  "hen-c04": {
+    "text": "과거완료"
+  },
+  "hen-c05": {
+    "text": "가주어"
+  },
+  "hen-c06": {
+    "text": "진주어"
+  },
+  "hen-c07": {
+    "text": "도치",
+    "accept": [
+      "도치구문"
+    ]
+  },
+  "hen-c08": {
+    "text": "강조구문"
+  },
+  "hen-c09": {
+    "text": "사역동사"
+  },
+  "hen-c10": {
+    "text": "지각동사"
+  },
+  "hma-g01": {
+    "choice": "2",
+    "label": "-1"
+  },
+  "hma-g02": {
+    "choice": "3",
+    "label": "5"
+  },
+  "hma-g03": {
+    "choice": "1",
+    "label": "-16"
+  },
+  "hma-g04": {
+    "choice": "2",
+    "label": "4"
+  },
+  "hma-g05": {
+    "choice": "3",
+    "label": "1"
+  },
+  "hma-g06": {
+    "choice": "1",
+    "label": "0"
+  },
+  "hma-g07": {
+    "choice": "1",
+    "label": "10"
+  },
+  "hma-g08": {
+    "choice": "3",
+    "label": "12"
+  },
+  "hma-g09": {
+    "choice": "2",
+    "label": "6"
+  },
+  "hma-g10": {
+    "choice": "4",
+    "label": "8"
+  },
+  "hma-g11": {
+    "choice": "3",
+    "label": "q가 아니면 p가 아니다"
+  },
+  "hma-g12": {
+    "choice": "3",
+    "label": "5"
+  },
+  "hma-g13": {
+    "choice": "1",
+    "label": "3"
+  },
+  "hma-g14": {
+    "choice": "1",
+    "label": "(x − 3)/2"
+  },
+  "hma-g15": {
+    "choice": "2",
+    "label": "3"
+  },
+  "hma-g16": {
+    "choice": "2",
+    "label": "1/4"
+  },
+  "hma-g17": {
+    "choice": "1",
+    "label": "2√2"
+  },
+  "hma-g18": {
+    "choice": "1",
+    "label": "1/2"
+  },
+  "hma-g19": {
+    "choice": "2",
+    "label": "1"
+  },
+  "hma-g20": {
+    "choice": "3",
+    "label": "48"
+  },
+  "hma-g21": {
+    "choice": "3",
+    "label": "55"
+  },
+  "hma-g22": {
+    "choice": "3",
+    "label": "4"
+  },
+  "hma-g23": {
+    "choice": "2",
+    "label": "3x²"
+  },
+  "hma-g24": {
+    "choice": "2",
+    "label": "2"
+  },
+  "hma-g25": {
+    "choice": "1",
+    "label": "x² + C"
+  },
+  "hma-g26": {
+    "choice": "1",
+    "label": "1"
+  },
+  "hma-g27": {
+    "choice": "3",
+    "label": "3/8"
+  },
+  "hma-g28": {
+    "choice": "2",
+    "label": "2/5"
+  },
+  "hma-g29": {
+    "choice": "2",
+    "label": "x = m"
+  },
+  "hma-g30": {
+    "choice": "2",
+    "label": "10"
+  },
+  "hma-o01": {
+    "choice": "O"
+  },
+  "hma-o02": {
+    "choice": "X"
+  },
+  "hma-o03": {
+    "choice": "O"
+  },
+  "hma-o04": {
+    "choice": "X"
+  },
+  "hma-o05": {
+    "choice": "O"
+  },
+  "hma-o06": {
+    "choice": "X"
+  },
+  "hma-o07": {
+    "choice": "O"
+  },
+  "hma-o08": {
+    "choice": "O"
+  },
+  "hma-o09": {
+    "choice": "X"
+  },
+  "hma-o10": {
+    "choice": "X"
+  },
+  "hma-o11": {
+    "choice": "O"
+  },
+  "hma-o12": {
+    "choice": "O"
+  },
+  "hma-o13": {
+    "choice": "O"
+  },
+  "hma-o14": {
+    "choice": "O"
+  },
+  "hma-o15": {
+    "choice": "X"
+  },
+  "hma-c01": {
+    "text": "판별식"
+  },
+  "hma-c02": {
+    "text": "허수"
+  },
+  "hma-c03": {
+    "text": "대우"
+  },
+  "hma-c04": {
+    "text": "부분집합"
+  },
+  "hma-c05": {
+    "text": "역함수"
+  },
+  "hma-c06": {
+    "text": "로그"
+  },
+  "hma-c07": {
+    "text": "등비수열"
+  },
+  "hma-c08": {
+    "text": "도함수"
+  },
+  "hma-c09": {
+    "text": "극솟값",
+    "accept": [
+      "극소값"
+    ]
+  },
+  "hma-c10": {
+    "text": "정규분포"
+  },
+  "hma-e01": {
+    "number": 1732
+  },
+  "hma-e02": {
+    "number": 2718
+  },
+  "hma-e03": {
+    "number": 3628800
+  },
+  "hma-e04": {
+    "number": 301
+  },
+  "hma-e05": {
+    "number": 104
+  },
+  "hsc-g01": {
+    "choice": "1",
+    "label": "수소"
+  },
+  "hsc-g02": {
+    "choice": "2",
+    "label": "핵융합"
+  },
+  "hsc-g03": {
+    "choice": "2",
+    "label": "족"
+  },
+  "hsc-g04": {
+    "choice": "1",
+    "label": "나트륨"
+  },
+  "hsc-g05": {
+    "choice": "2",
+    "label": "가장 바깥 전자 껍질이 안정해서"
+  },
+  "hsc-g06": {
+    "choice": "2",
+    "label": "이온 결합"
+  },
+  "hsc-g07": {
+    "choice": "2",
+    "label": "공유 결합"
+  },
+  "hsc-g08": {
+    "choice": "1",
+    "label": "전자"
+  },
+  "hsc-g09": {
+    "choice": "3",
+    "label": "중화"
+  },
+  "hsc-g10": {
+    "choice": "3",
+    "label": "단백질"
+  },
+  "hsc-g11": {
+    "choice": "2",
+    "label": "뉴클레오타이드"
+  },
+  "hsc-g12": {
+    "choice": "2",
+    "label": "삼투"
+  },
+  "hsc-g13": {
+    "choice": "1",
+    "label": "물질대사"
+  },
+  "hsc-g14": {
+    "choice": "4",
+    "label": "기후 다양성"
+  },
+  "hsc-g15": {
+    "choice": "2",
+    "label": "다윈"
+  },
+  "hsc-g16": {
+    "choice": "3",
+    "label": "벼"
+  },
+  "hsc-g17": {
+    "choice": "1",
+    "label": "9.8 m/s²"
+  },
+  "hsc-g18": {
+    "choice": "1",
+    "label": "질량 × 속도"
+  },
+  "hsc-g19": {
+    "choice": "2",
+    "label": "물체가 받는 평균 힘"
+  },
+  "hsc-g20": {
+    "choice": "1",
+    "label": "전자기 유도"
+  },
+  "hsc-g21": {
+    "choice": "1",
+    "label": "태양 전지"
+  },
+  "hsc-g22": {
+    "choice": "1",
+    "label": "해령"
+  },
+  "hsc-g23": {
+    "choice": "2",
+    "label": "해구"
+  },
+  "hsc-g24": {
+    "choice": "4",
+    "label": "은하권"
+  },
+  "hsc-g25": {
+    "choice": "3",
+    "label": "이산화 탄소"
+  },
+  "hsc-g26": {
+    "choice": "1",
+    "label": "평소보다 높다"
+  },
+  "hsc-g27": {
+    "choice": "2",
+    "label": "성층권"
+  },
+  "hsc-g28": {
+    "choice": "1",
+    "label": "이산화 탄소"
+  },
+  "hsc-g29": {
+    "choice": "1",
+    "label": "탄소"
+  },
+  "hsc-g30": {
+    "choice": "1",
+    "label": "규소-산소 사면체"
+  },
+  "hsc-o01": {
+    "choice": "O"
+  },
+  "hsc-o02": {
+    "choice": "X"
+  },
+  "hsc-o03": {
+    "choice": "O"
+  },
+  "hsc-o04": {
+    "choice": "X"
+  },
+  "hsc-o05": {
+    "choice": "O"
+  },
+  "hsc-o06": {
+    "choice": "O"
+  },
+  "hsc-o07": {
+    "choice": "O"
+  },
+  "hsc-o08": {
+    "choice": "X"
+  },
+  "hsc-o09": {
+    "choice": "O"
+  },
+  "hsc-o10": {
+    "choice": "X"
+  },
+  "hsc-o11": {
+    "choice": "O"
+  },
+  "hsc-o12": {
+    "choice": "X"
+  },
+  "hsc-o13": {
+    "choice": "O"
+  },
+  "hsc-o14": {
+    "choice": "O"
+  },
+  "hsc-o15": {
+    "choice": "O"
+  },
+  "hsc-c01": {
+    "text": "핵융합"
+  },
+  "hsc-c02": {
+    "text": "이온 결합"
+  },
+  "hsc-c03": {
+    "text": "공유 결합"
+  },
+  "hsc-c04": {
+    "text": "산화"
+  },
+  "hsc-c05": {
+    "text": "중화 반응"
+  },
+  "hsc-c06": {
+    "text": "물질대사"
+  },
+  "hsc-c07": {
+    "text": "자연 선택"
+  },
+  "hsc-c08": {
+    "text": "전자기 유도"
+  },
+  "hsc-c09": {
+    "text": "해령"
+  },
+  "hsc-c10": {
+    "text": "온실 효과"
+  },
+  "hsc-e01": {
+    "number": 46
+  },
+  "hsc-e02": {
+    "number": 138
+  },
+  "hsc-e03": {
+    "number": 9.8
+  },
+  "hsc-e04": {
+    "number": 118
+  },
+  "hsc-e05": {
+    "number": 78
+  },
+  "hso-g01": {
+    "choice": "1",
+    "label": "시간적 관점"
+  },
+  "hso-g02": {
+    "choice": "2",
+    "label": "공간적 관점"
+  },
+  "hso-g03": {
+    "choice": "2",
+    "label": "바닥을 땅에서 띄운 고상 가옥"
+  },
+  "hso-g04": {
+    "choice": "2",
+    "label": "흙벽돌로 지은 평평한 지붕"
+  },
+  "hso-g05": {
+    "choice": "4",
+    "label": "자급자족 확대"
+  },
+  "hso-g06": {
+    "choice": "4",
+    "label": "전자 상거래 확대"
+  },
+  "hso-g07": {
+    "choice": "2",
+    "label": "영국"
+  },
+  "hso-g08": {
+    "choice": "2",
+    "label": "인간과 시민의 권리 선언"
+  },
+  "hso-g09": {
+    "choice": "2",
+    "label": "바이마르 헌법"
+  },
+  "hso-g10": {
+    "choice": "1",
+    "label": "세계 인권 선언"
+  },
+  "hso-g11": {
+    "choice": "3",
+    "label": "참정권"
+  },
+  "hso-g12": {
+    "choice": "2",
+    "label": "사회권"
+  },
+  "hso-g13": {
+    "choice": "4",
+    "label": "완전 경쟁"
+  },
+  "hso-g14": {
+    "choice": "1",
+    "label": "외부 경제"
+  },
+  "hso-g15": {
+    "choice": "2",
+    "label": "비교 우위"
+  },
+  "hso-g16": {
+    "choice": "2",
+    "label": "예금"
+  },
+  "hso-g17": {
+    "choice": "3",
+    "label": "주식"
+  },
+  "hso-g18": {
+    "choice": "2",
+    "label": "차등의 원칙"
+  },
+  "hso-g19": {
+    "choice": "1",
+    "label": "차별"
+  },
+  "hso-g20": {
+    "choice": "1",
+    "label": "장애인 의무 고용 제도"
+  },
+  "hso-g21": {
+    "choice": "2",
+    "label": "문화 동화"
+  },
+  "hso-g22": {
+    "choice": "3",
+    "label": "문화 융합"
+  },
+  "hso-g23": {
+    "choice": "1",
+    "label": "다국적 기업의 생산 공장 해외 이전"
+  },
+  "hso-g24": {
+    "choice": "1",
+    "label": "파리 협정"
+  },
+  "hso-g25": {
+    "choice": "1",
+    "label": "람사르 협약"
+  },
+  "hso-g26": {
+    "choice": "1",
+    "label": "바젤 협약"
+  },
+  "hso-g27": {
+    "choice": "4",
+    "label": "노인 복지 축소"
+  },
+  "hso-g28": {
+    "choice": "1",
+    "label": "자원의 편재성"
+  },
+  "hso-g29": {
+    "choice": "1",
+    "label": "서남아시아(중동)"
+  },
+  "hso-g30": {
+    "choice": "1",
+    "label": "NGO"
+  },
+  "hso-o01": {
+    "choice": "O"
+  },
+  "hso-o02": {
+    "choice": "O"
+  },
+  "hso-o03": {
+    "choice": "O"
+  },
+  "hso-o04": {
+    "choice": "X"
+  },
+  "hso-o05": {
+    "choice": "O"
+  },
+  "hso-o06": {
+    "choice": "O"
+  },
+  "hso-o07": {
+    "choice": "X"
+  },
+  "hso-o08": {
+    "choice": "O"
+  },
+  "hso-o09": {
+    "choice": "X"
+  },
+  "hso-o10": {
+    "choice": "O"
+  },
+  "hso-o11": {
+    "choice": "O"
+  },
+  "hso-o12": {
+    "choice": "X"
+  },
+  "hso-o13": {
+    "choice": "X"
+  },
+  "hso-o14": {
+    "choice": "O"
+  },
+  "hso-o15": {
+    "choice": "O"
+  },
+  "hso-c01": {
+    "text": "공간적 관점"
+  },
+  "hso-c02": {
+    "text": "고상 가옥"
+  },
+  "hso-c03": {
+    "text": "사회권"
+  },
+  "hso-c04": {
+    "text": "참정권"
+  },
+  "hso-c05": {
+    "text": "외부 효과"
+  },
+  "hso-c06": {
+    "text": "비교 우위"
+  },
+  "hso-c07": {
+    "text": "차등의 원칙",
+    "accept": [
+      "차등원칙"
+    ]
+  },
+  "hso-c08": {
+    "text": "문화 융합"
+  },
+  "hso-c09": {
+    "text": "파리 협정"
+  },
+  "hso-c10": {
+    "text": "편재성",
+    "accept": [
+      "자원의편재성"
+    ]
+  },
+  "hhi-g01": {
+    "choice": "1",
+    "label": "범금 8조"
+  },
+  "hhi-g02": {
+    "choice": "4",
+    "label": "평양 천도"
+  },
+  "hhi-g03": {
+    "choice": "2",
+    "label": "평양"
+  },
+  "hhi-g04": {
+    "choice": "1",
+    "label": "근초고왕"
+  },
+  "hhi-g05": {
+    "choice": "4",
+    "label": "율령 반포"
+  },
+  "hhi-g06": {
+    "choice": "1",
+    "label": "불교 공인"
+  },
+  "hhi-g07": {
+    "choice": "1",
+    "label": "관료전 지급과 녹읍 폐지"
+  },
+  "hhi-g08": {
+    "choice": "4",
+    "label": "선왕"
+  },
+  "hhi-g09": {
+    "choice": "3",
+    "label": "훈요 10조"
+  },
+  "hhi-g10": {
+    "choice": "1",
+    "label": "시무 28조"
+  },
+  "hhi-g11": {
+    "choice": "1",
+    "label": "교정도감"
+  },
+  "hhi-g12": {
+    "choice": "2",
+    "label": "삼별초"
+  },
+  "hhi-g13": {
+    "choice": "4",
+    "label": "과전법 실시"
+  },
+  "hhi-g14": {
+    "choice": "1",
+    "label": "경국대전"
+  },
+  "hhi-g15": {
+    "choice": "4",
+    "label": "경국대전 완성"
+  },
+  "hhi-g16": {
+    "choice": "1",
+    "label": "영조"
+  },
+  "hhi-g17": {
+    "choice": "2",
+    "label": "정조"
+  },
+  "hhi-g18": {
+    "choice": "1",
+    "label": "대동법"
+  },
+  "hhi-g19": {
+    "choice": "2",
+    "label": "균역법"
+  },
+  "hhi-g20": {
+    "choice": "4",
+    "label": "열하일기"
+  },
+  "hhi-g21": {
+    "choice": "1",
+    "label": "강화도 조약"
+  },
+  "hhi-g22": {
+    "choice": "2",
+    "label": "동학 농민 운동"
+  },
+  "hhi-g23": {
+    "choice": "2",
+    "label": "갑오개혁"
+  },
+  "hhi-g24": {
+    "choice": "2",
+    "label": "갑신정변"
+  },
+  "hhi-g25": {
+    "choice": "2",
+    "label": "대한 제국"
+  },
+  "hhi-g26": {
+    "choice": "2",
+    "label": "을사늑약"
+  },
+  "hhi-g27": {
+    "choice": "2",
+    "label": "대구"
+  },
+  "hhi-g28": {
+    "choice": "1",
+    "label": "봉오동 전투"
+  },
+  "hhi-g29": {
+    "choice": "2",
+    "label": "청산리 대첩"
+  },
+  "hhi-g30": {
+    "choice": "1",
+    "label": "반민족 행위 처벌법"
+  },
+  "hhi-o01": {
+    "choice": "O"
+  },
+  "hhi-o02": {
+    "choice": "X"
+  },
+  "hhi-o03": {
+    "choice": "O"
+  },
+  "hhi-o04": {
+    "choice": "O"
+  },
+  "hhi-o05": {
+    "choice": "X"
+  },
+  "hhi-o06": {
+    "choice": "O"
+  },
+  "hhi-o07": {
+    "choice": "X"
+  },
+  "hhi-o08": {
+    "choice": "O"
+  },
+  "hhi-o09": {
+    "choice": "O"
+  },
+  "hhi-o10": {
+    "choice": "O"
+  },
+  "hhi-o11": {
+    "choice": "X"
+  },
+  "hhi-o12": {
+    "choice": "O"
+  },
+  "hhi-o13": {
+    "choice": "O"
+  },
+  "hhi-o14": {
+    "choice": "X"
+  },
+  "hhi-o15": {
+    "choice": "O"
+  },
+  "hhi-c01": {
+    "text": "팔조법",
+    "accept": [
+      "8조법",
+      "범금8조",
+      "범금팔조"
+    ]
+  },
+  "hhi-c02": {
+    "text": "진흥왕"
+  },
+  "hhi-c03": {
+    "text": "해동성국"
+  },
+  "hhi-c04": {
+    "text": "노비안검법"
+  },
+  "hhi-c05": {
+    "text": "삼별초"
+  },
+  "hhi-c06": {
+    "text": "경국대전"
+  },
+  "hhi-c07": {
+    "text": "탕평책"
+  },
+  "hhi-c08": {
+    "text": "대동법"
+  },
+  "hhi-c09": {
+    "text": "갑오개혁"
+  },
+  "hhi-c10": {
+    "text": "을사늑약"
+  },
+  "hhi-e01": {
+    "number": 427
+  },
+  "hhi-e02": {
+    "number": 1876
+  },
+  "hhi-e03": {
+    "number": 1894
+  },
+  "hhi-e04": {
+    "number": 1897
+  },
+  "hhi-e05": {
+    "number": 1910
+  },
+  "het-g01": {
+    "choice": "2",
+    "label": "구체적인 윤리 문제의 해결"
+  },
+  "het-g02": {
+    "choice": "1",
+    "label": "도덕적 언어의 의미와 추론의 타당성"
+  },
+  "het-g03": {
+    "choice": "1",
+    "label": "자신을 이기고 예를 회복함"
+  },
+  "het-g04": {
+    "choice": "2",
+    "label": "성선설"
+  },
+  "het-g05": {
+    "choice": "2",
+    "label": "성악설"
+  },
+  "het-g06": {
+    "choice": "1",
+    "label": "조건 없이 따라야 하는 명령"
+  },
+  "het-g07": {
+    "choice": "4",
+    "label": "품위"
+  },
+  "het-g08": {
+    "choice": "2",
+    "label": "밀"
+  },
+  "het-g09": {
+    "choice": "1",
+    "label": "습관화"
+  },
+  "het-g10": {
+    "choice": "4",
+    "label": "공자"
+  },
+  "het-g11": {
+    "choice": "1",
+    "label": "무지의 베일"
+  },
+  "het-g12": {
+    "choice": "1",
+    "label": "소유 권리를 중시하는 자유지상주의"
+  },
+  "het-g13": {
+    "choice": "1",
+    "label": "대지 윤리"
+  },
+  "het-g14": {
+    "choice": "1",
+    "label": "싱어"
+  },
+  "het-g15": {
+    "choice": "1",
+    "label": "생명 외경"
+  },
+  "het-g16": {
+    "choice": "1",
+    "label": "책임 윤리"
+  },
+  "het-g17": {
+    "choice": "4",
+    "label": "사적 이익 추구"
+  },
+  "het-g18": {
+    "choice": "1",
+    "label": "소로"
+  },
+  "het-g19": {
+    "choice": "1",
+    "label": "소국과민"
+  },
+  "het-g20": {
+    "choice": "1",
+    "label": "대동 사회"
+  },
+  "het-g21": {
+    "choice": "1",
+    "label": "철학자(철인)"
+  },
+  "het-g22": {
+    "choice": "4",
+    "label": "인"
+  },
+  "het-g23": {
+    "choice": "1",
+    "label": "팔정도"
+  },
+  "het-g24": {
+    "choice": "1",
+    "label": "부모와 자식 사이에는 친애가 있어야 한다"
+  },
+  "het-g25": {
+    "choice": "1",
+    "label": "인격주의"
+  },
+  "het-g26": {
+    "choice": "1",
+    "label": "정보 공유론(카피레프트)"
+  },
+  "het-g27": {
+    "choice": "1",
+    "label": "청렴"
+  },
+  "het-g28": {
+    "choice": "1",
+    "label": "담론 윤리"
+  },
+  "het-g29": {
+    "choice": "1",
+    "label": "배려 윤리"
+  },
+  "het-g30": {
+    "choice": "1",
+    "label": "아파테이아"
+  },
+  "het-o01": {
+    "choice": "O"
+  },
+  "het-o02": {
+    "choice": "X"
+  },
+  "het-o03": {
+    "choice": "X"
+  },
+  "het-o04": {
+    "choice": "O"
+  },
+  "het-o05": {
+    "choice": "O"
+  },
+  "het-o06": {
+    "choice": "O"
+  },
+  "het-o07": {
+    "choice": "O"
+  },
+  "het-o08": {
+    "choice": "X"
+  },
+  "het-o09": {
+    "choice": "O"
+  },
+  "het-o10": {
+    "choice": "X"
+  },
+  "het-o11": {
+    "choice": "X"
+  },
+  "het-o12": {
+    "choice": "O"
+  },
+  "het-o13": {
+    "choice": "O"
+  },
+  "het-o14": {
+    "choice": "O"
+  },
+  "het-o15": {
+    "choice": "O"
+  },
+  "het-c01": {
+    "text": "메타 윤리학"
+  },
+  "het-c02": {
+    "text": "성선설"
+  },
+  "het-c03": {
+    "text": "정언 명령"
+  },
+  "het-c04": {
+    "text": "무지의 베일"
+  },
+  "het-c05": {
+    "text": "대지 윤리"
+  },
+  "het-c06": {
+    "text": "생명 외경"
+  },
+  "het-c07": {
+    "text": "책임 윤리"
+  },
+  "het-c08": {
+    "text": "소국과민"
+  },
+  "het-c09": {
+    "text": "팔정도"
+  },
+  "het-c10": {
+    "text": "담론 윤리"
+  },
+  "hin-g01": {
+    "choice": "1",
+    "label": "a.append(4)"
+  },
+  "hin-g02": {
+    "choice": "2",
+    "label": "5"
+  },
+  "hin-g03": {
+    "choice": "1",
+    "label": "3"
+  },
+  "hin-g04": {
+    "choice": "1",
+    "label": "1"
+  },
+  "hin-g05": {
+    "choice": "1",
+    "label": "'aaa'"
+  },
+  "hin-g06": {
+    "choice": "1",
+    "label": "1, 2, 3"
+  },
+  "hin-g07": {
+    "choice": "1",
+    "label": "d['key']"
+  },
+  "hin-g08": {
+    "choice": "1",
+    "label": "max()"
+  },
+  "hin-g09": {
+    "choice": "3",
+    "label": "O(n²)"
+  },
+  "hin-g10": {
+    "choice": "2",
+    "label": "O(log n)"
+  },
+  "hin-g11": {
+    "choice": "3",
+    "label": "O(n)"
+  },
+  "hin-g12": {
+    "choice": "1",
+    "label": "재귀"
+  },
+  "hin-g13": {
+    "choice": "2",
+    "label": "너비 우선 탐색(BFS)"
+  },
+  "hin-g14": {
+    "choice": "1",
+    "label": "DFS"
+  },
+  "hin-g15": {
+    "choice": "3",
+    "label": "11"
+  },
+  "hin-g16": {
+    "choice": "1",
+    "label": "10"
+  },
+  "hin-g17": {
+    "choice": "4",
+    "label": "256"
+  },
+  "hin-g18": {
+    "choice": "2",
+    "label": "유니코드"
+  },
+  "hin-g19": {
+    "choice": "1",
+    "label": "0"
+  },
+  "hin-g20": {
+    "choice": "2",
+    "label": "1"
+  },
+  "hin-g21": {
+    "choice": "1",
+    "label": "DNS"
+  },
+  "hin-g22": {
+    "choice": "2",
+    "label": "HTTPS"
+  },
+  "hin-g23": {
+    "choice": "1",
+    "label": "SQL"
+  },
+  "hin-g24": {
+    "choice": "1",
+    "label": "정답(레이블)이 있는 데이터로 학습한다"
+  },
+  "hin-g25": {
+    "choice": "1",
+    "label": "군집화(클러스터링)"
+  },
+  "hin-g26": {
+    "choice": "3",
+    "label": "강화 학습"
+  },
+  "hin-g27": {
+    "choice": "1",
+    "label": "과대적합(과적합)"
+  },
+  "hin-g28": {
+    "choice": "1",
+    "label": "다중(2단계) 인증"
+  },
+  "hin-g29": {
+    "choice": "1",
+    "label": "랜섬웨어"
+  },
+  "hin-g30": {
+    "choice": "1",
+    "label": "상속"
+  },
+  "hin-o01": {
+    "choice": "O"
+  },
+  "hin-o02": {
+    "choice": "X"
+  },
+  "hin-o03": {
+    "choice": "O"
+  },
+  "hin-o04": {
+    "choice": "O"
+  },
+  "hin-o05": {
+    "choice": "O"
+  },
+  "hin-o06": {
+    "choice": "O"
+  },
+  "hin-o07": {
+    "choice": "X"
+  },
+  "hin-o08": {
+    "choice": "O"
+  },
+  "hin-o09": {
+    "choice": "X"
+  },
+  "hin-o10": {
+    "choice": "O"
+  },
+  "hin-o11": {
+    "choice": "X"
+  },
+  "hin-o12": {
+    "choice": "O"
+  },
+  "hin-o13": {
+    "choice": "O"
+  },
+  "hin-o14": {
+    "choice": "O"
+  },
+  "hin-o15": {
+    "choice": "X"
+  },
+  "hin-c01": {
+    "text": "재귀 함수",
+    "accept": [
+      "재귀"
+    ]
+  },
+  "hin-c02": {
+    "text": "시간 복잡도"
+  },
+  "hin-c03": {
+    "text": "너비 우선 탐색",
+    "accept": [
+      "BFS"
+    ]
+  },
+  "hin-c04": {
+    "text": "깊이 우선 탐색",
+    "accept": [
+      "DFS"
+    ]
+  },
+  "hin-c05": {
+    "text": "유니코드"
+  },
+  "hin-c06": {
+    "text": "지도 학습"
+  },
+  "hin-c07": {
+    "text": "강화 학습"
+  },
+  "hin-c08": {
+    "text": "과적합",
+    "accept": [
+      "과대적합"
+    ]
+  },
+  "hin-c09": {
+    "text": "랜섬웨어"
+  },
+  "hin-c10": {
+    "text": "상속"
+  }
+}

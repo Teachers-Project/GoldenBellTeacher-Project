@@ -8,10 +8,18 @@
     <button id="login" type="button">교사 로그인</button>
     <button id="seed" type="button" hidden>자료 넣기</button>
     <p id="status">교사 계정으로 로그인한 뒤 자료를 넣습니다.</p>
+    <section id="teacher-admin" hidden>
+        <h2>교사 등록 (관리자만)</h2>
+        <p>여기에 등록한 구글 계정만 호스트 화면에서 방을 만들고 정답을 읽을 수 있습니다.</p>
+        <input id="teacher-email" type="email" placeholder="teacher@example.com">
+        <button id="add-teacher" type="button">등록</button>
+        <button id="remove-teacher" type="button">삭제</button>
+        <p id="teacher-status"></p>
+    </section>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
         import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-        import { doc, getFirestore, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+        import { deleteDoc, doc, getFirestore, serverTimestamp, setDoc, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
         import { firebaseConfig } from "/public/js/config.js";
 
         const app = initializeApp(firebaseConfig);
@@ -30,7 +38,13 @@
             });
         });
 
+        const OWNER = "byeongseon8@gmail.com";
+        const teacherAdmin = document.getElementById("teacher-admin");
+        const teacherEmail = document.getElementById("teacher-email");
+        const teacherStatus = document.getElementById("teacher-status");
+
         onAuthStateChanged(auth, (user) => {
+            teacherAdmin.hidden = !(isTeacher(user) && user.email === OWNER);
             seedButton.hidden = !isTeacher(user);
             if (isTeacher(user)) {
                 status.textContent = `${user.email} 로 로그인했습니다.`;
@@ -59,12 +73,18 @@
             seedButton.disabled = true;
             status.textContent = "자료를 넣는 중...";
             try {
-                const [questions, gameSet, missions, answers] = await Promise.all([
+                // 추가 문제(easy·more·school)의 문장은 사이트 JSON에서 읽고, 정답만 Firestore에 넣는다.
+                const [questions, gameSet, missions, ...answerFiles] = await Promise.all([
                     load("/public/data/questions.json"),
                     load("/public/data/game-set.json"),
                     load("/public/data/missions.json"),
-                    load("/docs/formats/answer-keys.json")
+                    load("/docs/formats/answer-keys.json"),
+                    load("/docs/formats/easy-answers.json").catch(() => ({})),
+                    load("/docs/formats/more-answers.json").catch(() => ({})),
+                    load("/docs/formats/school-answers.json").catch(() => ({}))
                 ]);
+                const answers = Object.assign({}, ...answerFiles);
+                const answerCount = Object.keys(answers).length;
                 const writes = [
                     { path: "gameSets/picnic-2026", data: gameSet },
                     ...questions.map((question) => ({ path: `questions/${question.id}`, data: question })),
@@ -72,12 +92,34 @@
                     ...Object.entries(answers).map(([id, answer]) => ({ path: `answerKeys/${id}`, data: answer }))
                 ];
                 await commit(writes);
-                status.textContent = `문제 ${questions.length}개, 미션 ${missions.length}개, 정답 ${Object.keys(answers).length}개를 넣었습니다.`;
+                status.textContent = `문제 ${questions.length}개, 미션 ${missions.length}개, 정답 ${answerCount}개를 넣었습니다.`;
             } catch (error) {
                 status.textContent = error.code || error.message;
                 seedButton.disabled = false;
             }
         });
+
+        async function changeTeacher(add) {
+            const email = teacherEmail.value.trim().toLowerCase();
+            if (!email.includes("@")) {
+                teacherStatus.textContent = "이메일을 입력해 주세요.";
+                return;
+            }
+            try {
+                if (add) {
+                    await setDoc(doc(db, "teachers", email), { addedAt: serverTimestamp() });
+                    teacherStatus.textContent = `${email} 을(를) 교사로 등록했습니다.`;
+                } else {
+                    await deleteDoc(doc(db, "teachers", email));
+                    teacherStatus.textContent = `${email} 을(를) 교사 목록에서 뺐습니다.`;
+                }
+            } catch (error) {
+                teacherStatus.textContent = error.code || error.message;
+            }
+        }
+
+        document.getElementById("add-teacher").addEventListener("click", () => changeTeacher(true));
+        document.getElementById("remove-teacher").addEventListener("click", () => changeTeacher(false));
     </script>
 </body>
 </html>

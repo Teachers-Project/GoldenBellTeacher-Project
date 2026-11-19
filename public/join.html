@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>참가</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261119-stage1">
+    <link rel="stylesheet" href="css/app.css?v=20261119-school">
 </head>
 
 <body>
@@ -25,10 +25,15 @@
         </form>
         <section id="waiting" class="waiting" hidden>
             <strong id="welcome"></strong>
+            <p id="my-team" class="code-label" hidden></p>
             <p id="look-up">큰 화면을 봐 주세요.</p>
             <section id="coop-pad" hidden>
                 <p id="coop-own" class="prompt">0</p>
                 <button id="coop-tap" class="primary" type="button">누르기</button>
+            </section>
+            <section id="my-assignment" hidden>
+                <p id="assignment-kind" class="code-label"></p>
+                <p id="assignment-text" class="prompt"></p>
             </section>
             <section id="join-roulette" hidden>
                 <p id="join-wheel" class="prompt roulette-wheel"></p>
@@ -39,6 +44,7 @@
         <section id="answer" hidden>
             <p id="player-prompt" class="prompt"></p>
             <ol id="player-choices" class="choices" hidden></ol>
+            <p id="choice-step" class="code-label" hidden></p>
             <div id="choice-buttons" class="choice-buttons" hidden></div>
             <div id="ox-choices" class="ox">
                 <button id="answer-o" type="button">O</button>
@@ -50,10 +56,25 @@
                 </label>
                 <button id="short-submit" class="primary" type="submit">답 제출하기</button>
             </form>
+            <form id="number-form" hidden>
+                <label for="number-input">숫자
+                    <input id="number-input" inputmode="decimal" autocomplete="off" enterkeyhint="send">
+                </label>
+                <button id="number-submit" class="primary" type="submit">답 제출하기</button>
+            </form>
+            <form id="slider-form" hidden>
+                <label for="slider-input">값
+                    <input id="slider-input" type="range" min="0" max="100" value="50">
+                </label>
+                <p id="slider-value">50</p>
+                <button id="slider-submit" class="primary" type="submit">답 제출하기</button>
+            </form>
+            <p id="timing-clock" class="timer" hidden>0.00</p>
+            <button id="timing-tap" class="primary" type="button" hidden>멈추기</button>
             <p id="answer-status"></p>
         </section>
     </main>
-    <script type="module" src="js/join.js?v=20261119-stage1"></script>
+    <script type="module" src="js/join.js?v=20261119-school"></script>
 </body>
 
 </html>

@@ -1,0 +1,647 @@
+{
+  "bundles": [
+    {
+      "id": "more-tcho",
+      "mode": "chosung",
+      "title": "학교 용어 초성",
+      "questionIds": [
+        "tc01",
+        "tc02",
+        "tc03",
+        "tc04",
+        "tc05",
+        "tc06",
+        "tc07",
+        "tc08",
+        "tc09",
+        "tc10",
+        "tc11",
+        "tc12",
+        "tc13",
+        "tc14",
+        "tc15"
+      ],
+      "rules": {
+        "timeLimitSec": 20,
+        "points": 1000,
+        "speedBonus": true
+      },
+      "audience": "teacher"
+    },
+    {
+      "id": "more-gcho",
+      "mode": "chosung",
+      "title": "사자성어 초성",
+      "questionIds": [
+        "gc01",
+        "gc02",
+        "gc03",
+        "gc04",
+        "gc05",
+        "gc06",
+        "gc07",
+        "gc08",
+        "gc09",
+        "gc10",
+        "gc11",
+        "gc12",
+        "gc13",
+        "gc14",
+        "gc15"
+      ],
+      "rules": {
+        "timeLimitSec": 20,
+        "points": 1000,
+        "speedBonus": true
+      },
+      "audience": "student"
+    },
+    {
+      "id": "more-tpred",
+      "mode": "balance",
+      "title": "교무실 밸런스 예측",
+      "questionIds": [
+        "tp01",
+        "tp02",
+        "tp03",
+        "tp04",
+        "tp05",
+        "tp06",
+        "tp07",
+        "tp08",
+        "tp09",
+        "tp10"
+      ],
+      "rules": {
+        "timeLimitSec": 20,
+        "points": 100
+      },
+      "audience": "teacher"
+    },
+    {
+      "id": "more-spred",
+      "mode": "balance",
+      "title": "밸런스 예측",
+      "questionIds": [
+        "sp01",
+        "sp02",
+        "sp03",
+        "sp04",
+        "sp05",
+        "sp06",
+        "sp07",
+        "sp08",
+        "sp09",
+        "sp10"
+      ],
+      "rules": {
+        "timeLimitSec": 20,
+        "points": 100
+      },
+      "audience": "student"
+    },
+    {
+      "id": "assign-roles",
+      "mode": "assign",
+      "title": "모둠 역할",
+      "kind": "role",
+      "audience": "all",
+      "items": [
+        "이끔이 · 활동을 이끌어요",
+        "기록이 · 의견을 적어요",
+        "발표이 · 결과를 발표해요",
+        "칭찬이 · 친구 의견을 칭찬해요",
+        "지킴이 · 시간과 규칙을 챙겨요",
+        "자료지기 · 자료를 준비해요"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-secret",
+      "mode": "assign",
+      "title": "비밀 미션",
+      "kind": "secret",
+      "audience": "all",
+      "items": [
+        "오늘 세 사람에게 먼저 인사하기",
+        "옆 사람 이름을 자연스럽게 세 번 불러 주기",
+        "누군가의 말에 '좋은 생각이야'라고 말하기",
+        "아무도 모르게 쓰레기 하나 줍기",
+        "오늘 발표하는 사람에게 가장 크게 박수 치기",
+        "누군가에게 궁금한 것 하나 물어보기",
+        "도와준 사람에게 고맙다고 말하기",
+        "끝날 때까지 들키지 않게 미소 유지하기",
+        "같은 팀이 아닌 사람과 하이파이브 하기",
+        "오늘 처음 이야기하는 사람 한 명 만들기",
+        "누군가의 장점 하나를 찾아 기억해 두기",
+        "선생님께 감사 인사 한마디 하기",
+        "주변 정리 하나 도와주기",
+        "친구의 말을 끝까지 듣고 고개 끄덕이기",
+        "누군가에게 '같이 하자'고 말 걸기"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-tsecret",
+      "mode": "assign",
+      "title": "교사 비밀 미션",
+      "kind": "secret",
+      "audience": "teacher",
+      "items": [
+        "옆 선생님 음료 챙겨 드리기",
+        "누군가에게 '요즘 수업 어떠세요?' 묻기",
+        "신규 시절 이야기 하나 끌어내기",
+        "세 사람과 하이파이브 하기",
+        "누군가를 생기부 문장체로 칭찬하기",
+        "사진 찍을 때 브이 대신 엄지 척 하기",
+        "오늘 처음 만난 사람 이름 외우기",
+        "게임 중 '역시 담임!'을 한 번 외치기",
+        "끝날 때 가장 먼저 박수 치기",
+        "누군가의 학교 자랑 하나 듣기"
+      ],
+      "questionIds": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "tc01",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅈㅌㅅㅁ — 학교에서 가정으로 보내는 안내 문서"
+    },
+    {
+      "id": "tc02",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅎㄱㅅㅎㄱㄹㅂ — 학생의 학교생활을 기록하는 공식 문서"
+    },
+    {
+      "id": "tc03",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅅㅎㅍㄱ — 과제를 해 나가는 과정과 결과를 함께 보는 평가"
+    },
+    {
+      "id": "tc04",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅊㅇㅈㅊㅎㅎㄷ — 자율·동아리·봉사·진로 활동을 묶어 부르는 말"
+    },
+    {
+      "id": "tc05",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅈㄷㅇ — 한 차시 수업의 목표와 흐름을 적은 문서"
+    },
+    {
+      "id": "tc06",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㄱ — 한 해 동안 결석·지각·조퇴·결과가 없음"
+    },
+    {
+      "id": "tc07",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅎㄱㅇㅇㅇㅇㅎ — 교원·학부모·지역 위원이 학교의 중요한 일을 심의하는 기구"
+    },
+    {
+      "id": "tc08",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅂㄱㅎㅎㄱ — 정규 수업이 끝난 뒤 운영하는 교육 프로그램"
+    },
+    {
+      "id": "tc09",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅇㄱㅈ — 무엇을 어떻게 가르칠지 정한 국가 수준의 기준"
+    },
+    {
+      "id": "tc10",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄷㅇㄱㅅ — 한 학급을 맡아 지도하는 교사"
+    },
+    {
+      "id": "tc11",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅁㅅ — 교사들이 수업 준비와 업무를 보는 방"
+    },
+    {
+      "id": "tc12",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅎㅂㅁㅊㅎ — 학기 초 학부모가 모여 학교 교육 안내를 듣는 모임"
+    },
+    {
+      "id": "tc13",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅊㅇㄷㅎ — 학생들이 모여 운동 경기를 겨루는 학교 행사"
+    },
+    {
+      "id": "tc14",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅁㄱㅅ — 학기 말에 보는 정기 시험"
+    },
+    {
+      "id": "tc15",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅈㅇㅇㅂ — 졸업생들의 사진을 모아 만든 책"
+    },
+    {
+      "id": "gc01",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㅅㅇㅈ — 한 가지 일로 두 가지 이익을 얻음"
+    },
+    {
+      "id": "gc02",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄷㅁㅅㄷ — 묻는 말에 엉뚱한 대답을 함"
+    },
+    {
+      "id": "gc03",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㄱㅇㅅ — 꾸준히 노력하면 산도 옮길 수 있음"
+    },
+    {
+      "id": "gc04",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㅂㅁㅎ — 미리 준비하면 걱정할 것이 없음"
+    },
+    {
+      "id": "gc05",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅈㅅㅅㅇ — 단단히 먹은 마음이 사흘을 가지 못함"
+    },
+    {
+      "id": "gc06",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄷㄷㅇㅅ — 많으면 많을수록 더 좋음"
+    },
+    {
+      "id": "gc07",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㅅㅈㅅ — 말하지 않아도 마음에서 마음으로 뜻이 통함"
+    },
+    {
+      "id": "gc08",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㅈㅅㅈ — 처지를 바꾸어 생각해 봄"
+    },
+    {
+      "id": "gc09",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅇㄱㅈㅅ — 옛것을 익혀 새것을 앎"
+    },
+    {
+      "id": "gc10",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅅㅊㅎ — 좋은 일 위에 또 좋은 일이 더해짐"
+    },
+    {
+      "id": "gc11",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅈㄱㄹ — 고생 끝에 즐거움이 옴"
+    },
+    {
+      "id": "gc12",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅅㅅㄱㅅ — 어려운 일이 엎친 데 덮쳐 일어남"
+    },
+    {
+      "id": "gc13",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅈㅁㄱㅇ — 어릴 때부터 함께 놀며 자란 친구"
+    },
+    {
+      "id": "gc14",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㄱㅇㅂㄱ — 지나친 것은 모자란 것과 같음"
+    },
+    {
+      "id": "gc15",
+      "mode": "chosung",
+      "type": "short",
+      "input": "text",
+      "score": "fastest",
+      "prompt": "ㅊㅊㅇㄹ — 제자가 스승보다 더 나음"
+    },
+    {
+      "id": "tp01",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "둘 중 하나만 고른다면?",
+      "choices": [
+        "생기부 마감 전날",
+        "학기 첫날"
+      ]
+    },
+    {
+      "id": "tp02",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "둘 중 하나만 고른다면?",
+      "choices": [
+        "공강 없는 수요일",
+        "회의 있는 금요일 오후"
+      ]
+    },
+    {
+      "id": "tp03",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "둘 중 하나만 맡는다면?",
+      "choices": [
+        "수학여행 인솔",
+        "체육대회 진행"
+      ]
+    },
+    {
+      "id": "tp04",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "1년만 한다면?",
+      "choices": [
+        "담임",
+        "부장"
+      ]
+    },
+    {
+      "id": "tp05",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "매일 하나만 고른다면?",
+      "choices": [
+        "1교시 수업",
+        "7교시 수업"
+      ]
+    },
+    {
+      "id": "tp06",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "점심 메뉴는?",
+      "choices": [
+        "미리 확인한다",
+        "그날 보고 놀란다"
+      ]
+    },
+    {
+      "id": "tp07",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 쓸 수 있다면?",
+      "choices": [
+        "분필 칠판",
+        "전자칠판"
+      ]
+    },
+    {
+      "id": "tp08",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "더 바쁜 주간은?",
+      "choices": [
+        "학부모 상담 주간",
+        "시험 출제 주간"
+      ]
+    },
+    {
+      "id": "tp09",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "교무실 자리는?",
+      "choices": [
+        "창가",
+        "문 옆"
+      ]
+    },
+    {
+      "id": "tp10",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "방학에 하나만 한다면?",
+      "choices": [
+        "연수 듣기",
+        "당직 서기"
+      ]
+    },
+    {
+      "id": "sp01",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "더 좋은 방학은?",
+      "choices": [
+        "여름방학",
+        "겨울방학"
+      ]
+    },
+    {
+      "id": "sp02",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 고른다면?",
+      "choices": [
+        "급식 줄 1등",
+        "하교 1등"
+      ]
+    },
+    {
+      "id": "sp03",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 내가 정한다면?",
+      "choices": [
+        "짝꿍",
+        "자리"
+      ]
+    },
+    {
+      "id": "sp04",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "단체 사진은?",
+      "choices": [
+        "맨 앞줄",
+        "맨 뒷줄"
+      ]
+    },
+    {
+      "id": "sp05",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "수학여행은?",
+      "choices": [
+        "바다",
+        "놀이공원"
+      ]
+    },
+    {
+      "id": "sp06",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "나는 어느 쪽?",
+      "choices": [
+        "아침형",
+        "저녁형"
+      ]
+    },
+    {
+      "id": "sp07",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "간식은?",
+      "choices": [
+        "떡볶이",
+        "치킨"
+      ]
+    },
+    {
+      "id": "sp08",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "시험공부는?",
+      "choices": [
+        "전날 몰아서",
+        "일주일 전부터 조금씩"
+      ]
+    },
+    {
+      "id": "sp09",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "친구와 연락은?",
+      "choices": [
+        "문자",
+        "전화"
+      ]
+    },
+    {
+      "id": "sp10",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "쉬는 시간에는?",
+      "choices": [
+        "운동장",
+        "교실"
+      ]
+    }
+  ]
+}
