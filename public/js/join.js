@@ -2,11 +2,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { loadQuestionPrompt } from "./first-question.js";
+import { loadQuestionPrompt, useStoredCatalog } from "./first-question.js";
+import { loadStoredMissions, loadStoredQuestions } from "./catalog.js";
 import { rouletteView } from "./roulette.js";
 import { resultMessage } from "./standing.js";
 
 const JOIN_KEY = "goldenbell.join";
+const presetCode = new URLSearchParams(location.search).get("code") || "";
 const form = document.getElementById("join-form");
 const codeInput = document.getElementById("code-input");
 const nicknameInput = document.getElementById("nickname-input");
@@ -140,7 +142,10 @@ function renderJoinRoulette() {
 async function showJoinRoulette(room) {
     rouletteRoom = room;
     if (!missionList.length) {
-        missionList = await fetch("/data/missions.json", { cache: "no-store" }).then((response) => response.json());
+        const stored = await loadStoredMissions(db).catch(() => null);
+        missionList = stored?.length
+            ? stored
+            : await fetch("/data/missions.json", { cache: "no-store" }).then((response) => response.json());
     }
     renderJoinRoulette();
     if (!stopRouletteTimer) {
@@ -513,6 +518,11 @@ codeInput.addEventListener("input", () => {
     codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
 });
 
+const cleanPreset = presetCode.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
+if (cleanPreset) {
+    codeInput.value = cleanPreset;
+}
+
 form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const code = codeInput.value.trim().toUpperCase();
@@ -545,6 +555,8 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     currentUser = user;
+    const storedQuestions = await loadStoredQuestions(db).catch(() => null);
+    useStoredCatalog(null, storedQuestions);
     const joinTarget = pendingJoin;
     pendingJoin = null;
     if (joinTarget) {

@@ -1,6 +1,34 @@
 // 정답은 이 파일에 없다. 학생 화면은 문제 문장만 가져온다.
+let storedGameSet = null;
+let storedQuestions = null;
+
+export function useStoredCatalog(gameSet, questions) {
+    if (gameSet) {
+        storedGameSet = gameSet;
+    }
+    if (questions?.length) {
+        storedQuestions = questions;
+    }
+}
+
+async function readQuestions() {
+    if (storedQuestions?.length) {
+        return storedQuestions;
+    }
+    storedQuestions = await fetch("/data/questions.json", { cache: "no-store" }).then((response) => response.json());
+    return storedQuestions;
+}
+
+async function readGameSet() {
+    if (storedGameSet) {
+        return storedGameSet;
+    }
+    storedGameSet = await fetch("/data/game-set.json", { cache: "no-store" }).then((response) => response.json());
+    return storedGameSet;
+}
+
 export async function loadQuestionPrompt(questionId) {
-    const questions = await fetch("/data/questions.json", { cache: "no-store" }).then((response) => response.json());
+    const questions = await readQuestions();
     const question = questions.find((item) => item.id === questionId);
     return question?.prompt || "";
 }
@@ -62,8 +90,8 @@ export function buildRoundIds(bundles, mode, bundleId) {
 
 export async function loadRound(mode, bundleId, questionIds) {
     const [gameSet, questions] = await Promise.all([
-        fetch("/data/game-set.json", { cache: "no-store" }).then((response) => response.json()),
-        fetch("/data/questions.json", { cache: "no-store" }).then((response) => response.json())
+        readGameSet(),
+        readQuestions()
     ]);
     const stage = gameSet.stages.find((item) => item.mode === mode);
     const bundle = (gameSet.bundles || []).find((item) => item.id === bundleId);

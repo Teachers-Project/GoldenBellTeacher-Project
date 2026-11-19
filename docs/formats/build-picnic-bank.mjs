@@ -117,7 +117,7 @@ const gameSet = JSON.parse(readFileSync(gameSetPath, "utf8"));
 gameSet.bundles = bundles;
 
 writeFileSync(join(root, "public", "data", "questions.json"), `${JSON.stringify(publicQuestions, null, 2)}\n`);
-writeFileSync(join(root, "public", "js", "answer-key.js"), `// 호스트 화면만 가져온다. 학생 화면과 방 문서에는 정답을 넣지 않는다.\nexport const ANSWER_KEY = ${JSON.stringify(answerKey, null, 4)};\n`);
+writeFileSync(join(root, "docs", "formats", "answer-keys.json"), `${JSON.stringify(answerKey, null, 2)}\n`);
 writeFileSync(join(root, "docs", "formats", "questions.csv"), `${csvRows.join("\n")}\n`);
 writeFileSync(gameSetPath, `${JSON.stringify(gameSet, null, 2)}\n`);
 writeFileSync(join(root, "public", "data", "game-set.json"), `${JSON.stringify(gameSet, null, 2)}\n`);
