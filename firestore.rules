@@ -44,14 +44,24 @@ service cloud.firestore {
           && (request.auth.uid == playerId
             || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
 
-        allow create: if request.auth != null
+        allow create, update: if request.auth != null
           && request.auth.uid == playerId
           && get(/databases/$(database)/documents/rooms/$(roomId)).data.phase == "question"
-          && get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "ox"
           && request.resource.data.questionId == get(/databases/$(database)/documents/rooms/$(roomId)).data.questionId
-          && request.resource.data.choice in ["O", "X"]
           && request.resource.data.answeredAt is timestamp
-          && request.resource.data.keys().hasOnly(["questionId", "choice", "answeredAt"]);
+          && (
+            (get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "ox"
+              && request.resource.data.choice in ["O", "X"]
+              && request.resource.data.keys().hasOnly(["questionId", "choice", "answeredAt"]))
+            || (get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "short"
+              && request.resource.data.text is string
+              && request.resource.data.text.size() > 0
+              && request.resource.data.text.size() <= 40
+              && request.resource.data.keys().hasOnly(["questionId", "text", "answeredAt"]))
+            || (get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "choice"
+              && request.resource.data.choice in ["1", "2", "3", "4"]
+              && request.resource.data.keys().hasOnly(["questionId", "choice", "answeredAt"]))
+          );
       }
 
       // 채점 결과만 저장한다. 정답 글자는 넣지 않는다.
@@ -63,10 +73,43 @@ service cloud.firestore {
         allow create, update: if request.auth != null
           && get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid
           && request.resource.data.correct is bool
+          && request.resource.data.questionId is string
+          && request.resource.data.questionId.size() > 0
+          && request.resource.data.questionId.size() <= 12
+          && request.resource.data.roundPoints is int
+          && request.resource.data.roundPoints >= 0
+          && request.resource.data.roundPoints <= 1000
           && request.resource.data.points is int
           && request.resource.data.points >= 0
-          && request.resource.data.points <= 1000
-          && request.resource.data.keys().hasOnly(["correct", "points"]);
+          && request.resource.data.points <= 10000
+          && (
+            request.resource.data.keys().hasOnly(["correct", "points", "roundPoints", "questionId"])
+            || (request.resource.data.keys().hasOnly(["correct", "points", "roundPoints", "questionId", "eliminated", "revivesLeft", "revived"])
+              && request.resource.data.eliminated is bool
+              && request.resource.data.revived is bool
+              && request.resource.data.revivesLeft is int
+              && request.resource.data.revivesLeft >= 0
+              && request.resource.data.revivesLeft <= 1)
+          );
+      }
+
+      // 함께 누르기. 휴대폰이 자기 누른 횟수만 올리고, 호스트가 합계를 본다.
+      match /taps/{playerId} {
+        allow read: if request.auth != null
+          && (request.auth.uid == playerId
+            || get(/databases/$(database)/documents/rooms/$(roomId)).data.hostId == request.auth.uid);
+
+        allow create, update: if request.auth != null
+          && request.auth.uid == playerId
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.mode == "coop-tap"
+          && get(/databases/$(database)/documents/rooms/$(roomId)).data.phase == "tap"
+          && request.resource.data.count is int
+          && request.resource.data.count >= 0
+          && request.resource.data.count <= 2000
+          && request.resource.data.updatedAt is timestamp
+          && request.resource.data.keys().hasOnly(["count", "updatedAt"])
+          && (!exists(/databases/$(database)/documents/rooms/$(roomId)/taps/$(playerId))
+            || request.resource.data.count >= resource.data.count);
       }
     }
   }

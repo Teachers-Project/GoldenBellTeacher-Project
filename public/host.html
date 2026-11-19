@@ -6,28 +6,73 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/app.css?v=20261119-look">
 </head>
 
-<body>
+<body class="host">
     <main>
-        <p class="eyebrow">모두의 벨</p>
+        <p class="eyebrow"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v1.2A6.2 6.2 0 0 1 18.8 11v3.2l1.6 2.3H3.6L5.2 14.2V11A6.2 6.2 0 0 1 10.8 4.9V3.7A1.2 1.2 0 0 1 12 2.5z"/><circle cx="12" cy="20.2" r="1.8"/></svg>모두의 벨</p>
         <h1>호스트</h1>
         <p id="status">연결 중...</p>
+        <div id="mode-picker" hidden>
+            <p class="code-label">누구와 하나요?</p>
+            <div class="modes">
+                <button id="audience-teacher" type="button" aria-pressed="true">교사용</button>
+                <button id="audience-student" type="button" aria-pressed="false">학생용</button>
+            </div>
+            <p class="code-label">모드</p>
+            <div class="modes">
+                <button id="mode-speed" type="button" aria-pressed="true">속도 퀴즈</button>
+                <button id="mode-goldenbell" type="button" aria-pressed="false">골든벨</button>
+                <button id="mode-roulette" type="button" aria-pressed="false">룰렛</button>
+                <button id="mode-coop" type="button" aria-pressed="false">함께 누르기</button>
+            </div>
+            <label id="bundle-label" for="bundle">문제 묶음</label>
+            <select id="bundle"></select>
+        </div>
         <button id="create" class="primary" type="button" hidden>방 만들기</button>
         <section id="room" hidden>
             <p class="code-label">방 코드</p>
             <p id="code" class="code"></p>
+            <button id="reset" class="secondary" type="button">새 방</button>
+            <p id="lobby-label" class="code-label" hidden>입장 시간</p>
+            <p id="lobby-timer" class="timer" hidden></p>
             <button id="start" class="primary" type="button" hidden>문제 시작</button>
+            <section id="roulette" hidden>
+                <p id="roulette-wheel" class="prompt roulette-wheel"></p>
+                <p id="roulette-mission" class="prompt" hidden></p>
+                <p id="roulette-timer" class="timer" hidden></p>
+            </section>
+            <button id="spin-again" class="primary" type="button" hidden>다시 돌리기</button>
+            <section id="coop" hidden>
+                <p id="coop-count" class="timer">0</p>
+                <p id="coop-target" class="code-label">목표 100</p>
+                <p id="coop-clock" class="timer" hidden></p>
+            </section>
+            <section id="board" hidden>
+                <h2 id="board-title">번호</h2>
+                <div id="numbers" class="numbers"></div>
+            </section>
             <section id="question" hidden>
                 <p id="timer" class="timer"></p>
                 <p id="prompt" class="prompt"></p>
+                <ol id="choices" class="choices" hidden></ol>
+                <p id="answer-reveal" class="answer-reveal" hidden></p>
             </section>
-            <h2>참가자 <span id="count">0</span></h2>
-            <ul id="players"></ul>
+            <button id="reveal" class="primary" type="button" hidden>채점</button>
+            <button id="next" class="primary" type="button" hidden>다음</button>
+            <button id="back-board" class="primary" type="button" hidden>번호판</button>
+            <section id="ranking" hidden>
+                <h2>순위</h2>
+                <ol id="ranking-list"></ol>
+            </section>
+            <div id="roster">
+                <h2>참가자 <span id="count">0</span></h2>
+                <ul id="players"></ul>
+            </div>
         </section>
     </main>
-    <script type="module" src="js/host.js"></script>
+    <script type="module" src="js/host.js?v=20261119-audience"></script>
 </body>
 
 </html>

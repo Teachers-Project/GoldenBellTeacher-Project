@@ -1,16 +1,17 @@
 :root {
     color-scheme: light;
-    --bg: #f4f5f6;
+    --bg: #fff6e4;
     --surface: #ffffff;
     --text: #1e2124;
     --muted: #464c53;
-    --line: #cdd1d5;
+    --line: #e4d3a8;
     --primary: #256ef4;
     --primary-strong: #0b50d0;
     --danger: #bd2c0f;
     --disabled: #cdd1d5;
     --disabled-text: #6d7882;
-    --radius: 8px;
+    --radius: 16px;
+    --card-shadow: 0 10px 0 #f3dfb0;
 }
 
 * {
@@ -24,7 +25,10 @@
 body {
     margin: 0;
     min-height: 100vh;
-    background: var(--bg);
+    background:
+        radial-gradient(circle at 8% 0, #ffe08a 0 72px, transparent 74px),
+        radial-gradient(circle at 96% 8%, #c9ddff 0 110px, transparent 112px),
+        var(--bg);
     color: var(--text);
     font-family: "Pretendard GOV", "Pretendard", "Malgun Gothic", system-ui, sans-serif;
     font-size: 17px;
@@ -35,7 +39,11 @@ body {
 main {
     width: min(720px, calc(100% - 32px));
     margin: 0 auto;
-    padding: 48px 0 64px;
+    padding: 32px 0 64px;
+}
+
+body.host main {
+    width: min(1080px, calc(100% - 48px));
 }
 
 h1,
@@ -45,10 +53,19 @@ p {
 }
 
 .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     color: var(--primary-strong);
     font-size: 17px;
     font-weight: 700;
     line-height: 1.5;
+}
+
+.bell {
+    width: 28px;
+    height: 28px;
+    fill: var(--primary-strong);
 }
 
 h1 {
@@ -105,11 +122,23 @@ button.primary {
     border: 1px solid var(--primary);
     background: var(--primary);
     color: #ffffff;
+    box-shadow: 0 4px 0 var(--primary-strong);
 }
 
 button.primary:hover {
     background: var(--primary-strong);
     border-color: var(--primary-strong);
+}
+
+button.secondary {
+    margin-top: 16px;
+    border: 1px solid #58616a;
+    background: var(--surface);
+    color: var(--text);
+}
+
+button.secondary:hover {
+    background: #eef2f7;
 }
 
 button:disabled {
@@ -121,11 +150,13 @@ button:disabled {
 }
 
 .entry-link {
-    margin-top: 24px;
+    width: min(100%, 280px);
+    margin-top: 16px;
     margin-right: 16px;
     border: 1px solid var(--primary-strong);
     background: var(--surface);
     color: var(--primary-strong);
+    box-shadow: var(--card-shadow);
 }
 
 .entry-link:hover {
@@ -158,12 +189,22 @@ button:disabled {
     font-size: clamp(4rem, 14vw, 7rem);
 }
 
-.prompt {
+.prompt,
+.answer-reveal {
     margin-top: 16px;
+    padding: 20px 24px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--card-shadow);
     color: var(--text);
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     font-weight: 700;
     line-height: 1.5;
+}
+
+.answer-reveal {
+    background: #fff3c4;
 }
 
 #players {
@@ -174,11 +215,17 @@ button:disabled {
 
 #players li,
 .empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     margin-top: 8px;
     padding: 16px 20px;
     border: 1px solid var(--line);
     border-radius: var(--radius);
     background: var(--surface);
+    box-shadow: 0 4px 0 #f3dfb0;
     font-size: 19px;
     line-height: 1.5;
 }
@@ -198,7 +245,8 @@ label {
     line-height: 1.5;
 }
 
-input {
+input,
+select {
     display: block;
     width: 100%;
     margin-top: 8px;
@@ -218,12 +266,20 @@ input {
     text-transform: uppercase;
 }
 
-.waiting {
+.waiting,
+#question,
+#board,
+#roulette,
+#coop,
+#ranking,
+#answer,
+#join-form {
     margin-top: 24px;
     padding: 24px;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 24px;
     background: var(--surface);
+    box-shadow: var(--card-shadow);
 }
 
 .waiting strong {
@@ -234,11 +290,125 @@ input {
     line-height: 1.5;
 }
 
+#short-form {
+    margin-top: 8px;
+}
+
+#answer-status:empty {
+    display: none;
+}
+
 #answer-status {
     margin-top: 16px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-left: 8px solid var(--primary-strong);
+    border-radius: var(--radius);
+    background: #fff3c4;
     font-size: 24px;
     font-weight: 700;
     line-height: 1.5;
+}
+
+.modes,
+.numbers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.modes {
+    margin-top: 8px;
+}
+
+.modes button,
+.numbers button {
+    border: 1px solid #58616a;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.modes button {
+    flex: 1 1 30%;
+    min-height: 48px;
+}
+
+.roulette-wheel {
+    min-height: 4.5em;
+}
+
+#coop-tap {
+    width: 100%;
+    min-height: 120px;
+    margin-top: 16px;
+    border-radius: 28px;
+    font-size: 32px;
+}
+
+.modes button[aria-pressed="true"] {
+    border-color: var(--primary-strong);
+    background: #eef2f7;
+}
+
+.numbers {
+    margin-top: 16px;
+}
+
+.numbers button {
+    width: 76px;
+    min-height: 72px;
+    border-radius: 18px;
+    font-size: 24px;
+    box-shadow: 0 4px 0 #f3dfb0;
+}
+
+.numbers button:disabled {
+    box-shadow: none;
+}
+
+.choice-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.choice-buttons button {
+    min-height: 48px;
+    justify-content: flex-start;
+    padding: 12px 16px;
+    border: 1px solid #58616a;
+    background: var(--surface);
+    color: var(--text);
+    text-align: left;
+}
+
+.choices,
+#ranking-list {
+    margin: 16px 0 0;
+    padding-left: 1.4em;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+#ranking-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+#ranking-list li {
+    margin-top: 8px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 4px 0 #f3dfb0;
+}
+
+#ranking-list li:first-child {
+    border-width: 3px;
+    border-color: var(--primary-strong);
 }
 
 .ox {
@@ -250,10 +420,12 @@ input {
     flex: 1;
     margin-top: 20px;
     min-height: 112px;
-    border: 1px solid #58616a;
+    border: 3px solid #58616a;
+    border-radius: 24px;
     background: var(--surface);
     color: var(--text);
     font-size: 2.5rem;
+    box-shadow: 0 4px 0 #f3dfb0;
 }
 
 .ox button:hover {
@@ -264,4 +436,5 @@ input {
     border-color: var(--disabled);
     background: var(--disabled);
     color: var(--disabled-text);
+    box-shadow: none;
 }
