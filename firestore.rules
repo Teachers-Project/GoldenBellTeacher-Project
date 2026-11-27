@@ -27,14 +27,50 @@ service cloud.firestore {
     }
 
     // 정답은 교사 계정만 읽는다. 참가자 화면과 방 문서에는 넣지 않는다.
+    // 읽기: 관리자, 문제를 만든 교사, 또는 공개(public) 문제를 본 교사.
+    // 쓰기: 관리자 또는 문제를 만든 교사. 문제 문서를 먼저 만든 뒤 정답을 쓴다.
     match /answerKeys/{questionId} {
-      allow read, write: if isTeacher();
+      allow read: if isTeacher()
+        && (isOwner()
+          || get(/databases/$(database)/documents/questions/$(questionId)).data.get('visibility', 'public') == 'public'
+          || get(/databases/$(database)/documents/questions/$(questionId)).data.get('ownerEmail', '') == request.auth.token.email);
+
+      allow write: if isTeacher()
+        && (isOwner()
+          || (exists(/databases/$(database)/documents/questions/$(questionId))
+            && get(/databases/$(database)/documents/questions/$(questionId)).data.get('ownerEmail', '') == request.auth.token.email));
     }
 
-    // 문제 문장, 게임 세트, 미션은 로그인한 참가자도 읽는다. 정답은 없다.
+    // 문제 문장과 보기. 정답은 없다.
+    // 읽기: 공개(public) 문제는 로그인한 사용자 모두, 개인(private) 문제는 만든 교사만.
+    // 기존 문제는 visibility 필드가 없으므로 공개로 본다.
+    // 쓰기: 교사가 만들 때는 본인 이메일로 개인 문제만 만든다. 수정·삭제는 만든 교사와 관리자만.
+    // 공개 전환은 교사 인증 기능을 넣는 2단계에서 열 예정이라 지금은 막는다.
     match /questions/{questionId} {
-      allow read: if request.auth != null;
-      allow write: if isTeacher();
+      allow read: if request.auth != null
+        && (resource.data.get('visibility', 'public') == 'public'
+          || resource.data.get('ownerEmail', '') == request.auth.token.email);
+
+      allow create: if isTeacher()
+        && request.resource.data.ownerEmail == request.auth.token.email
+        && request.resource.data.visibility == 'private'
+        && request.resource.data.type in ['ox', 'choice', 'short']
+        && request.resource.data.prompt is string
+        && request.resource.data.prompt.size() > 0
+        && request.resource.data.prompt.size() <= 200
+        && (request.resource.data.type != 'choice'
+          || (request.resource.data.choices is list
+            && request.resource.data.choices.size() >= 2
+            && request.resource.data.choices.size() <= 5));
+
+      allow update: if isTeacher()
+        && (isOwner()
+          || (resource.data.get('ownerEmail', '') == request.auth.token.email
+            && request.resource.data.ownerEmail == request.auth.token.email
+            && request.resource.data.visibility == 'private'));
+
+      allow delete: if isTeacher()
+        && (isOwner() || resource.data.get('ownerEmail', '') == request.auth.token.email);
     }
 
     match /gameSets/{setId} {
@@ -110,12 +146,9 @@ service cloud.firestore {
               && request.resource.data.text.size() <= 40
               && request.resource.data.keys().hasOnly(["questionId", "text", "answeredAt"]))
             || (get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType == "choice"
-              && request.resource.data.choice in ["1", "2", "3", "4"]
-              && (
-                request.resource.data.keys().hasOnly(["questionId", "choice", "answeredAt"])
-                || (request.resource.data.keys().hasOnly(["questionId", "choice", "predict", "answeredAt"])
-                  && request.resource.data.predict in ["1", "2", "3", "4"])
-              ))
+              && request.resource.data.choice in ["1", "2", "3", "4", "5"]
+              && request.resource.data.get("predict", "1") in ["1", "2", "3", "4", "5"]
+              && request.resource.data.keys().hasOnly(["questionId", "choice", "predict", "answeredAt"]))
             || (get(/databases/$(database)/documents/rooms/$(roomId)).data.questionType in ["number", "slider"]
               && request.resource.data.number is number
               && request.resource.data.number >= -1000000

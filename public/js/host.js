@@ -19,6 +19,9 @@ import { checkTeacher, loadAnswersFor, loadStoredGameSet, loadStoredMissions, lo
 import { rouletteView } from "./roulette.js";
 import { nextStanding, resultMessage } from "./standing.js";
 import { canPublishText } from "./nickname.js";
+import { parseQuestionFile, toRound } from "./question-file.js";
+import { rankPlayers, summarizeRanking, TOP_COUNT } from "./ranking.js";
+import { showImage } from "./question-image.js";
 import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, questionTypeOf, roundInput, roundScore, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
 // 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
@@ -28,6 +31,8 @@ const PLAIN_MODES = ["roulette", "coop-tap"];
 // 사이트에 함께 올리는 추가 자료. 정답은 이 파일들에 없고 Firestore answerKeys에만 있다.
 const EXTRA_FILES = ["/data/easy-round.json", "/data/more-round.json", "/data/school-round.json"];
 const MODE_BUTTONS = {};
+// 문항 파일로 만든 방의 묶음 표시. 방 문서의 bundleId에 들어간다.
+const FILE_BUNDLE = "file";
 const status = document.getElementById("status");
 const loginButton = document.getElementById("login");
 const createButton = document.getElementById("create");
@@ -46,6 +51,7 @@ const questionSection = document.getElementById("question");
 const timerText = document.getElementById("timer");
 const promptText = document.getElementById("prompt");
 const answerReveal = document.getElementById("answer-reveal");
+const questionImage = document.getElementById("question-image");
 const explanationText = document.getElementById("explanation");
 const reviewList = document.getElementById("review-list");
 const publishedText = document.getElementById("published");
@@ -83,6 +89,9 @@ const coopTarget = document.getElementById("coop-target");
 const coopClock = document.getElementById("coop-clock");
 const bundleLabel = document.getElementById("bundle-label");
 const bundleSelect = document.getElementById("bundle");
+const fileInput = document.getElementById("file-input");
+const fileStatus = document.getElementById("file-status");
+const fileClearButton = document.getElementById("file-clear");
 const rouletteSection = document.getElementById("roulette");
 const rouletteWheel = document.getElementById("roulette-wheel");
 const rouletteMission = document.getElementById("roulette-mission");
@@ -102,6 +111,8 @@ const auth = getAuth(initializeApp(firebaseConfig));
 const db = getFirestore(auth.app);
 let hostUid = null;
 let answerKey = {};
+// 불러온 문항 파일 { title, questions, answerKeys, settings }. 정답은 이 브라우저 메모리에만 있고 Firestore에 올리지 않는다.
+let fileRound = null;
 let roomCode = null;
 let stopPlayers = null;
 let stopRoom = null;
@@ -281,12 +292,15 @@ function roomQuestionPatch(question, index) {
         score: roundScore(question),
         prompt: question.prompt,
         choices: question.choices || [],
+        image: question.image || "",
         sliderMin: Number(question.sliderMin ?? 0),
         sliderMax: Number(question.sliderMax ?? 100),
         timeLimitSec: question.timeLimitSec,
         questionIndex: index,
         startedAt: serverTimestamp(),
-        revealedAnswers: []
+        revealedAnswers: [],
+        revealedKey: null,
+        revealedExplanation: ""
     };
 }
 
@@ -361,7 +375,24 @@ async function writeScores(room) {
         });
     }));
     scoredQuestionId = room.questionId;
-    await updateDoc(doc(db, "rooms", roomCode), { phase: "result" });
+    await updateDoc(doc(db, "rooms", roomCode), { phase: "result", ...revealFields(room, question) });
+}
+
+// 파일로 만든 방과 골든벨 방은 채점이 끝난 뒤 학생 휴대폰에도 정답과 해설을 보여 준다. 정답은 이때 처음 방에 올라간다.
+function explanationOf(question, questionId) {
+    return question?.explanation || answerKey[questionId]?.explanation || "";
+}
+
+function revealFields(room, question) {
+    const key = answerKey[room.questionId];
+    const reveals = (room.bundleId || roomBundleId) === FILE_BUNDLE || (room.mode || roomMode) === "goldenbell";
+    if (!reveals || !key) {
+        return {};
+    }
+    return {
+        revealedKey: key.text != null ? { text: key.text } : { choice: key.choice },
+        revealedExplanation: explanationOf(question, room.questionId)
+    };
 }
 
 function scoreQuestion(room) {
@@ -385,7 +416,13 @@ async function goToNextQuestion(finishedId) {
     const index = round.findIndex((item) => item.id === finishedId);
     const next = round[index + 1];
     if (!next) {
-        await updateDoc(doc(db, "rooms", roomCode), { phase: "ranking" });
+        // 학생 휴대폰은 다른 사람 점수를 읽을 수 없어서, 상위 순위와 참가자별 순위를 방에 올려 준다.
+        const rows = playerDocs.map((player) => ({
+            id: player.id,
+            nickname: player.data().nickname,
+            points: resultsById.get(player.id)?.points || 0
+        }));
+        await updateDoc(doc(db, "rooms", roomCode), { phase: "ranking", ...summarizeRanking(rows) });
         return;
     }
     await updateDoc(doc(db, "rooms", roomCode), roomQuestionPatch(next, index + 1));
@@ -422,6 +459,11 @@ function paintClock() {
     if (left === 0) {
         scoreQuestion(room);
     }
+}
+
+function showsChoices(room, goldenbell) {
+    // 골든벨·밸런스·문항 파일 방은 큰 화면에도 보기를 보여준다.
+    return goldenbell || (room.mode || roomMode) === "balance" || (room.bundleId || roomBundleId) === FILE_BUNDLE;
 }
 
 function renderChoices(choices) {
@@ -531,7 +573,8 @@ function showQuestion(room, question) {
     questionSection.hidden = false;
     timerText.hidden = goldenbell;
     promptText.textContent = question.prompt;
-    renderChoices((goldenbell || (room.mode || roomMode) === "balance") ? question.choices : []);
+    showImage(questionImage, question.image);
+    renderChoices(showsChoices(room, goldenbell) ? question.choices : []);
     answerReveal.hidden = true;
     answerReveal.textContent = "";
     hideReview();
@@ -563,12 +606,13 @@ function showResult(room, question) {
     questionSection.hidden = false;
     timerText.hidden = goldenbell;
     promptText.textContent = question.prompt;
-    renderChoices((goldenbell || (room.mode || roomMode) === "balance") ? question.choices : []);
+    showImage(questionImage, question.image);
+    renderChoices(showsChoices(room, goldenbell) ? question.choices : []);
     timerText.textContent = "0";
     showAnswer(room.questionId);
-    if (question.explanation) {
+    if (explanationOf(question, room.questionId)) {
         explanationText.hidden = false;
-        explanationText.textContent = question.explanation;
+        explanationText.textContent = explanationOf(question, room.questionId);
     } else if ((room.mode || roomMode) === "balance") {
         const answers = answerDocs.map((answer) => answer.data()).filter((data) => data.questionId === room.questionId);
         const counts = new Map();
@@ -622,19 +666,26 @@ function showRanking() {
     roster.hidden = true;
     rankingSection.hidden = false;
     renderTeamRanking();
-    const rows = playerDocs
-        .map((player) => ({
-            nickname: player.data().nickname,
-            points: resultsById.get(player.id)?.points || 0
-        }))
-        .filter((player) => typeof player.nickname === "string" && player.nickname.length > 0)
-        .sort((left, right) => right.points - left.points || left.nickname.localeCompare(right.nickname, "ko"));
+    const rows = rankPlayers(playerDocs.map((player) => ({
+        id: player.id,
+        nickname: player.data().nickname,
+        points: resultsById.get(player.id)?.points || 0
+    })));
+    // 큰 화면에는 5위까지만 보여 준다(공동 5위는 함께). 나머지는 각자 휴대폰에서 본다.
+    const shown = rows.filter((player) => player.rank <= TOP_COUNT);
     rankingList.replaceChildren();
-    rows.forEach((player, index) => {
+    shown.forEach((player) => {
         const item = document.createElement("li");
-        item.textContent = `${index + 1}위 ${player.nickname} ${player.points}점`;
+        item.textContent = `${player.rank}위 ${player.nickname} ${player.points}점`;
         rankingList.append(item);
     });
+    if (rows.length > shown.length) {
+        const rest = document.createElement("li");
+        rest.className = "hint";
+        rest.textContent = `그 밖의 ${rows.length - shown.length}명은 각자 휴대폰에서 순위를 확인합니다.`;
+        rest.style.listStyle = "none";
+        rankingList.append(rest);
+    }
 }
 
 function renderTeamRanking() {
@@ -683,6 +734,21 @@ function showBoard(room) {
 }
 
 async function ensureRound(mode) {
+    if (roomBundleId === FILE_BUNDLE) {
+        if (!fileRound) {
+            throw new Error("파일로 만든 방입니다. 새 방을 만들고 문항 파일을 다시 불러와 주세요.");
+        }
+        // 방을 새로 고쳐도 정답표가 비지 않도록 매번 메모리 정답을 채워 둔다.
+        Object.assign(answerKey, fileRound.answerKeys);
+        roundQuestions = fileRound.questions;
+        roundMode = mode;
+        roundBundleId = FILE_BUNDLE;
+        roundKey = "";
+        if (mode !== "goldenbell") {
+            speedRound = roundQuestions;
+        }
+        return roundQuestions;
+    }
     const id = roomBundleId || "";
     const ids = roomRoundIds || [];
     const key = ids.join(",");
@@ -1018,7 +1084,10 @@ async function beginRound() {
 }
 
 async function createRoom() {
-    if (!PLAIN_MODES.includes(selectedMode) && !bundleSelect.value) {
+    const useFile = fileRound !== null;
+    // 파일로 시작하면 속도 퀴즈 방식(빨리 맞힐수록 높은 점수, 탈락 없음)으로 진행한다.
+    const mode = useFile ? "speed" : selectedMode;
+    if (!useFile && !PLAIN_MODES.includes(selectedMode) && !bundleSelect.value) {
         showStatus("고를 묶음이 없습니다. 다른 모드나 과목을 골라 주세요.", true);
         return;
     }
@@ -1040,10 +1109,10 @@ async function createRoom() {
                 phase: "lobby",
                 createdAt: serverTimestamp()
             });
-            roomMode = selectedMode;
-            const plainMode = PLAIN_MODES.includes(selectedMode);
-            roomBundleId = plainMode ? null : (bundleSelect.value || null);
-            roomRoundIds = plainMode || selectedMode === "assign" ? [] : buildRoundIds(audienceBundles(), selectedMode, roomBundleId);
+            roomMode = mode;
+            const plainMode = !useFile && PLAIN_MODES.includes(selectedMode);
+            roomBundleId = useFile ? FILE_BUNDLE : (plainMode ? null : (bundleSelect.value || null));
+            roomRoundIds = useFile || plainMode || selectedMode === "assign" ? [] : buildRoundIds(audienceBundles(), selectedMode, roomBundleId);
 
             roundQuestions = null;
             roundMode = null;
@@ -1051,7 +1120,7 @@ async function createRoom() {
             roundKey = "";
             speedRound = null;
             await updateDoc(roomRef, {
-                mode: selectedMode,
+                mode,
                 audience: selectedAudience,
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
                 ...(roomRoundIds.length ? { roundIds: roomRoundIds } : {})
@@ -1076,6 +1145,12 @@ async function restoreRoom(uid) {
     const snapshot = await getDoc(doc(db, "rooms", savedCode));
     if (!snapshot.exists() || snapshot.data().hostId !== uid) {
         localStorage.removeItem(ROOM_KEY);
+        return false;
+    }
+    // 파일로 만든 방은 정답이 이 브라우저 메모리에만 있다. 새로 고친 뒤에는 이어서 채점할 수 없다.
+    if (snapshot.data().bundleId === FILE_BUNDLE && !fileRound) {
+        localStorage.removeItem(ROOM_KEY);
+        showStatus("파일로 만든 방은 새로 고치면 이어갈 수 없습니다. 새 방을 만들고 문항 파일을 다시 불러와 주세요.", true);
         return false;
     }
 
@@ -1688,4 +1763,54 @@ revealButton.addEventListener("click", () => {
 backButton.addEventListener("click", () => {
     updateDoc(doc(db, "rooms", roomCode), { phase: "board" })
         .catch((error) => showStatus(toKoreanError(error), true));
+});
+
+
+// ---------- 문항 파일 불러오기 ----------
+
+function showFileStatus(lines, isError = false) {
+    fileStatus.textContent = lines.join("\n");
+    fileStatus.style.whiteSpace = "pre-line";
+    fileStatus.classList.toggle("error", isError);
+}
+
+function setFileRound(next) {
+    fileRound = next;
+    fileClearButton.hidden = next === null;
+    bundleSelect.disabled = next !== null;
+    if (next === null) {
+        fileInput.value = "";
+    }
+}
+
+fileInput.addEventListener("change", async () => {
+    const picked = fileInput.files?.[0];
+    if (!picked) {
+        return;
+    }
+    setFileRound(null);
+    try {
+        const result = parseQuestionFile(await picked.text());
+        if (!result.ok) {
+            fileInput.value = "";
+            showFileStatus(["이 파일은 쓸 수 없습니다.", ...result.errors], true);
+            return;
+        }
+        const round = toRound(result.file);
+        setFileRound({ title: result.file.title, settings: result.file.settings, ...round });
+        const { timeLimitSec, maxPoints } = result.file.settings;
+        showFileStatus([
+            `「${result.file.title}」 ${round.questions.length}문항을 불러왔습니다.`,
+            `속도 퀴즈 방식으로 진행합니다. 제한 시간 ${timeLimitSec}초, 빨리 맞힐수록 100~${maxPoints}점, 틀리면 0점, 탈락 없음.`,
+            "정답은 이 브라우저에만 있습니다. 방을 만든 뒤 새로 고치면 파일을 다시 불러와야 합니다."
+        ]);
+    } catch (error) {
+        fileInput.value = "";
+        showFileStatus([`파일을 읽지 못했습니다: ${error.message}`], true);
+    }
+});
+
+fileClearButton.addEventListener("click", () => {
+    setFileRound(null);
+    showFileStatus([]);
 });
