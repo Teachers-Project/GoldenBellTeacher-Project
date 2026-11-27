@@ -15,6 +15,7 @@ import {
 import { firebaseConfig } from "./config.js";
 import { checkTeacher } from "./catalog.js";
 import { buildQuestionFile, parseQuestionFile } from "./question-file.js";
+import { THEMES, FONTS, DEFAULT_THEME, applyThemeTo, normalizeTheme, compressLogo } from "./theme.js";
 import { compressImage, showImage } from "./question-image.js";
 
 // 개인 문제는 1단계에서 만든 교사만 본다. 공개 여부는 교사 인증 뒤 2단계에서 정한다.
@@ -88,6 +89,64 @@ const selectedCount = el("selected-count");
 const exportTitle = el("export-title");
 const exportTime = el("export-time");
 const exportPoints = el("export-points");
+const decoSwatches = el("deco-swatches");
+const decoFonts = el("deco-fonts");
+const decoTitle = el("deco-title");
+const decoLogo = el("deco-logo");
+const decoLogoClear = el("deco-logo-clear");
+const decoError = el("deco-error");
+const decoPreview = el("deco-preview");
+let deco = { ...DEFAULT_THEME };
+
+function paintDeco() {
+    deco = { ...deco, title: decoTitle.value };
+    const theme = applyThemeTo(decoPreview, deco);
+    const label = theme.title || "방 제목";
+    el("pv-title").textContent = label;
+    el("pv-title2").textContent = label;
+    const logo = el("pv-logo");
+    logo.hidden = !theme.logo;
+    if (theme.logo) {
+        logo.src = theme.logo;
+    }
+    decoLogoClear.hidden = !theme.logo;
+    decoSwatches.replaceChildren(...THEMES.map((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "swatch";
+        button.style.setProperty("--swatch", item.sky);
+        button.setAttribute("aria-pressed", String(item.id === theme.id));
+        button.textContent = item.name;
+        button.addEventListener("click", () => { deco = { ...deco, id: item.id }; paintDeco(); });
+        return button;
+    }));
+    decoFonts.replaceChildren(...FONTS.map((item) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.style.fontFamily = item.family;
+        button.setAttribute("aria-pressed", String(item.id === theme.font));
+        button.textContent = item.name;
+        button.addEventListener("click", () => { deco = { ...deco, font: item.id }; paintDeco(); });
+        return button;
+    }));
+}
+decoTitle.addEventListener("input", paintDeco);
+decoLogo.addEventListener("change", async () => {
+    decoError.hidden = true;
+    if (!decoLogo.files[0]) {
+        return;
+    }
+    try {
+        deco = { ...deco, logo: await compressLogo(decoLogo.files[0]) };
+        paintDeco();
+    } catch (error) {
+        decoError.textContent = error.message;
+        decoError.hidden = false;
+    }
+    decoLogo.value = "";
+});
+decoLogoClear.addEventListener("click", () => { deco = { ...deco, logo: "" }; paintDeco(); });
+paintDeco();
 const exportButton = el("export");
 const exportError = el("export-error");
 const exportOk = el("export-ok");
@@ -466,7 +525,8 @@ async function exportQuestions() {
         const file = buildQuestionFile({
             title: exportTitle.value,
             settings: { timeLimitSec: Number(exportTime.value), maxPoints: Number(exportPoints.value) },
-            items
+            items,
+            theme: normalizeTheme({ ...deco, title: decoTitle.value })
         });
         // 내려받기 전에 불러올 때와 같은 검사를 먼저 통과시킨다.
         const text = JSON.stringify(file, null, 2);

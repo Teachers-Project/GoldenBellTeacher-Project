@@ -5,6 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>문제 에디터 · 클래스벨</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
     <style>
         :root { --bg:#fff; --text:#1f2326; --muted:#6a6f73; --line:#e3e6e8; --line-strong:#c9cdd0; --sky:#bfe3f5; --sky-hover:#a9d7ee; --sky-ink:#1d6a8c; --red:#c5302b; --disabled:#eff0f1; --disabled-text:#a1a5a8; --radius:4px; }
@@ -13,6 +16,10 @@
         body { margin: 0; background: var(--bg); color: var(--text); font-family: "Pretendard GOV", "Pretendard", "Malgun Gothic", system-ui, sans-serif; font-size: 16px; line-height: 1.65; }
         main { width: min(1200px, calc(100% - 48px)); margin: 0 auto; padding: 24px 0 96px; }
         .brand { padding-bottom: 16px; border-bottom: 1px solid var(--text); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+        .brand-link { display: flex; align-items: center; gap: 12px; width: fit-content; color: var(--text); font-size: 24px; letter-spacing: -0.01em; text-decoration: none; }
+        .brand-link img { display: block; width: 32px; height: 32px; }
+        .brand-link:hover span { color: var(--sky-ink); }
+        .brand-link:focus-visible { outline: 2px solid var(--sky-ink); outline-offset: 4px; }
         h1 { margin: 40px 0 0; font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
         h2 { margin: 0 0 8px; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
         p { margin: 0; }
@@ -52,12 +59,28 @@
         .image-preview { display: block; width: 100%; max-height: 240px; margin-top: 16px; border-radius: 2px; object-fit: contain; }
         @media (max-width: 900px) { #editor { display: block; } }
         @media (max-width: 480px) { main { width: calc(100% - 32px); } }
+        .deco { display: grid; grid-template-columns: 1fr; gap: 16px; margin: 0 0 16px; align-items: start; }
+        .swatches, .font-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+        .swatch { min-height: 40px; padding: 0 14px; border: 1px solid #c9cdd0; background: var(--swatch); border-radius: 4px; cursor: pointer; font: inherit; }
+        .swatch[aria-pressed="true"], .font-row button[aria-pressed="true"] { border: 2px solid #1f2326; font-weight: 600; }
+        .font-row button { min-height: 40px; padding: 0 14px; border: 1px solid #c9cdd0; background: #fff; border-radius: 4px; cursor: pointer; }
+        .preview { display: grid; grid-template-columns: 1fr 150px; gap: 12px; padding: 12px; border: 1px solid #e3e6e8; --sky: #bfe3f5; --sky-ink: #1d6a8c; }
+        .pv-screen, .pv-phone { border: 1px solid #c9cdd0; padding: 10px; background: #fff; }
+        .pv-head { display: flex; align-items: center; gap: 8px; color: var(--sky-ink); margin: 0 0 8px; }
+        .pv-head img { height: 28px; width: auto; max-width: 60px; object-fit: contain; }
+        .pv-q { margin: 0 0 8px; font-weight: 600; }
+        .pv-choices { list-style: none; margin: 0; padding: 0; }
+        .pv-choices li { border: 1px solid #c9cdd0; padding: 4px 8px; margin: 0 0 4px; font-size: 14px; }
+        .pv-choices .pv-on { background: var(--sky); border-color: var(--sky); }
+        .pv-phone strong { display: block; font-size: 13px; color: var(--sky-ink); margin: 0 0 8px; overflow-wrap: anywhere; }
+        .pv-phone button { width: 100%; padding: 8px 4px; border: 0; background: var(--sky); border-radius: 4px; font: inherit; font-size: 13px; }
+        @media (max-width: 800px) { .deco { grid-template-columns: 1fr; } }
     </style>
 </head>
 
 <body>
     <main>
-        <p class="brand">클래스벨</p>
+        <div class="brand"><a class="brand-link" href="guide.html" aria-label="클래스벨 사용 안내로 이동"><img src="brand/logo.png" alt="" width="32" height="32"><span>클래스벨</span></a></div>
         <h1>문제 에디터</h1>
         <p class="intro">교사가 직접 만든 문제는 기본적으로 나만 볼 수 있습니다. 공개 기능은 교사 인증 후 열립니다.</p>
 
@@ -175,6 +198,32 @@
                     </label>
                 </div>
                 <p class="muted">빨리 맞힐수록 100점에서 최대 점수까지 받습니다. 틀리면 0점이고 탈락은 없습니다. 문항 수 × 최대 점수는 10000점 이하여야 합니다.</p>
+                <h3>꾸미기 (선택)</h3>
+                <div class="deco">
+                    <div class="deco-controls">
+                        <div id="deco-swatches" class="swatches" role="group" aria-label="색 테마"></div>
+                        <div id="deco-fonts" class="font-row" role="group" aria-label="글꼴"></div>
+                        <label>방 제목 (40자 이내)
+                            <input id="deco-title" type="text" maxlength="40" placeholder="예: 3학년 2반 복습 퀴즈">
+                        </label>
+                        <label>로고 (작은 그림)
+                            <input id="deco-logo" type="file" accept="image/png,image/jpeg,image/webp">
+                        </label>
+                        <button id="deco-logo-clear" type="button" hidden>로고 빼기</button>
+                        <p id="deco-error" class="error" hidden></p>
+                    </div>
+                    <div id="deco-preview" class="preview" aria-label="미리보기">
+                        <div class="pv-screen">
+                            <div class="pv-head"><img id="pv-logo" alt="" hidden><strong id="pv-title">방 제목</strong></div>
+                            <p class="pv-q">훈민정음을 만든 왕은?</p>
+                            <ul class="pv-choices"><li>태조</li><li class="pv-on">세종대왕</li><li>정조</li></ul>
+                        </div>
+                        <div class="pv-phone">
+                            <strong id="pv-title2">방 제목</strong>
+                            <button type="button" tabindex="-1">세종대왕</button>
+                        </div>
+                    </div>
+                </div>
                 <div class="actions">
                     <button id="export" class="primary" type="button">파일로 내보내기</button>
                 </div>
@@ -187,7 +236,7 @@
         <p id="denied" class="error" hidden>이 계정은 교사로 등록되어 있지 않습니다. 관리자에게 등록을 요청하세요.</p>
     </main>
 
-    <script type="module" src="js/editor.js?v=20261127-image"></script>
+    <script type="module" src="js/editor.js?v=20261127-theme"></script>
 </body>
 
 </html>

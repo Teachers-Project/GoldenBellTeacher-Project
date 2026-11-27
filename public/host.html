@@ -5,14 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design19">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design27">
 </head>
 
 <body class="host">
     <main>
-        <p class="eyebrow"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v1.2A6.2 6.2 0 0 1 18.8 11v3.2l1.6 2.3H3.6L5.2 14.2V11A6.2 6.2 0 0 1 10.8 4.9V3.7A1.2 1.2 0 0 1 12 2.5z"/><circle cx="12" cy="20.2" r="1.8"/></svg>클래스벨</p>
+        <div class="eyebrow"><a class="brand-link" href="guide.html" aria-label="클래스벨 사용 안내로 이동"><img src="brand/logo.png" alt="" width="32" height="32"><span>클래스벨</span></a></div>
         <h1>호스트</h1>
+        <div class="room-head"><img id="room-logo" class="room-logo" alt="" hidden><p id="room-title" class="room-title" hidden></p></div>
         <p id="status">연결 중...</p>
         <div id="mode-picker" hidden>
             <p class="code-label">누구와 하나요?</p>
@@ -40,6 +44,14 @@
                 <button id="mode-chosung" type="button" aria-pressed="false">초성</button>
                 <button id="mode-assign" type="button" aria-pressed="false">역할 배정</button>
             </div>
+            <p class="code-label">꾸미기</p>
+            <div id="theme-swatches" class="swatches" role="group" aria-label="색 테마"></div>
+            <div id="font-row" class="font-row" role="group" aria-label="글꼴"></div>
+            <label for="logo-input">로고 (선택, 작은 그림)</label>
+            <div class="logo-row"><input id="logo-input" type="file" accept="image/png,image/jpeg,image/webp"><button id="logo-clear" class="secondary" type="button" hidden>로고 빼기</button></div>
+            <p id="logo-status" class="hint"></p>
+            <label for="room-title-input">방 제목 (선택)</label>
+            <input id="room-title-input" type="text" maxlength="40" placeholder="예: 3학년 2반 복습 퀴즈" autocomplete="off">
             <label id="bundle-label" for="bundle">문제 묶음</label>
             <select id="bundle"></select>
             <div id="file-box">
@@ -140,7 +152,7 @@
             <button id="announce-close" class="secondary" type="button">닫기</button>
         </div>
     </section>
-    <script type="module" src="js/host.js?v=20261127-design19"></script>
+    <script type="module" src="js/host.js?v=20261127-design27"></script>
 </body>
 
 </html>

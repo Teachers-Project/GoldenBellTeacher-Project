@@ -1,3 +1,4 @@
+import { THEMES, FONTS, DEFAULT_THEME, applyTheme, normalizeTheme, compressLogo } from "./theme.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import {
@@ -71,6 +72,15 @@ const publishedText = document.getElementById("published");
 const publishButton = document.getElementById("publish-answers");
 const choiceList = document.getElementById("choices");
 const modePicker = document.getElementById("mode-picker");
+const swatchBox = document.getElementById("theme-swatches");
+const titleInput = document.getElementById("room-title-input");
+const roomTitleEl = document.getElementById("room-title");
+const roomLogoEl = document.getElementById("room-logo");
+const fontRow = document.getElementById("font-row");
+const logoInput = document.getElementById("logo-input");
+const logoClear = document.getElementById("logo-clear");
+const logoStatus = document.getElementById("logo-status");
+let chosenTheme = { ...DEFAULT_THEME };
 const audienceTeacherButton = document.getElementById("audience-teacher");
 const audienceStudentButton = document.getElementById("audience-student");
 const audienceSchoolButton = document.getElementById("audience-school");
@@ -1344,6 +1354,7 @@ async function createRoom() {
             await updateDoc(roomRef, {
                 mode,
                 audience: selectedAudience,
+                theme: normalizeTheme({ ...chosenTheme, title: titleInput.value }),
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
                 ...(roomRoundIds.length ? { roundIds: roomRoundIds } : {})
             });
@@ -1853,6 +1864,68 @@ document.addEventListener("fullscreenchange", () => {
     presentButton.textContent = presenting ? "발표 끄기" : "발표";
 });
 
+function renderSwatches() {
+    swatchBox.replaceChildren(...THEMES.map((theme) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "swatch";
+        button.style.setProperty("--swatch", theme.sky);
+        button.setAttribute("aria-pressed", String(theme.id === chosenTheme.id));
+        button.textContent = theme.name;
+        button.addEventListener("click", () => {
+            chosenTheme = { ...chosenTheme, id: theme.id };
+            applyTheme(chosenTheme, null, roomLogoEl);
+            renderSwatches();
+        });
+        return button;
+    }));
+}
+
+titleInput.addEventListener("input", () => {
+    roomTitleEl.textContent = normalizeTheme({ title: titleInput.value }).title;
+    roomTitleEl.hidden = !roomTitleEl.textContent;
+});
+renderSwatches();
+
+function renderFonts() {
+    fontRow.replaceChildren(...FONTS.map((font) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.style.fontFamily = font.family;
+        button.setAttribute("aria-pressed", String(font.id === chosenTheme.font));
+        button.textContent = font.name;
+        button.addEventListener("click", () => {
+            chosenTheme = { ...chosenTheme, font: font.id };
+            applyTheme(chosenTheme, null, roomLogoEl);
+            renderFonts();
+        });
+        return button;
+    }));
+}
+renderFonts();
+
+logoInput.addEventListener("change", async () => {
+    const file = logoInput.files[0];
+    logoStatus.textContent = "";
+    if (!file) {
+        return;
+    }
+    try {
+        chosenTheme = { ...chosenTheme, logo: await compressLogo(file) };
+        applyTheme(chosenTheme, null, roomLogoEl);
+        roomLogoEl.closest(".room-head").hidden = false;
+        logoClear.hidden = false;
+    } catch (error) {
+        logoStatus.textContent = error.message;
+    }
+    logoInput.value = "";
+});
+logoClear.addEventListener("click", () => {
+    chosenTheme = { ...chosenTheme, logo: "" };
+    applyTheme(chosenTheme, null, roomLogoEl);
+    logoClear.hidden = true;
+});
+
 createButton.addEventListener("click", () => {
     createRoom();
 });
@@ -2051,6 +2124,14 @@ fileInput.addEventListener("change", async () => {
             fileInput.value = "";
             showFileStatus(["이 파일은 쓸 수 없습니다.", ...result.errors], true);
             return;
+        }
+        if (result.file.theme) {
+            chosenTheme = { ...result.file.theme };
+            titleInput.value = chosenTheme.title;
+            applyTheme(chosenTheme, roomTitleEl, roomLogoEl);
+            renderSwatches();
+            renderFonts();
+            logoClear.hidden = !chosenTheme.logo;
         }
         const round = toRound(result.file);
         setFileRound({ title: result.file.title, settings: result.file.settings, ...round });
