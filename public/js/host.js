@@ -17,11 +17,12 @@ import { CODE_ALPHABET, firebaseConfig } from "./config.js";
 import { ROUND_SIZE, buildRoundIds, loadRound, useStoredCatalog } from "./first-question.js";
 import { checkTeacher, loadAnswersFor, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
 import { rouletteView } from "./roulette.js";
-import { nextStanding, resultMessage } from "./standing.js";
+import { nextStanding } from "./standing.js";
 import { canPublishText } from "./nickname.js";
 import { parseQuestionFile, toRound } from "./question-file.js";
 import { rankPlayers, summarizeRanking, TOP_COUNT } from "./ranking.js";
 import { showImage } from "./question-image.js";
+import { fillChoice } from "./choice-item.js";
 import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, questionTypeOf, roundInput, roundScore, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
 // 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
@@ -41,6 +42,18 @@ const qrImage = document.getElementById("qr");
 const roomSection = document.getElementById("room");
 const codeText = document.getElementById("code");
 const resetButton = document.getElementById("reset");
+const answerCount = document.getElementById("answer-count");
+const reviewToggle = document.getElementById("review-toggle");
+const controls = document.getElementById("controls");
+const addTimeButton = document.getElementById("add-time");
+const closeNowButton = document.getElementById("close-now");
+const skipButton = document.getElementById("skip");
+const autoCloseBox = document.getElementById("auto-close");
+const exportCsvButton = document.getElementById("export-csv");
+const announceSection = document.getElementById("announce");
+const announceList = document.getElementById("announce-list");
+const announceNext = document.getElementById("announce-next");
+const reviewTable = document.getElementById("review-table");
 const countText = document.getElementById("count");
 const playerList = document.getElementById("players");
 const startButton = document.getElementById("start");
@@ -80,7 +93,6 @@ const assignTitle = document.getElementById("assign-title");
 const assignNote = document.getElementById("assign-note");
 const assignList = document.getElementById("assign-list");
 const dealAgainButton = document.getElementById("deal-again");
-const fastestList = document.getElementById("fastest");
 const teamRankingTitle = document.getElementById("team-ranking-title");
 const teamRankingList = document.getElementById("team-ranking-list");
 const coopSection = document.getElementById("coop");
@@ -122,6 +134,8 @@ let stopTimer = null;
 let playerDocs = [];
 let answerDocs = [];
 let resultsById = new Map();
+const history = new Map();
+const historyOrder = [];
 let speedRound = null;
 let roundQuestions = null;
 let roundMode = null;
@@ -188,7 +202,19 @@ function hasTeams(room = liveRoom) {
     return Number(room?.teamCount || 0) >= 2 && room?.teams && Object.keys(room.teams).length > 0;
 }
 
+function renderAnswerCount(players) {
+    const showing = Boolean(currentQuestion) && ["question", "result"].includes(liveRoom?.phase);
+    answerCount.hidden = !showing;
+    if (!showing) {
+        return;
+    }
+    const ids = new Set(players.map((player) => player.id));
+    const done = answerDocs.filter((answer) => ids.has(answer.id) && answer.data().questionId === currentQuestion.id).length;
+    answerCount.replaceChildren("답 낸 사람 ", Object.assign(document.createElement("strong"), { textContent: String(done) }), ` / ${players.length}명`);
+}
+
 function renderPlayers() {
+    syncControls();
     const players = playerDocs
         .map((player) => ({
             id: player.id,
@@ -198,6 +224,7 @@ function renderPlayers() {
         .sort((left, right) => left.nickname.localeCompare(right.nickname, "ko"));
 
     countText.textContent = String(players.length);
+    renderAnswerCount(players);
     playerList.replaceChildren();
 
     if (players.length === 0) {
@@ -225,15 +252,16 @@ function renderPlayers() {
             });
             item.append(change);
         }
-        const result = resultsById.get(player.id);
         const answeredCurrent = answerDocs.some((answer) => answer.id === player.id && answer.data().questionId === currentQuestion?.id);
         // 문제가 없을 때(대기실·역할 배정) undefined === undefined가 참이 되지 않게 둘 다 확인한다.
-        const scoredNow = Boolean(result && currentQuestion && result.questionId === currentQuestion.id);
-        const stateLabel = scoredNow
-            ? `${resultMessage(result)} · 합계 ${result.points}점`
-            : (result?.eliminated
-                ? ((result.revivesLeft || 0) > 0 ? "부활 기회" : "탈락")
-                : (answeredCurrent ? "답 냄" : ""));
+        // 큰 화면에는 누가 맞았는지 보이지 않게 한다. 정답·오답은 마지막에 교사가 '문항별 결과'로 본다.
+        const stateLabel = answeredCurrent ? "답 냄" : "";
+        const kick = document.createElement("button");
+        kick.type = "button";
+        kick.className = "secondary kick";
+        kick.textContent = "내보내기";
+        kick.addEventListener("click", () => kickPlayer(player));
+        item.append(kick);
         if (stateLabel) {
             const state = document.createElement("span");
             state.className = "player-state";
@@ -262,6 +290,7 @@ function watchAnswers(code) {
     stopAnswers = onSnapshot(collection(db, "rooms", code, "answers"), (snapshot) => {
         answerDocs = snapshot.docs;
         renderPlayers();
+        maybeAutoClose();
         if (liveRoom?.phase === "result" && currentQuestion) {
             renderReview(liveRoom, currentQuestion);
         }
@@ -350,6 +379,11 @@ async function writeScores(room) {
             };
         })
     }).map((result) => [result.id, result]));
+    if (!historyOrder.includes(room.questionId)) {
+        historyOrder.push(room.questionId);
+    }
+    const marks = new Map();
+    history.set(room.questionId, marks);
     await Promise.all(playerDocs.map((player) => {
         const verdict = judged.get(player.id) || { correct: false, roundPoints: 0 };
         const previous = resultsById.get(player.id);
@@ -362,6 +396,7 @@ async function writeScores(room) {
         const roundPoints = award
             ? (goldenbell ? (question.points || 100) : verdict.roundPoints)
             : 0;
+        marks.set(player.id, award && verdict.correct);
         return setDoc(doc(db, "rooms", roomCode, "results", player.id), {
             questionId: room.questionId,
             correct: award && verdict.correct,
@@ -430,6 +465,7 @@ async function goToNextQuestion(finishedId) {
 
 function paintClock() {
     const room = liveRoom;
+    syncControls();
     if (room?.phase === "spin") {
         renderRoulette(room);
         return;
@@ -475,7 +511,7 @@ function renderChoices(choices) {
     choiceList.hidden = false;
     choices.forEach((choice, index) => {
         const item = document.createElement("li");
-        item.textContent = choiceLabel(choice, index);
+        fillChoice(item, choice, index);
         choiceList.append(item);
     });
 }
@@ -496,35 +532,6 @@ function hideReview() {
     publishedText.textContent = "";
     explanationText.hidden = true;
     explanationText.textContent = "";
-    fastestList.hidden = true;
-    fastestList.replaceChildren();
-}
-
-// 빨리 맞힌 사람 셋. 속도로 점수를 매기는 모드에서만 보여 준다.
-function renderFastest(room, question) {
-    fastestList.replaceChildren();
-    const startedAt = room.startedAt?.toMillis?.();
-    if (roundScore(question) !== "fastest" || startedAt == null) {
-        fastestList.hidden = true;
-        return;
-    }
-    const rows = answerDocs
-        .map((answer) => ({ id: answer.id, data: answer.data() }))
-        .filter((answer) => answer.data.questionId === room.questionId && answer.data.answeredAt?.toMillis)
-        .filter((answer) => {
-            const result = resultsById.get(answer.id);
-            return result?.questionId === room.questionId && result.correct;
-        })
-        .map((answer) => ({ nickname: nicknameOf(answer.id), seconds: (answer.data.answeredAt.toMillis() - startedAt) / 1000 }))
-        .filter((row) => row.nickname)
-        .sort((left, right) => left.seconds - right.seconds)
-        .slice(0, 3);
-    fastestList.hidden = rows.length === 0;
-    rows.forEach((row, index) => {
-        const item = document.createElement("li");
-        item.textContent = `${index === 0 ? "가장 빠른 정답" : `${index + 1}번째`} ${row.nickname} · ${Math.max(0, row.seconds).toFixed(2)}초`;
-        fastestList.append(item);
-    });
 }
 
 function renderPublished(room) {
@@ -636,7 +643,6 @@ function showResult(room, question) {
         explanationText.textContent = "";
     }
     renderReview(room, question);
-    renderFastest(room, question);
     revealButton.hidden = true;
     backButton.hidden = !goldenbell;
     const round = speedRound || [];
@@ -644,6 +650,7 @@ function showResult(room, question) {
     nextButton.textContent = index >= 0 && index < round.length - 1 ? "다음" : "순위";
     nextButton.hidden = goldenbell;
     nextButton.disabled = false;
+    syncControls();
     rouletteSection.hidden = true;
     coopSection.hidden = true;
     spinAgainButton.hidden = true;
@@ -665,7 +672,11 @@ function showRanking() {
     startButton.hidden = true;
     roster.hidden = true;
     rankingSection.hidden = false;
+    syncControls();
     renderTeamRanking();
+    if (!reviewTable.hidden) {
+        renderPlayerReview();
+    }
     const rows = rankPlayers(playerDocs.map((player) => ({
         id: player.id,
         nickname: player.data().nickname,
@@ -686,6 +697,217 @@ function showRanking() {
         rest.style.listStyle = "none";
         rankingList.append(rest);
     }
+}
+
+function questionLabelOf(id) {
+    const question = (roundQuestions || speedRound || []).find((item) => item.id === id);
+    return question?.prompt || "";
+}
+
+function csvCell(value) {
+    let text = String(value ?? "");
+    // 학생이 입력한 이름이 엑셀 수식으로 읽히지 않게 한다.
+    if (/^[=+\-@\t\r]/.test(text)) {
+        text = `'${text}`;
+    }
+    return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+function exportResultsCsv() {
+    const rows = rankPlayers(playerDocs
+        .map((player) => ({ id: player.id, nickname: player.data().nickname, points: resultsById.get(player.id)?.points || 0 }))
+        .filter((player) => typeof player.nickname === "string" && player.nickname));
+    const lines = [["순위", "이름", "점수", ...historyOrder.map((id, index) => `문항${index + 1}`), "맞힌 수"]];
+    rows.forEach((player) => {
+        let right = 0;
+        const marks = historyOrder.map((id) => {
+            const mark = history.get(id)?.get(player.id);
+            if (mark === true) {
+                right += 1;
+                return "O";
+            }
+            return mark === false ? "X" : "-";
+        });
+        lines.push([player.rank, player.nickname, player.points, ...marks, `${right}/${historyOrder.length}`]);
+    });
+    lines.push([]);
+    historyOrder.forEach((id, index) => lines.push([`문항${index + 1}`, questionLabelOf(id)]));
+    const text = "\uFEFF" + lines.map((line) => line.map(csvCell).join(",")).join("\r\n");
+    const link = document.createElement("a");
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    link.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+    link.download = `클래스벨_결과_${roomCode || ""}_${date}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// 진행 도구: 문제가 열려 있는 동안만 쓴다.
+function questionOpen() {
+    const room = liveRoom;
+    return Boolean(room && room.phase === "question" && room.startedAt && room.timeLimitSec
+        && (room.mode || roomMode) !== "goldenbell" && scoredQuestionId !== room.questionId && !scoreTask);
+}
+
+function addTime() {
+    if (!questionOpen()) {
+        return;
+    }
+    const next = Math.min(600, Number(liveRoom.timeLimitSec) + 10);
+    updateDoc(doc(db, "rooms", roomCode), { timeLimitSec: next })
+        .catch((error) => showStatus(toKoreanError(error), true));
+}
+
+function closeNow() {
+    if (!questionOpen()) {
+        return;
+    }
+    const elapsed = Date.now() - liveRoom.startedAt.toMillis();
+    const limit = Math.max(1, Math.floor(elapsed / 1000));
+    if (limit >= liveRoom.timeLimitSec) {
+        scoreQuestion(liveRoom);
+        return;
+    }
+    updateDoc(doc(db, "rooms", roomCode), { timeLimitSec: limit })
+        .catch((error) => showStatus(toKoreanError(error), true));
+}
+
+function maybeAutoClose() {
+    if (!autoCloseBox.checked || !questionOpen() || !currentQuestion || currentQuestion.id !== liveRoom.questionId) {
+        return;
+    }
+    const ids = new Set(playerDocs.map((player) => player.id));
+    if (ids.size === 0) {
+        return;
+    }
+    const done = new Set(answerDocs
+        .filter((answer) => answer.data().questionId === liveRoom.questionId)
+        .map((answer) => answer.id));
+    if ([...ids].every((id) => done.has(id))) {
+        closeNow();
+    }
+}
+
+let skipArmed = null;
+
+function syncControls() {
+    controls.hidden = !questionOpen();
+    if (controls.hidden && skipArmed) {
+        disarmSkip();
+    }
+}
+
+function skipQuestion() {
+    if (!questionOpen() || nextTask) {
+        return;
+    }
+    if (!skipArmed) {
+        skipButton.textContent = "정말 건너뛸까요?";
+        skipButton.classList.add("armed");
+        skipArmed = setTimeout(disarmSkip, 3000);
+        return;
+    }
+    const finishedId = liveRoom.questionId;
+    disarmSkip();
+    nextTask = goToNextQuestion(finishedId)
+        .catch((error) => showStatus(toKoreanError(error), true))
+        .finally(() => {
+            nextTask = null;
+        });
+}
+
+function disarmSkip() {
+    clearTimeout(skipArmed);
+    skipArmed = null;
+    skipButton.textContent = "건너뛰기";
+    skipButton.classList.remove("armed");
+}
+
+function kickPlayer(player) {
+    if (!roomCode || !window.confirm(`${player.nickname} 학생을 내보낼까요?`)) {
+        return;
+    }
+    deleteDoc(doc(db, "rooms", roomCode, "players", player.id))
+        .catch((error) => showStatus(toKoreanError(error), true));
+}
+
+function renderPlayerReview() {
+    reviewTable.replaceChildren();
+    const head = document.createElement("tr");
+    head.append(Object.assign(document.createElement("th"), { textContent: "이름" }));
+    historyOrder.forEach((id, index) => {
+        head.append(Object.assign(document.createElement("th"), { textContent: String(index + 1) }));
+    });
+    head.append(Object.assign(document.createElement("th"), { textContent: "맞힌 수" }));
+    reviewTable.append(head);
+    playerDocs
+        .map((player) => ({ id: player.id, nickname: player.data().nickname }))
+        .filter((player) => typeof player.nickname === "string" && player.nickname)
+        .sort((left, right) => left.nickname.localeCompare(right.nickname, "ko"))
+        .forEach((player) => {
+            const row = document.createElement("tr");
+            row.append(Object.assign(document.createElement("th"), { textContent: player.nickname }));
+            let right = 0;
+            historyOrder.forEach((id) => {
+                const mark = history.get(id)?.get(player.id);
+                const cell = document.createElement("td");
+                if (mark === true) {
+                    right += 1;
+                    cell.textContent = "○";
+                } else if (mark === false) {
+                    cell.textContent = "✕";
+                    cell.className = "wrong";
+                } else {
+                    cell.textContent = "·";
+                }
+                row.append(cell);
+            });
+            row.append(Object.assign(document.createElement("td"), { textContent: `${right}/${historyOrder.length}` }));
+            reviewTable.append(row);
+        });
+}
+
+// 순위 발표 화면: 5위부터 한 줄씩 열어 1위를 마지막에 보여 준다.
+let announceRows = [];
+let announceShown = 0;
+
+function openAnnounce() {
+    const rows = rankPlayers(playerDocs.map((player) => ({
+        id: player.id,
+        nickname: player.data().nickname,
+        points: resultsById.get(player.id)?.points || 0
+    }))).filter((player) => player.rank <= TOP_COUNT);
+    announceRows = rows.slice().reverse();
+    announceShown = 0;
+    announceList.replaceChildren();
+    announceNext.hidden = announceRows.length === 0;
+    announceNext.textContent = "다음 순위";
+    announceSection.hidden = false;
+    announceNext.focus();
+}
+
+function revealNextRank() {
+    if (announceShown >= announceRows.length) {
+        closeAnnounce();
+        return;
+    }
+    const player = announceRows[announceShown];
+    announceShown += 1;
+    const item = document.createElement("li");
+    item.className = player.rank === 1 ? "first" : "";
+    item.append(
+        Object.assign(document.createElement("span"), { className: "rank", textContent: `${player.rank}위` }),
+        Object.assign(document.createElement("span"), { className: "name", textContent: player.nickname }),
+        Object.assign(document.createElement("span"), { className: "pts", textContent: `${player.points}점` })
+    );
+    announceList.prepend(item);
+    announceNext.textContent = announceShown >= announceRows.length ? "마치기" : "다음 순위";
+}
+
+function closeAnnounce() {
+    announceSection.hidden = true;
+    announceList.replaceChildren();
 }
 
 function renderTeamRanking() {
@@ -1569,6 +1791,8 @@ async function resetRoom() {
     playerDocs = [];
     answerDocs = [];
     resultsById = new Map();
+    history.clear();
+    historyOrder.length = 0;
     roomBundleId = null;
     roomRoundIds = null;
     roundQuestions = null;
@@ -1650,6 +1874,38 @@ publishButton.addEventListener("click", () => {
 });
 
 resetButton.addEventListener("click", () => {
+    resetRoom();
+});
+
+addTimeButton.addEventListener("click", addTime);
+closeNowButton.addEventListener("click", closeNow);
+skipButton.addEventListener("click", skipQuestion);
+exportCsvButton.addEventListener("click", exportResultsCsv);
+document.getElementById("announce-open").addEventListener("click", openAnnounce);
+announceNext.addEventListener("click", revealNextRank);
+document.getElementById("announce-close").addEventListener("click", closeAnnounce);
+document.addEventListener("keydown", (event) => {
+    if (announceSection.hidden) {
+        return;
+    }
+    if (event.key === "Escape") {
+        closeAnnounce();
+    } else if (event.key === " " || event.key === "ArrowRight") {
+        event.preventDefault();
+        revealNextRank();
+    }
+});
+
+reviewToggle.addEventListener("click", () => {
+    const opening = reviewTable.hidden;
+    if (opening) {
+        renderPlayerReview();
+    }
+    reviewTable.hidden = !opening;
+    reviewToggle.textContent = opening ? "문항별 결과 숨기기" : "문항별 결과 보기";
+});
+
+document.getElementById("leave-room").addEventListener("click", () => {
     resetRoom();
 });
 
