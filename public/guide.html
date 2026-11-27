@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>사용 안내 · 클래스벨</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="brand/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
+    <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design27">
+</head>
+
+<body>
+    <main class="guide">
+        <div class="eyebrow"><a class="brand-link" href="guide.html" aria-label="클래스벨 사용 안내로 이동"><img src="brand/logo.png" alt="" width="32" height="32"><span>클래스벨</span></a></div>
+        <h1>사용 안내</h1>
+        <p class="lead">수업 중 퀴즈와 골든벨을 큰 화면과 학생 휴대폰으로 함께 진행하는 웹 도구입니다. 설치는 필요 없습니다. 문제를 만들 때만 구글 교사 계정으로 로그인합니다.</p>
+
+        <section class="guide-section">
+            <h2>진행 순서</h2>
+
+            <article class="step">
+                <h3><span class="no">1</span>문제 만들기</h3>
+                <p>에디터에서 문제, 보기, 정답을 입력합니다. 필요하면 해설과 그림도 넣습니다. 만든 문제는 파일로 내보내 두었다가 다른 날 다시 쓸 수 있습니다.</p>
+                <figure>
+                    <img src="guide/editor.png" alt="문제 에디터 화면: 문제와 보기를 입력하는 칸과 내 문제 목록" width="1000" height="781" loading="lazy">
+                    <figcaption>문제 에디터 (구글 교사 계정으로 로그인)</figcaption>
+                </figure>
+            </article>
+
+            <article class="step">
+                <h3><span class="no">2</span>방 열고 문제 내기</h3>
+                <p>큰 화면에서 호스트 화면을 열고 문제 묶음을 골라 방을 만듭니다. 방 코드와 QR이 나옵니다. 학생이 들어오면 시작하고, 문제와 보기, 남은 시간이 큰 화면에 나옵니다. 몇 명이 답했는지도 함께 보입니다. 누가 맞혔는지는 큰 화면에 나오지 않습니다.</p>
+                <figure>
+                    <img src="guide/host-question.png" alt="호스트 큰 화면: 방 코드, 문제와 보기, 남은 시간, 답 낸 사람 수" width="1280" height="720" loading="lazy">
+                    <figcaption>큰 화면 (발표 모드)</figcaption>
+                </figure>
+                <p class="note">진행 중에는 시간 더하기, 지금 마감, 건너뛰기, 참가자 내보내기를 쓸 수 있습니다.</p>
+            </article>
+
+            <article class="step">
+                <h3><span class="no">3</span>학생은 휴대폰으로 답하기</h3>
+                <p>학생은 휴대폰에서 방 코드를 입력하고 이름을 씁니다. 보기를 고르고 확정하면 답이 제출됩니다. 채점이 끝나면 정답과 해설이 휴대폰에 나옵니다.</p>
+                <div class="phones">
+                    <figure>
+                        <img src="guide/phone-question.png" alt="학생 휴대폰 화면: 문제와 보기" width="390" height="980" loading="lazy">
+                        <figcaption>답하기</figcaption>
+                    </figure>
+                    <figure>
+                        <img src="guide/phone-result.png" alt="학생 휴대폰 화면: 정답과 해설" width="390" height="823" loading="lazy">
+                        <figcaption>정답과 해설</figcaption>
+                    </figure>
+                </div>
+            </article>
+
+            <article class="step">
+                <h3><span class="no">4</span>순위 발표와 결과 저장</h3>
+                <p>마지막 문제가 끝나면 순위 발표 화면으로 5위부터 한 줄씩 공개합니다. 교사는 학생별 문항 결과를 확인하고 CSV 파일로 저장할 수 있습니다.</p>
+                <figure>
+                    <img src="guide/announce.png" alt="순위 발표 화면: 1위부터 5위까지의 이름과 점수" width="1280" height="720" loading="lazy">
+                    <figcaption>순위 발표 화면</figcaption>
+                </figure>
+            </article>
+        </section>
+
+        <section class="guide-section">
+            <h2>사용 예시</h2>
+            <dl class="examples">
+                <div class="row">
+                    <dt>골든벨</dt>
+                    <dd>문제마다 틀린 학생이 탈락하는 방식입니다. 채점 뒤 정답과 해설을 학생 휴대폰에 보여 줍니다.</dd>
+                </div>
+                <div class="row">
+                    <dt>속도 퀴즈</dt>
+                    <dd>빨리 맞힌 학생이 더 많은 점수를 받습니다. 마지막에 순위를 발표합니다.</dd>
+                </div>
+                <div class="row">
+                    <dt>룰렛</dt>
+                    <dd>발표할 학생이나 미션을 무작위로 정합니다.</dd>
+                </div>
+                <div class="row">
+                    <dt>함께 누르기</dt>
+                    <dd>모두가 함께 누른 횟수로 목표를 채웁니다.</dd>
+                </div>
+                <div class="row">
+                    <dt>밸런스, 어림, 초성</dt>
+                    <dd>선택지의 분포를 보거나, 수를 어림잡거나, 초성으로 낱말을 맞힙니다.</dd>
+                </div>
+                <div class="row">
+                    <dt>역할 배정</dt>
+                    <dd>모둠의 역할을 무작위로 나눕니다.</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="guide-section">
+            <h2>시작하기</h2>
+            <nav class="entry">
+                <a class="entry-link" href="editor.html">문제 에디터</a>
+                <a class="entry-link" href="host.html">호스트 화면</a>
+                <a class="entry-link" href="join.html">참가 화면</a>
+            </nav>
+        </section>
+
+        <section class="guide-section">
+            <h2>문의</h2>
+            <p>사용 중 문제나 제안은 <a href="mailto:ybs8624@naver.com">ybs8624@naver.com</a>으로 보내 주세요.</p>
+        </section>
+    </main>
+</body>
+
+</html>

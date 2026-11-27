@@ -8,6 +8,7 @@ import { fillChoice } from "./choice-item.js";
 import { loadStoredMissions } from "./catalog.js";
 import { nicknameProblem } from "./nickname.js";
 import { choiceLabel } from "./round-flow.js";
+import { applyTheme } from "./theme.js";
 import { rouletteView } from "./roulette.js";
 import { resultMessage } from "./standing.js";
 
@@ -581,6 +582,7 @@ function watchRoom(code) {
         }
         const room = snapshot.data();
         latestRoom = room;
+        applyTheme(room?.theme, document.getElementById("room-title"), document.getElementById("room-logo"));
         if (room?.phase !== "ranking") {
             rankingView.hidden = true;
         }
@@ -658,6 +660,7 @@ document.getElementById("leave-room").addEventListener("click", () => {
 });
 
 function leaveRoom(message) {
+    applyTheme(null, document.getElementById("room-title"), document.getElementById("room-logo"));
     rankingView.hidden = true;
     sessionStorage.removeItem(JOIN_KEY);
     stopRoom?.();

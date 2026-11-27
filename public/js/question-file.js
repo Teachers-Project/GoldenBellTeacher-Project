@@ -1,3 +1,4 @@
+import { normalizeTheme } from "./theme.js";
 // 문항 파일: 편집기에서 내보내고, 호스트 준비 화면에서 불러온다.
 // 정답이 들어 있으므로 학생에게 나눠 주지 않는다. 불러온 정답은 교사 브라우저 메모리에만 둔다.
 import { questionFields } from "./round-flow.js";
@@ -29,8 +30,9 @@ const TYPES = ["choice", "ox", "short"];
 
 // 편집기 문제 목록 → 내보낼 파일 객체.
 // items: [{ type, prompt, choices?, key: { choice } | { text, accept } , explanation? }]
-export function buildQuestionFile({ title, settings = {}, items }) {
+export function buildQuestionFile({ title, settings = {}, items, theme = null }) {
     return {
+        ...(theme ? { theme: normalizeTheme(theme) } : {}),
         format: FILE_FORMAT,
         version: FILE_VERSION,
         title: String(title || "").trim(),
@@ -119,7 +121,7 @@ export function validateQuestionFile(data, errors = []) {
     return {
         ok: true,
         errors: [],
-        file: { title, settings: { timeLimitSec, maxPoints }, questions }
+        file: { title, settings: { timeLimitSec, maxPoints }, questions, theme: data.theme ? normalizeTheme(data.theme) : null }
     };
 }
 
