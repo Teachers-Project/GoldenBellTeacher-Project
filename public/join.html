@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>참가</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261119-school">
+    <link rel="stylesheet" href="css/app.css?v=20261127-image">
 </head>
 
 <body>
@@ -43,6 +43,7 @@
         </section>
         <section id="answer" hidden>
             <p id="player-prompt" class="prompt"></p>
+            <img id="player-image" class="question-image" alt="" hidden>
             <ol id="player-choices" class="choices" hidden></ol>
             <p id="choice-step" class="code-label" hidden></p>
             <div id="choice-buttons" class="choice-buttons" hidden></div>
@@ -71,10 +72,17 @@
             </form>
             <p id="timing-clock" class="timer" hidden>0.00</p>
             <button id="timing-tap" class="primary" type="button" hidden>멈추기</button>
+            <button id="confirm-answer" class="primary" type="button" hidden></button>
             <p id="answer-status"></p>
+            <p id="answer-detail" class="reveal" hidden></p>
+        </section>
+        <section id="ranking-view" hidden>
+            <h2>최종 순위</h2>
+            <ol id="ranking-list"></ol>
+            <p id="my-rank" class="code-label"></p>
         </section>
     </main>
-    <script type="module" src="js/join.js?v=20261119-school"></script>
+    <script type="module" src="js/join.js?v=20261127-image"></script>
 </body>
 
 </html>

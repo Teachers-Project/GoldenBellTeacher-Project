@@ -3,6 +3,7 @@ import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gsta
 import { doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
 import { loadQuestionPrompt } from "./first-question.js";
+import { showImage } from "./question-image.js";
 import { loadStoredMissions } from "./catalog.js";
 import { nicknameProblem } from "./nickname.js";
 import { choiceLabel } from "./round-flow.js";
@@ -28,6 +29,7 @@ const coopOwn = document.getElementById("coop-own");
 const coopTapButton = document.getElementById("coop-tap");
 const answerSection = document.getElementById("answer");
 const playerPrompt = document.getElementById("player-prompt");
+const playerImage = document.getElementById("player-image");
 const playerChoices = document.getElementById("player-choices");
 const choiceButtons = document.getElementById("choice-buttons");
 const oxChoices = document.getElementById("ox-choices");
@@ -51,6 +53,11 @@ const myAssignment = document.getElementById("my-assignment");
 const assignmentKind = document.getElementById("assignment-kind");
 const assignmentText = document.getElementById("assignment-text");
 const answerStatus = document.getElementById("answer-status");
+const confirmButton = document.getElementById("confirm-answer");
+const answerDetail = document.getElementById("answer-detail");
+const rankingView = document.getElementById("ranking-view");
+const rankingList = document.getElementById("ranking-list");
+const myRank = document.getElementById("my-rank");
 
 const auth = getAuth(initializeApp(firebaseConfig));
 const db = getFirestore(auth.app);
@@ -80,6 +87,10 @@ let pendingChoice = "";
 let stopOwnAssignment = null;
 let assignmentRound = 0;
 let latestAssignment = null;
+// 보기를 누르면 고르기만 하고, 확정 버튼을 눌러야 답이 제출된다.
+let selectedChoice = "";
+let latestRoom = null;
+const ANSWERED_TEXT = "확정했습니다. 시간이 끝나면 정답이 나와요.";
 
 function stopTimingClock() {
     if (stopTiming) {
@@ -110,6 +121,7 @@ function hideInputs() {
     sliderForm.hidden = true;
     timingTap.hidden = true;
     choiceStep.hidden = true;
+    confirmButton.hidden = true;
 }
 
 function showAnswerMessage(message) {
@@ -119,6 +131,47 @@ function showAnswerMessage(message) {
     hideInputs();
     answerStatus.hidden = false;
     answerStatus.textContent = message;
+}
+
+// 시간이 끝난 뒤 정답, 이번 문제 점수, 해설을 보여 준다(파일로 만든 방).
+function renderReveal() {
+    const room = latestRoom;
+    if (!room || room.phase !== "result" || !room.revealedKey || !activeQuestion || room.questionId !== activeQuestion.questionId) {
+        answerDetail.hidden = true;
+        answerDetail.textContent = "";
+        return;
+    }
+    const key = room.revealedKey;
+    const lines = [];
+    if (latestResult?.questionId === room.questionId) {
+        lines.push(`이번 문제 +${latestResult.roundPoints}점 · 합계 ${latestResult.points}점`);
+    }
+    if (key.text != null) {
+        lines.push(`정답: ${key.text}`);
+    } else if (/^\d$/.test(key.choice) && room.choices?.[Number(key.choice) - 1] != null) {
+        lines.push(`정답: ${choiceLabel(room.choices[Number(key.choice) - 1], Number(key.choice) - 1)}`);
+    } else {
+        lines.push(`정답: ${key.choice}`);
+    }
+    if (room.revealedExplanation) {
+        lines.push(room.revealedExplanation);
+    }
+    answerDetail.hidden = false;
+    answerDetail.textContent = lines.join("\n");
+}
+
+function showMyRanking(room) {
+    answerSection.hidden = true;
+    lookUp.hidden = true;
+    rankingView.hidden = false;
+    rankingList.replaceChildren();
+    (room.rankTop || []).forEach((row) => {
+        const item = document.createElement("li");
+        item.textContent = `${row.rank}위 ${row.nickname} ${row.points}점`;
+        rankingList.append(item);
+    });
+    const mine = room.rankOf?.[currentUser?.uid];
+    myRank.textContent = mine ? `내 순위 ${mine.rank}위 · ${mine.points}점` : "";
 }
 
 function watchOwnResult(code) {
@@ -133,6 +186,7 @@ function watchOwnResult(code) {
             return;
         }
         resultLabel = resultMessage(result);
+        renderReveal();
         showAnswerMessage(resultLabel);
     });
 }
@@ -199,7 +253,30 @@ async function showJoinRoulette(room) {
     }
 }
 
-function renderChoiceButtons(choices, onPick = (choice) => submitAnswer({ choice })) {
+// 기본 동작: 보기를 고르고 확정 버튼으로 제출한다. 다수결 예측처럼 두 번 고르는 문제는 자기 동작을 넘긴다.
+function pickChoice(value) {
+    if (hasAnswered || (activeQuestion && Date.now() >= activeQuestion.deadline)) {
+        return;
+    }
+    selectedChoice = value;
+    choiceButtons.querySelectorAll("button").forEach((button, index) => {
+        button.classList.toggle("picked", String(index + 1) === value);
+    });
+    answerO.classList.toggle("picked", value === "O");
+    answerX.classList.toggle("picked", value === "X");
+    syncConfirm();
+}
+
+function syncConfirm() {
+    const open = Boolean(selectedChoice) && !hasAnswered && Boolean(activeQuestion) && Date.now() < activeQuestion.deadline;
+    confirmButton.hidden = !open;
+    if (open) {
+        confirmButton.textContent = /^\d$/.test(selectedChoice) ? `${selectedChoice}번으로 확정` : `${selectedChoice}로 확정`;
+        confirmButton.disabled = false;
+    }
+}
+
+function renderChoiceButtons(choices, onPick = pickChoice) {
     choiceButtons.replaceChildren();
     if (!choices?.length) {
         choiceButtons.hidden = true;
@@ -210,11 +287,17 @@ function renderChoiceButtons(choices, onPick = (choice) => submitAnswer({ choice
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = choiceLabel(choice, index);
+        if (onPick === pickChoice && selectedChoice === String(index + 1)) {
+            button.classList.add("picked");
+        }
         button.addEventListener("click", () => {
             onPick(String(index + 1));
         });
         choiceButtons.append(button);
     });
+    if (onPick === pickChoice) {
+        syncConfirm();
+    }
 }
 
 function renderPredictStep(question) {
@@ -266,11 +349,17 @@ function showAssignment(room) {
 }
 
 function showGoldenbell(room) {
+    showGoldenbellBody(room);
+    renderReveal();
+}
+
+function showGoldenbellBody(room) {
     const sameQuestion = activeQuestion?.questionId === room.questionId;
     activeQuestion = {
         questionId: room.questionId,
         type: room.questionType,
         prompt: room.prompt,
+        image: room.image || "",
         deadline: Number.POSITIVE_INFINITY
     };
     if (!sameQuestion) {
@@ -281,12 +370,16 @@ function showGoldenbell(room) {
         }
     }
     playerPrompt.textContent = room.prompt || "";
+    showImage(playerImage, room.image);
     const lockedOut = latestResult?.eliminated === true && (latestResult.revivesLeft || 0) <= 0 && latestResult.questionId !== room.questionId;
     renderPlayerChoices([]);
     lookUp.hidden = true;
     answerSection.hidden = false;
     hideInputs();
-    stopAnswerTimer?.();
+    if (stopAnswerTimer) {
+        clearInterval(stopAnswerTimer);
+        stopAnswerTimer = null;
+    }
     if (lockedOut) {
         showAnswerMessage("탈락");
         return;
@@ -296,7 +389,7 @@ function showGoldenbell(room) {
         return;
     }
     if (hasAnswered || room.phase === "result") {
-        showAnswerMessage(hasAnswered ? "답을 냈습니다." : "오답");
+        showAnswerMessage(hasAnswered ? ANSWERED_TEXT : "오답");
         return;
     }
     answerStatus.hidden = !(latestResult?.eliminated && latestResult.revivesLeft > 0);
@@ -311,6 +404,9 @@ function showQuestionControls(question) {
         resultLabel = "";
         hasAnswered = false;
         pendingChoice = "";
+        selectedChoice = "";
+        answerO.classList.remove("picked");
+        answerX.classList.remove("picked");
         shortInput.value = "";
         answerStatus.hidden = true;
         if (latestResult?.questionId === question.questionId) {
@@ -318,6 +414,7 @@ function showQuestionControls(question) {
         }
     }
     playerPrompt.textContent = question.prompt;
+    showImage(playerImage, question.image);
     renderPlayerChoices([]);
     choiceButtons.hidden = true;
     lookUp.hidden = true;
@@ -327,7 +424,7 @@ function showQuestionControls(question) {
         return;
     }
     if (hasAnswered) {
-        showAnswerMessage("답을 냈습니다.");
+        showAnswerMessage(ANSWERED_TEXT);
         return;
     }
     if (Date.now() >= question.deadline) {
@@ -366,6 +463,7 @@ function showQuestionControls(question) {
         renderChoiceButtons(question.choices || []);
     } else {
         oxChoices.hidden = false;
+        syncConfirm();
     }
     answerO.disabled = false;
     answerX.disabled = false;
@@ -373,7 +471,9 @@ function showQuestionControls(question) {
     numberSubmit.disabled = false;
     sliderSubmit.disabled = false;
     timingTap.disabled = false;
-    stopAnswerTimer?.();
+    if (stopAnswerTimer) {
+        clearInterval(stopAnswerTimer);
+    }
     stopAnswerTimer = setInterval(() => {
         if (!activeQuestion || hasAnswered || resultLabel) {
             return;
@@ -391,7 +491,7 @@ function watchOwnAnswer(code) {
         const answer = snapshot.data();
         hasAnswered = Boolean(answer && answer.questionId === activeQuestion?.questionId);
         if (hasAnswered && activeQuestion && !resultLabel) {
-            showAnswerMessage("답을 냈습니다.");
+            showAnswerMessage(ANSWERED_TEXT);
         }
     });
 }
@@ -461,6 +561,10 @@ function watchRoom(code) {
             return;
         }
         const room = snapshot.data();
+        latestRoom = room;
+        if (room?.phase !== "ranking") {
+            rankingView.hidden = true;
+        }
         if (room?.mode !== "assign" || room.phase !== "assign") {
             hideAssignment();
         }
@@ -504,6 +608,10 @@ function watchRoom(code) {
             }
             return;
         }
+        if (room?.phase === "ranking") {
+            showMyRanking(room);
+            return;
+        }
         if (!room?.startedAt || (room.phase !== "question" && room.phase !== "result")) {
             return;
         }
@@ -515,12 +623,14 @@ function watchRoom(code) {
             questionId: room.questionId,
             type: room.questionType,
             prompt,
+            image: room.image || "",
             choices: room.choices || [],
             score: room.score || "",
             sliderMin: room.sliderMin,
             sliderMax: room.sliderMax,
             deadline: room.startedAt.toMillis() + room.timeLimitSec * 1000
         });
+        renderReveal();
     });
 }
 
@@ -579,6 +689,7 @@ async function submitAnswer(payload) {
         }
         return;
     }
+    confirmButton.disabled = true;
     answerO.disabled = true;
     answerX.disabled = true;
     shortSubmit.disabled = true;
@@ -595,8 +706,9 @@ async function submitAnswer(payload) {
             answeredAt: serverTimestamp()
         });
         hasAnswered = true;
-        showAnswerMessage("답을 냈습니다.");
+        showAnswerMessage(ANSWERED_TEXT);
     } catch (error) {
+        confirmButton.disabled = false;
         answerO.disabled = false;
         answerX.disabled = false;
         shortSubmit.disabled = false;
@@ -651,11 +763,17 @@ coopTapButton.addEventListener("click", () => {
 });
 
 answerO.addEventListener("click", () => {
-    submitChoice("O");
+    pickChoice("O");
 });
 
 answerX.addEventListener("click", () => {
-    submitChoice("X");
+    pickChoice("X");
+});
+
+confirmButton.addEventListener("click", () => {
+    if (selectedChoice) {
+        submitChoice(selectedChoice);
+    }
 });
 
 shortForm.addEventListener("submit", (event) => {

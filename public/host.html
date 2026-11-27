@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261119-school">
+    <link rel="stylesheet" href="css/app.css?v=20261127-image">
 </head>
 
 <body class="host">
@@ -42,6 +42,12 @@
             </div>
             <label id="bundle-label" for="bundle">문제 묶음</label>
             <select id="bundle"></select>
+            <div id="file-box">
+                <p class="code-label">또는 문항 파일로 시작</p>
+                <input id="file-input" type="file" accept=".json,application/json">
+                <p id="file-status" class="hint"></p>
+                <button id="file-clear" class="secondary" type="button" hidden>파일 해제</button>
+            </div>
         </div>
         <button id="login" class="primary" type="button" hidden>교사 로그인</button>
         <button id="create" class="primary" type="button" hidden>방 만들기</button>
@@ -87,6 +93,7 @@
             <section id="question" hidden>
                 <p id="timer" class="timer"></p>
                 <p id="prompt" class="prompt"></p>
+                <img id="question-image" class="question-image" alt="" hidden>
                 <ol id="choices" class="choices" hidden></ol>
                 <p id="answer-reveal" class="answer-reveal" hidden></p>
                 <p id="explanation" class="prompt" hidden></p>
@@ -110,7 +117,7 @@
             </div>
         </section>
     </main>
-    <script type="module" src="js/host.js?v=20261119-score"></script>
+    <script type="module" src="js/host.js?v=20261127-image"></script>
 </body>
 
 </html>
