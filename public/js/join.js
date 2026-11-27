@@ -4,6 +4,7 @@ import { doc, getDoc, getFirestore, onSnapshot, serverTimestamp, setDoc } from "
 import { firebaseConfig } from "./config.js";
 import { loadQuestionPrompt } from "./first-question.js";
 import { showImage } from "./question-image.js";
+import { fillChoice } from "./choice-item.js";
 import { loadStoredMissions } from "./catalog.js";
 import { nicknameProblem } from "./nickname.js";
 import { choiceLabel } from "./round-flow.js";
@@ -55,6 +56,10 @@ const assignmentText = document.getElementById("assignment-text");
 const answerStatus = document.getElementById("answer-status");
 const confirmButton = document.getElementById("confirm-answer");
 const answerDetail = document.getElementById("answer-detail");
+// 정답·오답·탈락 표시만 빨강으로 보이게 표시 종류를 달아 둔다.
+new MutationObserver(() => {
+    answerStatus.dataset.tone = /^(정답|오답|탈락)/.test(answerStatus.textContent) ? "result" : "";
+}).observe(answerStatus, { childList: true, characterData: true, subtree: true });
 const rankingView = document.getElementById("ranking-view");
 const rankingList = document.getElementById("ranking-list");
 const myRank = document.getElementById("my-rank");
@@ -80,6 +85,7 @@ let hasAnswered = false;
 let resultLabel = "";
 let latestResult = null;
 let stopOwnResult = null;
+let stopOwnPlayer = null;
 let timingStarted = 0;
 let stopTiming = null;
 // 다수결 예측: 먼저 내 선택을 고르고, 다음에 다수가 고를 쪽을 고른다.
@@ -200,7 +206,7 @@ function renderPlayerChoices(choices) {
     playerChoices.hidden = false;
     choices.forEach((choice, index) => {
         const item = document.createElement("li");
-        item.textContent = choiceLabel(choice, index);
+        fillChoice(item, choice, index);
         playerChoices.append(item);
     });
 }
@@ -286,7 +292,7 @@ function renderChoiceButtons(choices, onPick = pickChoice) {
     choices.forEach((choice, index) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = choiceLabel(choice, index);
+        fillChoice(button, choice, index);
         if (onPick === pickChoice && selectedChoice === String(index + 1)) {
             button.classList.add("picked");
         }
@@ -496,6 +502,19 @@ function watchOwnAnswer(code) {
     });
 }
 
+// 교사가 내보내면 내 참가자 문서가 사라진다. 한 번 있었다가 사라진 경우만 입장 화면으로 돌려보낸다.
+function watchOwnPlayer(code) {
+    stopOwnPlayer?.();
+    let existed = false;
+    stopOwnPlayer = onSnapshot(doc(db, "rooms", code, "players", currentUser.uid), (snapshot) => {
+        if (snapshot.exists()) {
+            existed = true;
+        } else if (existed) {
+            leaveRoom("교사가 방에서 내보냈습니다.");
+        }
+    });
+}
+
 function stopCoop() {
     if (stopCoopFlush) {
         clearInterval(stopCoopFlush);
@@ -634,7 +653,12 @@ function watchRoom(code) {
     });
 }
 
+document.getElementById("leave-room").addEventListener("click", () => {
+    leaveRoom("방에서 나왔습니다. 새 코드를 입력하면 다시 참여할 수 있습니다.");
+});
+
 function leaveRoom(message) {
+    rankingView.hidden = true;
     sessionStorage.removeItem(JOIN_KEY);
     stopRoom?.();
     stopRoom = null;
@@ -642,6 +666,8 @@ function leaveRoom(message) {
     stopOwnAnswer = null;
     stopOwnResult?.();
     stopOwnResult = null;
+    stopOwnPlayer?.();
+    stopOwnPlayer = null;
     if (stopAnswerTimer) {
         clearInterval(stopAnswerTimer);
         stopAnswerTimer = null;
@@ -680,6 +706,7 @@ function showWaiting(code, nickname) {
     watchRoom(code);
     watchOwnAnswer(code);
     watchOwnResult(code);
+    watchOwnPlayer(code);
 }
 
 async function submitAnswer(payload) {

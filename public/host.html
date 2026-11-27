@@ -6,12 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>호스트</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-image">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design19">
 </head>
 
 <body class="host">
     <main>
-        <p class="eyebrow"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v1.2A6.2 6.2 0 0 1 18.8 11v3.2l1.6 2.3H3.6L5.2 14.2V11A6.2 6.2 0 0 1 10.8 4.9V3.7A1.2 1.2 0 0 1 12 2.5z"/><circle cx="12" cy="20.2" r="1.8"/></svg>모두의 벨</p>
+        <p class="eyebrow"><svg class="bell" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a1.2 1.2 0 0 1 1.2 1.2v1.2A6.2 6.2 0 0 1 18.8 11v3.2l1.6 2.3H3.6L5.2 14.2V11A6.2 6.2 0 0 1 10.8 4.9V3.7A1.2 1.2 0 0 1 12 2.5z"/><circle cx="12" cy="20.2" r="1.8"/></svg>클래스벨</p>
         <h1>호스트</h1>
         <p id="status">연결 중...</p>
         <div id="mode-picker" hidden>
@@ -52,6 +52,7 @@
         <button id="login" class="primary" type="button" hidden>교사 로그인</button>
         <button id="create" class="primary" type="button" hidden>방 만들기</button>
         <section id="room" hidden>
+            <div class="stage">
             <p class="code-label">방 코드</p>
             <p id="code" class="code"></p>
             <canvas id="qr" hidden></canvas>
@@ -91,16 +92,24 @@
                 <div id="numbers" class="numbers"></div>
             </section>
             <section id="question" hidden>
-                <p id="timer" class="timer"></p>
+                <div id="clock" class="clock">
+                    <p id="timer" class="timer"></p>
+                    <p id="answer-count" class="answer-count" hidden></p>
+                </div>
                 <p id="prompt" class="prompt"></p>
                 <img id="question-image" class="question-image" alt="" hidden>
                 <ol id="choices" class="choices" hidden></ol>
                 <p id="answer-reveal" class="answer-reveal" hidden></p>
                 <p id="explanation" class="prompt" hidden></p>
-                <ol id="fastest" class="fastest" hidden></ol>
                 <ul id="review-list" class="review-list" hidden></ul>
                 <p id="published" class="prompt" hidden></p>
             </section>
+            <div id="controls" class="controls" hidden>
+                <button id="add-time" class="secondary control" type="button">시간 +10초</button>
+                <button id="close-now" class="secondary control" type="button">지금 마감</button>
+                <button id="skip" class="secondary control" type="button">건너뛰기</button>
+                <label class="auto-close"><input id="auto-close" type="checkbox"> 모두 답하면 자동 마감</label>
+            </div>
             <button id="publish-answers" class="secondary" type="button" hidden>고른 답 공개</button>
             <button id="reveal" class="primary" type="button" hidden>채점</button>
             <button id="next" class="primary" type="button" hidden>다음</button>
@@ -110,14 +119,28 @@
                 <ol id="team-ranking-list" class="team-list" hidden></ol>
                 <h2>순위</h2>
                 <ol id="ranking-list"></ol>
+                <button id="announce-open" class="primary" type="button">순위 발표 화면</button>
+                <button id="export-csv" class="secondary" type="button">결과 CSV 저장</button>
+                <button id="review-toggle" class="secondary" type="button">문항별 결과 보기</button>
+                <table id="review-table" class="review-table" hidden></table>
+                <button id="leave-room" class="secondary" type="button">방 나가기</button>
             </section>
+            </div>
             <div id="roster">
                 <h2>참가자 <span id="count">0</span></h2>
                 <ul id="players"></ul>
             </div>
         </section>
     </main>
-    <script type="module" src="js/host.js?v=20261127-image"></script>
+    <section id="announce" class="announce" hidden aria-live="polite">
+        <h2>순위 발표</h2>
+        <ol id="announce-list" class="announce-list"></ol>
+        <div class="announce-actions">
+            <button id="announce-next" class="primary" type="button">다음 순위</button>
+            <button id="announce-close" class="secondary" type="button">닫기</button>
+        </div>
+    </section>
+    <script type="module" src="js/host.js?v=20261127-design19"></script>
 </body>
 
 </html>
