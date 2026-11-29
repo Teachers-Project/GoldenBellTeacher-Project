@@ -23,9 +23,10 @@ import { canPublishText } from "./nickname.js";
 import { parseQuestionFile, toRound } from "./question-file.js";
 import { rankPlayers, summarizeRanking, TOP_COUNT } from "./ranking.js";
 import { showImage } from "./question-image.js";
+import { PRESETS, presetSettings } from "./presets.js";
 import { isMuted, onMuteChange, playAnnounce, playResult, setMuted, setScene, startCountdown, stopAll } from "./sound.js";
 import { fillChoice } from "./choice-item.js";
-import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, questionTypeOf, roundInput, roundScore, teamStandings } from "./round-flow.js";
+import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, nextStreak, previousOf, questionTypeOf, roundInput, roundScore, streakBonus, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
 // 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
 const LINEAR_MODES = ["speed", "chosung", "balance", "estimate", "timer"];
@@ -50,6 +51,7 @@ const controls = document.getElementById("controls");
 const addTimeButton = document.getElementById("add-time");
 const closeNowButton = document.getElementById("close-now");
 const skipButton = document.getElementById("skip");
+const prevButton = document.getElementById("prev-question");
 const autoCloseBox = document.getElementById("auto-close");
 const exportCsvButton = document.getElementById("export-csv");
 const announceSection = document.getElementById("announce");
@@ -90,6 +92,7 @@ const TEAM_HINTS = {
 const teamModeButtons = { none: document.getElementById("team-none"), seat: document.getElementById("team-seat"), random: document.getElementById("team-random") };
 const teamSetupCount = document.getElementById("team-setup-count");
 const timeLimitSelect = document.getElementById("time-limit");
+const streakCheck = document.getElementById("streak-bonus");
 const teamSetupLabel = document.getElementById("team-setup-label");
 const teamHint = document.getElementById("team-hint");
 let chosenTeamMode = "none";
@@ -451,6 +454,13 @@ async function writeScores(room) {
     }
     const marks = new Map();
     history.set(room.questionId, marks);
+    // 연속 정답 보너스(방을 만들 때 켠 경우). 같은 문제를 다시 채점해도 두 번 더해지지 않게, 이 문제 직전 값을 따로 둔다.
+    const bonusOn = room.streakBonus === true;
+    const sameQuestion = room.streakQuestionId === room.questionId;
+    const streakBase = (sameQuestion ? room.streakBeforeOf : room.streakOf) || {};
+    const streakNow = {};
+    const bonusNow = {};
+    const totals = [];
     await Promise.all(playerDocs.map((player) => {
         const verdict = judged.get(player.id) || { correct: false, roundPoints: 0 };
         const previous = resultsById.get(player.id);
@@ -460,9 +470,20 @@ async function writeScores(room) {
             : (previous?.points || 0);
         const standing = goldenbell ? nextStanding(alreadyScored ? null : previous, question, verdict.correct) : null;
         const award = standing ? standing.award : verdict.correct;
-        const roundPoints = award
+        const baseRound = award
             ? (goldenbell ? (question.points || 100) : verdict.roundPoints)
             : 0;
+        const counted = award && verdict.correct;
+        const streak = bonusOn ? nextStreak(streakBase[player.id], counted) : 0;
+        const bonus = bonusOn && counted ? streakBonus(streak, Number(question.points) || 100) : 0;
+        if (bonusOn) {
+            streakNow[player.id] = streak;
+            if (bonus > 0) {
+                bonusNow[player.id] = bonus;
+            }
+        }
+        const roundPoints = baseRound + bonus;
+        totals.push({ id: player.id, nickname: player.data().nickname, points: pastPoints + roundPoints });
         marks.set(player.id, award && verdict.correct);
         return setDoc(doc(db, "rooms", roomCode, "results", player.id), {
             questionId: room.questionId,
@@ -477,7 +498,18 @@ async function writeScores(room) {
         });
     }));
     scoredQuestionId = room.questionId;
-    await updateDoc(doc(db, "rooms", roomCode), { phase: "result", ...revealFields(room, question) });
+    await updateDoc(doc(db, "rooms", roomCode), {
+        phase: "result",
+        ...revealFields(room, question),
+        // 학생 휴대폰에 "현재 N위"를 보여 주려고 순위를 방에 올린다.
+        ...summarizeRanking(totals),
+        ...(bonusOn ? {
+            streakOf: streakNow,
+            streakBeforeOf: sameQuestion ? (room.streakBeforeOf || {}) : (room.streakOf || {}),
+            streakQuestionId: room.questionId,
+            bonusOf: bonusNow
+        } : {})
+    });
 }
 
 // 파일로 만든 방과 골든벨 방은 채점이 끝난 뒤 학생 휴대폰에도 정답과 해설을 보여 준다. 정답은 이때 처음 방에 올라간다.
@@ -863,6 +895,68 @@ function syncControls() {
     if (controls.hidden && skipArmed) {
         disarmSkip();
     }
+    if (controls.hidden && prevArmed) {
+        disarmPrev();
+    }
+    syncPrevButton();
+}
+
+// 이전 문제로 돌아가기. 점수가 두 번 계산되지 않도록, 지금 문제에 답한 학생이 아직 없을 때만 연다.
+//  - 앞 문제를 채점했으면: 그 문제의 결과 화면만 다시 보여 준다(다시 채점하지 않는다).
+//  - 앞 문제를 건너뛰었으면(채점 안 함): 그 문제를 새 제한 시간으로 다시 연다.
+let prevArmed = null;
+
+function backTarget() {
+    if (!questionOpen() || !liveRoom || !speedRound) {
+        return null;
+    }
+    return previousOf(speedRound, liveRoom.questionId);
+}
+
+function someoneAnswered() {
+    return answerDocs.some((answer) => answer.data().questionId === liveRoom?.questionId);
+}
+
+function syncPrevButton() {
+    const target = backTarget();
+    prevButton.hidden = !target;
+    if (!target) {
+        return;
+    }
+    const blocked = someoneAnswered();
+    prevButton.disabled = blocked;
+    prevButton.title = blocked ? "이 문제에 답한 학생이 있어 돌아갈 수 없습니다. 마감한 뒤 진행해 주세요." : "";
+}
+
+function disarmPrev() {
+    clearTimeout(prevArmed);
+    prevArmed = null;
+    prevButton.textContent = "이전 문제";
+    prevButton.classList.remove("armed");
+}
+
+function goBackQuestion() {
+    const target = backTarget();
+    if (!target || nextTask || someoneAnswered()) {
+        return;
+    }
+    if (!prevArmed) {
+        prevButton.textContent = "정말 돌아갈까요?";
+        prevButton.classList.add("armed");
+        prevArmed = setTimeout(disarmPrev, 3000);
+        return;
+    }
+    disarmPrev();
+    const { question, index } = target;
+    const scored = history.has(question.id);
+    const patch = roomQuestionPatch(question, index);
+    nextTask = updateDoc(doc(db, "rooms", roomCode), scored
+        ? { ...patch, phase: "result", ...revealFields({ ...liveRoom, questionId: question.id }, question) }
+        : patch)
+        .catch((error) => showStatus(toKoreanError(error), true))
+        .finally(() => {
+            nextTask = null;
+        });
 }
 
 function skipQuestion() {
@@ -1460,6 +1554,7 @@ async function createRoom() {
                 theme: normalizeTheme({ ...chosenTheme, title: titleInput.value }),
                 teamMode: chosenTeamMode,
                 ...(Number(timeLimitSelect.value) > 0 ? { timeLimitChoice: Number(timeLimitSelect.value) } : {}),
+                ...(streakCheck.checked ? { streakBonus: true } : {}),
                 ...(chosenTeamMode === "none" ? {} : { teamCount: Number(teamSetupCount.value) }),
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
                 ...(roomRoundIds.length ? { roundIds: roomRoundIds } : {})
@@ -1992,6 +2087,44 @@ Object.entries(teamModeButtons).forEach(([key, button]) => {
 });
 renderTeamMode();
 
+// 수업 프리셋: 모드·제한 시간·모둠을 한 번에 채운다. 그 뒤 하나라도 직접 바꾸면 선택 표시가 풀린다.
+const presetList = document.getElementById("preset-list");
+const presetHint = document.getElementById("preset-hint");
+function clearPreset() {
+    presetList.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", "false"));
+    presetHint.hidden = true;
+}
+function applyPreset(id) {
+    const settings = presetSettings(id);
+    if (!settings) {
+        return;
+    }
+    selectMode(settings.mode);
+    chosenTeamMode = settings.teamMode;
+    teamSetupCount.value = String(settings.teamCount);
+    timeLimitSelect.value = String(settings.timeLimitSec);
+    streakCheck.checked = settings.streakBonus;
+    renderTeamMode();
+    presetList.querySelectorAll("button").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.preset === id));
+    });
+    presetHint.textContent = PRESETS.find((preset) => preset.id === id).hint;
+    presetHint.hidden = false;
+}
+PRESETS.forEach((preset) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.preset = preset.id;
+    button.setAttribute("aria-pressed", "false");
+    button.textContent = preset.name;
+    button.addEventListener("click", () => applyPreset(preset.id));
+    presetList.append(button);
+});
+[...Object.values(MODE_BUTTONS), ...Object.values(teamModeButtons)].forEach((button) => button.addEventListener("click", clearPreset));
+timeLimitSelect.addEventListener("change", clearPreset);
+streakCheck.addEventListener("change", clearPreset);
+teamSetupCount.addEventListener("change", clearPreset);
+
 function renderSwatches() {
     swatchBox.replaceChildren(...THEMES.map((theme) => {
         const button = document.createElement("button");
@@ -2081,6 +2214,7 @@ resetButton.addEventListener("click", () => {
 addTimeButton.addEventListener("click", addTime);
 closeNowButton.addEventListener("click", closeNow);
 skipButton.addEventListener("click", skipQuestion);
+prevButton.addEventListener("click", goBackQuestion);
 exportCsvButton.addEventListener("click", exportResultsCsv);
 document.getElementById("announce-open").addEventListener("click", openAnnounce);
 announceNext.addEventListener("click", revealNextRank);

@@ -1071,6 +1071,7 @@ body.presenting #board-title {
 }
 
 .auto-close {
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -1388,4 +1389,24 @@ body.presenting .controls .auto-close {
 @media (max-width: 480px) {
   .choose-row { grid-template-columns: 1fr; padding: 18px 0; }
   .choose-who { grid-row: auto; padding: 0; }
+}
+
+/* 방 만들기: 체크 한 줄 */
+.check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.check-row input[type="checkbox"],
+.auto-close input[type="checkbox"] {
+    width: 20px;
+    min-width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
 }

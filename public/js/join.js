@@ -167,7 +167,7 @@ function showAnswerMessage(message) {
 // 시간이 끝난 뒤 정답, 이번 문제 점수, 해설을 보여 준다(파일로 만든 방).
 function renderReveal() {
     const room = latestRoom;
-    if (!room || room.phase !== "result" || !room.revealedKey || !activeQuestion || room.questionId !== activeQuestion.questionId) {
+    if (!room || room.phase !== "result" || !activeQuestion || room.questionId !== activeQuestion.questionId) {
         answerDetail.hidden = true;
         answerDetail.textContent = "";
         return;
@@ -175,17 +175,30 @@ function renderReveal() {
     const key = room.revealedKey;
     const lines = [];
     if (latestResult?.questionId === room.questionId) {
-        lines.push(`이번 문제 +${latestResult.roundPoints}점 · 합계 ${latestResult.points}점`);
+        const rank = room.rankOf?.[currentUser?.uid]?.rank;
+        lines.push(`이번 문제 +${latestResult.roundPoints}점 · 합계 ${latestResult.points}점${rank ? ` · 현재 ${rank}위` : ""}`);
+        const streak = room.streakBonus ? room.streakOf?.[currentUser?.uid] : 0;
+        if (streak >= 2) {
+            const bonus = room.bonusOf?.[currentUser?.uid] || 0;
+            lines.push(bonus > 0 ? `${streak}연속 정답 · 보너스 +${bonus}점` : `${streak}연속 정답`);
+        }
     }
-    if (key.text != null) {
-        lines.push(`정답: ${key.text}`);
-    } else if (/^\d$/.test(key.choice) && room.choices?.[Number(key.choice) - 1] != null) {
-        lines.push(`정답: ${choiceLabel(room.choices[Number(key.choice) - 1], Number(key.choice) - 1)}`);
-    } else {
-        lines.push(`정답: ${key.choice}`);
+    if (key) {
+        if (key.text != null) {
+            lines.push(`정답: ${key.text}`);
+        } else if (/^\d$/.test(key.choice) && room.choices?.[Number(key.choice) - 1] != null) {
+            lines.push(`정답: ${choiceLabel(room.choices[Number(key.choice) - 1], Number(key.choice) - 1)}`);
+        } else {
+            lines.push(`정답: ${key.choice}`);
+        }
+        if (room.revealedExplanation) {
+            lines.push(room.revealedExplanation);
+        }
     }
-    if (room.revealedExplanation) {
-        lines.push(room.revealedExplanation);
+    if (!lines.length) {
+        answerDetail.hidden = true;
+        answerDetail.textContent = "";
+        return;
     }
     answerDetail.hidden = false;
     answerDetail.textContent = lines.join("\n");

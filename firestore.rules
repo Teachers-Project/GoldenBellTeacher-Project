@@ -181,10 +181,10 @@ service cloud.firestore {
           && request.resource.data.questionId.size() <= 12
           && request.resource.data.roundPoints is int
           && request.resource.data.roundPoints >= 0
-          && request.resource.data.roundPoints <= 1000
+          && request.resource.data.roundPoints <= 2000
           && request.resource.data.points is int
           && request.resource.data.points >= 0
-          && request.resource.data.points <= 10000
+          && request.resource.data.points <= 30000
           && (
             request.resource.data.keys().hasOnly(["correct", "points", "roundPoints", "questionId"])
             || (request.resource.data.keys().hasOnly(["correct", "points", "roundPoints", "questionId", "eliminated", "revivesLeft", "revived"])
