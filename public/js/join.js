@@ -7,7 +7,7 @@ import { showImage } from "./question-image.js";
 import { fillChoice } from "./choice-item.js";
 import { loadStoredMissions } from "./catalog.js";
 import { nicknameProblem } from "./nickname.js";
-import { choiceLabel } from "./round-flow.js";
+import { choiceLabel, teamLabel } from "./round-flow.js";
 import { applyTheme } from "./theme.js";
 import { rouletteView } from "./roulette.js";
 import { resultMessage } from "./standing.js";
@@ -641,7 +641,7 @@ function watchRoom(code) {
         }
         const team = room?.teams?.[currentUser?.uid];
         myTeam.hidden = !team;
-        myTeam.textContent = team ? `${team}모둠` : "";
+        myTeam.textContent = team ? teamLabel(room.teamNames, team) : "";
         if (room?.mode === "coop-tap") {
             if (room.phase === "tap" || room.phase === "tap-result") {
                 showCoop(room);

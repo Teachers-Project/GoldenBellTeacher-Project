@@ -208,6 +208,22 @@ export function majorityChoices(answers) {
     return new Set([...counts.entries()].filter(([, count]) => best > 0 && count === best).map(([vote]) => vote));
 }
 
+// 모둠 이름. 비어 있으면 '1모둠'처럼 번호로 부른다.
+export const TEAM_NAME_MAX = 10;
+const TEAM_NAME_POOL = ["번개", "호랑이", "별똥별", "불꽃", "돌고래", "도토리", "구름", "북극곰", "해바라기", "로켓", "파도", "무지개", "올빼미", "청설모", "반딧불", "다람쥐", "고래", "솜사탕", "나침반", "눈사람"];
+
+export function cleanTeamName(text) {
+    return String(text || "").replace(/\s+/g, " ").trim().slice(0, TEAM_NAME_MAX);
+}
+
+export function teamLabel(names, team) {
+    return cleanTeamName(names?.[team]) || `${team}모둠`;
+}
+
+export function suggestTeamNames(count, random = Math.random) {
+    return shuffled(TEAM_NAME_POOL, random).slice(0, count);
+}
+
 // 팀별 합계와 평균. 인원이 다른 팀끼리 비교하도록 평균으로 순위를 매긴다.
 export function teamStandings(playerIds, teams, pointsOf) {
     const byTeam = new Map();

@@ -20,18 +20,21 @@ import { checkTeacher, loadAnswersFor, loadStoredGameSet, loadStoredMissions, lo
 import { rouletteView } from "./roulette.js";
 import { nextStanding } from "./standing.js";
 import { canPublishText } from "./nickname.js";
+import { distributionOf } from "./distribution.js";
 import { parseQuestionFile, toRound } from "./question-file.js";
 import { rankPlayers, summarizeRanking, TOP_COUNT } from "./ranking.js";
 import { showImage } from "./question-image.js";
 import { PRESETS, presetSettings } from "./presets.js";
 import { isMuted, onMuteChange, playAnnounce, playResult, setMuted, setScene, startCountdown, stopAll } from "./sound.js";
 import { fillChoice } from "./choice-item.js";
-import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, nextStreak, previousOf, questionTypeOf, roundInput, roundScore, streakBonus, teamStandings } from "./round-flow.js";
+import { choiceLabel, cleanTeamName, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, nextStreak, previousOf, questionTypeOf, roundInput, roundScore, streakBonus, suggestTeamNames, teamLabel, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
 // 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
 const LINEAR_MODES = ["speed", "chosung", "balance", "estimate", "timer"];
 // 묶음 없이 시작하는 모드
 const PLAIN_MODES = ["roulette", "coop-tap"];
+// 대상별로 숨기는 모드. 학생용에는 룰렛, 교사용에는 역할·미션 뽑기를 보이지 않는다.
+const HIDDEN_MODES = { student: ["roulette"], teacher: ["assign"] };
 // 사이트에 함께 올리는 추가 자료. 정답은 이 파일들에 없고 Firestore answerKeys에만 있다.
 const EXTRA_FILES = ["/data/easy-round.json", "/data/more-round.json", "/data/school-round.json"];
 const MODE_BUTTONS = {};
@@ -64,6 +67,9 @@ const startButton = document.getElementById("start");
 const teamTools = document.getElementById("team-tools");
 const teamCountSelect = document.getElementById("team-count");
 const assignTeamsButton = document.getElementById("assign-teams");
+const teamNamesBox = document.getElementById("team-names");
+const teamNameList = document.getElementById("team-name-list");
+const suggestNamesButton = document.getElementById("suggest-names");
 const questionSection = document.getElementById("question");
 const timerText = document.getElementById("timer");
 const promptText = document.getElementById("prompt");
@@ -71,8 +77,10 @@ const answerReveal = document.getElementById("answer-reveal");
 const questionImage = document.getElementById("question-image");
 const explanationText = document.getElementById("explanation");
 const reviewList = document.getElementById("review-list");
+const reviewHint = document.getElementById("review-hint");
 const publishedText = document.getElementById("published");
 const publishButton = document.getElementById("publish-answers");
+const distributionBox = document.getElementById("distribution");
 const choiceList = document.getElementById("choices");
 const modePicker = document.getElementById("mode-picker");
 const swatchBox = document.getElementById("theme-swatches");
@@ -223,6 +231,54 @@ function nicknameOf(playerId) {
     return player?.data().nickname || "";
 }
 
+// 대기실에서 모둠마다 이름을 적는다. 비워 두면 번호로 부른다. 입력 중인 칸은 건드리지 않는다.
+let nameInputCount = 0;
+
+function renderTeamNames(room) {
+    const count = Number(room?.teamCount || 0);
+    const open = room?.phase === "lobby" && room?.teamMode !== "none" && count >= 2;
+    teamNamesBox.hidden = !open;
+    if (!open) {
+        nameInputCount = 0;
+        teamNameList.replaceChildren();
+        return;
+    }
+    if (nameInputCount !== count) {
+        nameInputCount = count;
+        teamNameList.replaceChildren(...Array.from({ length: count }, (_, index) => {
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "text";
+            input.maxLength = 10;
+            input.dataset.team = String(index + 1);
+            input.placeholder = `${index + 1}모둠`;
+            input.setAttribute("aria-label", `${index + 1}모둠 이름`);
+            input.addEventListener("change", saveTeamNames);
+            label.append(Object.assign(document.createElement("span"), { textContent: `${index + 1}` }), input);
+            return label;
+        }));
+    }
+    teamNameList.querySelectorAll("input").forEach((input) => {
+        if (document.activeElement !== input) {
+            input.value = room.teamNames?.[input.dataset.team] || "";
+        }
+    });
+}
+
+function saveTeamNames() {
+    const teamNames = {};
+    teamNameList.querySelectorAll("input").forEach((input) => {
+        const name = cleanTeamName(input.value);
+        if (name && canPublishText(name)) {
+            teamNames[input.dataset.team] = name;
+        } else {
+            input.value = "";
+        }
+    });
+    updateDoc(doc(db, "rooms", roomCode), { teamNames })
+        .catch((error) => showStatus(toKoreanError(error), true));
+}
+
 function hasTeams(room = liveRoom) {
     return Number(room?.teamCount || 0) >= 2 && room?.teams && Object.keys(room.teams).length > 0;
 }
@@ -273,14 +329,14 @@ function renderPlayers() {
     players.forEach((player) => {
         const item = document.createElement("li");
         const team = Number(liveRoom?.teams?.[player.id] || 0);
-        item.textContent = team ? `${team}모둠 ${player.nickname}` : player.nickname;
+        item.textContent = team ? `${teamLabel(liveRoom?.teamNames, team)} ${player.nickname}` : player.nickname;
         if (liveRoom?.phase === "lobby" && teamLimit >= 2 && teamsOpen) {
             const change = document.createElement("select");
             change.setAttribute("aria-label", `${player.nickname} 모둠 옮기기`);
             const blank = new Option("모둠 옮기기", "");
             change.append(blank);
             for (let number = 1; number <= teamLimit; number += 1) {
-                change.append(new Option(`${number}모둠`, String(number)));
+                change.append(new Option(teamLabel(liveRoom?.teamNames, number), String(number)));
             }
             change.addEventListener("change", () => {
                 const target = Number(change.value);
@@ -394,7 +450,7 @@ function roomQuestionPatch(question, index) {
         image: question.image || "",
         sliderMin: Number(question.sliderMin ?? 0),
         sliderMax: Number(question.sliderMax ?? 100),
-        timeLimitSec: limitFor(question.timeLimitSec),
+        timeLimitSec: limitFor(question.timeLimitSec || 20),
         questionIndex: index,
         startedAt: serverTimestamp(),
         revealedAnswers: [],
@@ -623,7 +679,57 @@ function showAnswer(questionId) {
     answerReveal.textContent = label ? `정답 ${label}` : "";
 }
 
+const DISTRIBUTION_MODES = ["balance", "estimate", "chosung"];
+
+// 결과 화면에 답 분포를 막대로 그린다. 밸런스·어림·초성만, 답이 하나라도 있을 때만.
+function renderDistribution(room, question) {
+    distributionBox.replaceChildren();
+    distributionBox.hidden = true;
+    if (!DISTRIBUTION_MODES.includes(room.mode || roomMode)) {
+        return;
+    }
+    const answers = answerDocs.map((answer) => answer.data()).filter((data) => data.questionId === room.questionId);
+    const { total, rows } = distributionOf({
+        input: roundInput(question),
+        question,
+        key: answerKey[room.questionId],
+        answers,
+        canPublish: canPublishText
+    });
+    if (total === 0 || rows.length === 0) {
+        return;
+    }
+    const top = Math.max(...rows.map((row) => row.count));
+    const list = document.createElement("ol");
+    list.className = "dist-list";
+    rows.forEach((row) => {
+        const item = document.createElement("li");
+        item.className = "dist-row";
+        if (row.correct) {
+            item.classList.add("correct");
+        } else if (row.count === top && !row.other) {
+            item.classList.add("top");
+        }
+        const bar = document.createElement("span");
+        bar.className = "dist-bar";
+        bar.style.width = `${Math.max(row.count ? 2 : 0, Math.round(row.share * 100))}%`;
+        const guessed = row.guessed ? ` · 예상 ${row.guessed}` : "";
+        item.append(
+            Object.assign(document.createElement("span"), { className: "dist-label", textContent: row.label }),
+            Object.assign(document.createElement("span"), { className: "dist-track" }),
+            Object.assign(document.createElement("span"), { className: "dist-count", textContent: `${row.count}명 ${Math.round(row.share * 100)}%${guessed}` })
+        );
+        item.querySelector(".dist-track").append(bar);
+        list.append(item);
+    });
+    distributionBox.append(list);
+    distributionBox.hidden = false;
+}
+
 function hideReview() {
+    distributionBox.replaceChildren();
+    distributionBox.hidden = true;
+    reviewHint.hidden = true;
     reviewList.hidden = true;
     reviewList.replaceChildren();
     publishButton.hidden = true;
@@ -646,6 +752,7 @@ function renderReview(room, question) {
         .filter((answer) => answer.questionId === room.questionId && typeof answer.text === "string");
     const open = roundInput(question) === "text" && room.phase === "result" && texts.length > 0;
     reviewList.hidden = !open;
+    reviewHint.hidden = !open;
     publishButton.hidden = !open;
     reviewList.replaceChildren();
     if (!open) {
@@ -654,14 +761,15 @@ function renderReview(room, question) {
     texts.forEach((answer) => {
         const item = document.createElement("li");
         const allowed = canPublishText(answer.text);
+        // 체크박스와 글자를 한 label로 묶어, 글자를 눌러도 체크된다.
+        const label = document.createElement(allowed ? "label" : "span");
         if (allowed) {
             const box = document.createElement("input");
             box.type = "checkbox";
             box.value = answer.text;
-            item.append(box);
+            label.append(box);
         }
-        const label = document.createElement("span");
-        label.textContent = allowed ? answer.text : "공개할 수 없는 답";
+        label.append(Object.assign(document.createElement("span"), { textContent: allowed ? answer.text : "공개할 수 없는 답" }));
         item.append(label);
         reviewList.append(item);
     });
@@ -727,21 +835,22 @@ function showResult(room, question) {
                 counts.set(data.choice, (counts.get(data.choice) || 0) + 1);
             }
         });
-        const lines = [(question.choices || [])
-            .map((choice, index) => `${choiceLabel(choice, index)} ${counts.get(String(index + 1)) || 0}명`)
-            .join("  ")];
+        // 선택지별 인원은 아래 분포 막대가 보여 준다. 여기는 다수를 맞힌 사람만 적는다.
         if (roundScore(question) === "predict") {
             const winners = majorityChoices(answers);
             const hits = answers.filter((data) => winners.has(String(data.predict || ""))).length;
-            lines.push(`다수를 맞힌 사람 ${hits}명`);
+            explanationText.hidden = false;
+            explanationText.textContent = `다수를 맞힌 사람 ${hits}명`;
+        } else {
+            explanationText.hidden = true;
+            explanationText.textContent = "";
         }
-        explanationText.hidden = false;
-        explanationText.textContent = lines.join("\n");
     } else {
         explanationText.hidden = true;
         explanationText.textContent = "";
     }
     renderReview(room, question);
+    renderDistribution(room, question);
     revealButton.hidden = true;
     backButton.hidden = !goldenbell;
     const round = speedRound || [];
@@ -1092,7 +1201,7 @@ function revealNextRank() {
     const isTeam = announceStage === "team";
     item.append(
         Object.assign(document.createElement("span"), { className: "rank", textContent: `${row.rank}위` }),
-        Object.assign(document.createElement("span"), { className: "name", textContent: isTeam ? `${row.team}모둠 (${row.members}명)` : row.nickname }),
+        Object.assign(document.createElement("span"), { className: "name", textContent: isTeam ? `${teamLabel(liveRoom?.teamNames, row.team)} (${row.members}명)` : row.nickname }),
         Object.assign(document.createElement("span"), { className: "pts", textContent: isTeam ? `평균 ${row.average}점` : `${row.points}점` })
     );
     announceList.prepend(item);
@@ -1119,7 +1228,7 @@ function renderTeamRanking() {
     const standings = teamStandings(playerDocs.map((player) => player.id), liveRoom.teams, (id) => resultsById.get(id)?.points || 0);
     standings.forEach((row, index) => {
         const item = document.createElement("li");
-        item.textContent = `${index + 1}위 ${row.team}모둠 · 평균 ${row.average}점 · ${row.members}명 합계 ${row.total}점`;
+        item.textContent = `${index + 1}위 ${teamLabel(liveRoom?.teamNames, row.team)} · 평균 ${row.average}점 · ${row.members}명 합계 ${row.total}점`;
         teamRankingList.append(item);
     });
 }
@@ -1257,7 +1366,7 @@ function startLabel(mode) {
         return "함께 시작";
     }
     if (mode === "assign") {
-        return "역할 나누기";
+        return "뽑기 시작";
     }
     return "문제 시작";
 }
@@ -1301,7 +1410,7 @@ function renderCoopTeams(room) {
     const standings = teamStandings(playerDocs.map((player) => player.id), room.teams, (id) => counts.get(id) || 0);
     standings.forEach((row) => {
         const item = document.createElement("li");
-        item.textContent = `${row.team}모둠 ${row.total}번 · 1인 평균 ${row.average}번`;
+        item.textContent = `${teamLabel(room.teamNames, row.team)} ${row.total}번 · 1인 평균 ${row.average}번`;
         coopTeams.append(item);
     });
 }
@@ -1330,6 +1439,9 @@ function renderCoop(room) {
         playTapBeat();
     }
     lastTapTotal = total;
+    if (room.phase === "tap-result" && room.startedAt) {
+        playResult(`coop:${room.startedAt.toMillis?.() ?? room.startedAt}`, total >= target ? "sting" : "coopfail");
+    }
     if (room.phase === "tap" && !coopClosing && room.startedAt && (left === 0 || total >= target)) {
         coopClosing = true;
         updateDoc(doc(db, "rooms", roomCode), { phase: "tap-result" })
@@ -1356,6 +1468,7 @@ function watchRoom(code) {
             assignSection.hidden = true;
             dealAgainButton.hidden = true;
         }
+        renderTeamNames(room);
         if (!room || room.phase === "lobby") {
             liveRoom = room || null;
             setScene(room ? "lobby" : "none");
@@ -1431,7 +1544,10 @@ function watchRoom(code) {
         const question = round.find((item) => item.id === room.questionId) || round[0];
         const soundKey = `${room.questionId}`;
         if (room.phase === "result") {
-            playResult(soundKey);
+            // 정답자가 한 명도 없으면 아쉬운 소리, 아니면 밝은 소리.
+            const marks = history.get(room.questionId);
+            const nobodyRight = Boolean(marks && marks.size > 0 && ![...marks.values()].some(Boolean));
+            playResult(soundKey, nobodyRight ? "wrong" : "sting");
             showResult(room, question);
             return;
         }
@@ -1711,7 +1827,8 @@ function fillSubjects() {
 function refreshModeButtons() {
     const available = new Set(audienceBundles().map((item) => item.mode));
     Object.entries(MODE_BUTTONS).forEach(([mode, button]) => {
-        button.hidden = !PLAIN_MODES.includes(mode) && !available.has(mode);
+        button.hidden = (HIDDEN_MODES[selectedAudience] || []).includes(mode)
+            || (!PLAIN_MODES.includes(mode) && !available.has(mode));
     });
     if (MODE_BUTTONS[selectedMode]?.hidden) {
         const first = Object.keys(MODE_BUTTONS).find((mode) => !MODE_BUTTONS[mode].hidden);
@@ -1806,7 +1923,7 @@ function fillBundles() {
         return;
     }
     const list = audienceBundles().filter((item) => item.mode === selectedMode);
-    bundleLabel.textContent = selectedMode === "assign" ? "나눌 목록" : "문제 묶음";
+    bundleLabel.textContent = selectedMode === "assign" ? "뽑을 목록" : "문제 묶음";
     bundleSelect.replaceChildren();
     if (selectedMode !== "assign" && list.length) {
         const randomOption = document.createElement("option");
@@ -1874,7 +1991,7 @@ async function dealToPlayers() {
     }
     const bundle = assignBundle();
     if (!bundle?.items?.length) {
-        throw new Error("나눌 목록이 없습니다.");
+        throw new Error("뽑을 목록이 없습니다.");
     }
     const ids = playerDocs.map((player) => player.id);
     if (!ids.length) {
@@ -1921,14 +2038,14 @@ function renderAssign(room) {
     const secret = room.assignKind === "secret";
     const bundle = assignBundle(room);
     const current = assignDocs.filter((item) => item.data().round === room.assignRound);
-    assignTitle.textContent = room.assignTitle || "역할 배정";
+    assignTitle.textContent = room.assignTitle || "역할·미션 뽑기";
     assignList.replaceChildren();
     if (secret) {
         // 비밀 미션은 큰 화면에 내용을 띄우지 않는다.
-        assignNote.textContent = `${current.length}명에게 비밀 미션을 보냈습니다. 각자 휴대폰에서만 보입니다.`;
+        assignNote.textContent = `${current.length}명에게 비밀 미션을 보냈어요. 각자 휴대폰에서만 보입니다.`;
         return;
     }
-    assignNote.textContent = "역할을 바꾸려면 이름 옆 바꾸기를 누릅니다.";
+    assignNote.textContent = "마음에 안 들면 이름 옆 바꾸기를 누릅니다.";
     const rows = current
         .map((item) => ({ id: item.id, text: item.data().text, team: Number(room.teams?.[item.id] || 0), nickname: nicknameOf(item.id) }))
         .filter((row) => row.nickname)
@@ -1939,7 +2056,7 @@ function renderAssign(room) {
             lastTeam = row.team;
             const heading = document.createElement("li");
             heading.className = "assign-team";
-            heading.textContent = row.team ? `${row.team}모둠` : "모둠 없음";
+            heading.textContent = row.team ? teamLabel(room?.teamNames, row.team) : "모둠 없음";
             assignList.append(heading);
         }
         const item = document.createElement("li");
@@ -2196,6 +2313,14 @@ assignTeamsButton.addEventListener("click", () => {
     const teams = teamCount >= 2 ? dealTeams(playerDocs.map((player) => player.id), teamCount) : {};
     updateDoc(doc(db, "rooms", roomCode), { teamCount, teams })
         .catch((error) => showStatus(toKoreanError(error), true));
+});
+
+suggestNamesButton.addEventListener("click", () => {
+    const inputs = [...teamNameList.querySelectorAll("input")];
+    suggestTeamNames(inputs.length).forEach((name, index) => {
+        inputs[index].value = name;
+    });
+    saveTeamNames();
 });
 
 publishButton.addEventListener("click", () => {

@@ -5,7 +5,9 @@ const FILES = {
     question: { src: "audio/question.mp3", loop: true, volume: 0.4 },
     countdown: { src: "audio/countdown.mp3", loop: false, volume: 0.8 },
     sting: { src: "audio/sting.mp3", loop: false, volume: 0.8 },
-    announce: { src: "audio/announce.mp3", loop: false, volume: 0.8 }
+    announce: { src: "audio/announce.mp3", loop: false, volume: 0.8 },
+    wrong: { src: "audio/wrong.mp3", loop: false, volume: 0.8 },
+    coopfail: { src: "audio/coopfail.mp3", loop: false, volume: 0.8 }
 };
 
 const audios = {};
@@ -13,6 +15,7 @@ let muted = readMuted();
 let current = null;      // 지금 흐르는 배경 장면 이름
 let currentKey = null;   // 같은 장면을 다시 시작할지 가려내는 값
 let countdownKey = null;
+let lastEffectKey = null; // 같은 결과 효과음을 두 번 울리지 않으려고 기억한다
 let countdownOffset = 0;
 let retryBound = false;
 const listeners = new Set();
@@ -90,19 +93,16 @@ export function setScene(name, key = name) {
     if (next === current && key === currentKey) {
         return;
     }
-    if (current && current !== next) {
+    // 장면이나 문제가 바뀌면 앞 문제의 소리를 모두 끄고 처음부터 시작한다(건너뛰기·이전 문제 포함).
+    if (current) {
         stopOne(current);
     }
-    if (next && next === current) {
-        stopOne(next);
-    }
-    if (!next || next !== "question") {
-        stopOne("countdown");
-        countdownKey = null;
-    }
+    stopOne("countdown");
+    countdownKey = null;
     current = next;
     currentKey = key;
     if (next) {
+        lastEffectKey = null;
         play(next);
     }
 }
@@ -120,16 +120,16 @@ export function startCountdown(key, secondsLeft) {
     play("countdown", countdownOffset);
 }
 
-// 문제가 끝났을 때: 배경음을 끄고 효과음 한 번.
-export function playResult(key) {
-    if (current === "result" && currentKey === key) {
+// 결과 효과음 한 번: "sting"(정답이 나왔을 때), "wrong"(정답자가 없을 때), "coopfail"(함께 누르기 실패).
+// 같은 key로는 다시 울리지 않는다.
+export function playResult(key, name = "sting") {
+    if (lastEffectKey === key || !FILES[name]) {
         return;
     }
+    lastEffectKey = key;
     setScene("none");
-    current = "result";
-    currentKey = key;
-    stopOne("sting");
-    play("sting");
+    stopOne(name);
+    play(name);
 }
 
 export function playAnnounce() {
@@ -140,8 +140,7 @@ export function playAnnounce() {
 
 export function stopAll() {
     setScene("none");
-    stopOne("sting");
-    stopOne("announce");
+    ["sting", "wrong", "coopfail", "announce"].forEach(stopOne);
     current = null;
     currentKey = null;
 }

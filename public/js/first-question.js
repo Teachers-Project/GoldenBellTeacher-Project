@@ -99,7 +99,10 @@ export async function loadRound(mode, bundleId, questionIds) {
     const stage = gameSet.stages.find((item) => item.mode === mode);
     const bundle = (gameSet.bundles || []).find((item) => item.id === bundleId);
     const ids = questionIds?.length ? questionIds : (bundle?.questionIds || stage?.questionIds || []);
-    const rules = bundle?.rules || stage?.rules || {};
+    // "랜덤" 묶음은 특정 묶음이 없으므로, 단계 규칙이 없는 모드(초성·어림 등)는 같은 모드 묶음의 규칙(시간·점수)을 쓴다.
+    const stageRules = stage?.rules && Object.keys(stage.rules).length ? stage.rules : null;
+    const modeRules = (gameSet.bundles || []).find((item) => item.mode === mode && item.rules)?.rules;
+    const rules = bundle?.rules || stageRules || modeRules || {};
     const byId = new Map(questions.map((item) => [item.id, item]));
     // 자료에서 빠진 문제는 건너뛴다. 번호는 실제로 나오는 문제 순서대로 다시 매긴다.
     return ids.map((questionId) => byId.get(questionId)).filter(Boolean).map((question, index) => {
