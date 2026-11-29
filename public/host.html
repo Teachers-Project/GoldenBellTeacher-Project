@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design27">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design31">
 </head>
 
 <body class="host">
@@ -44,6 +44,17 @@
                 <button id="mode-chosung" type="button" aria-pressed="false">초성</button>
                 <button id="mode-assign" type="button" aria-pressed="false">역할 배정</button>
             </div>
+            <p class="code-label">모둠</p>
+            <div id="team-mode" class="modes" role="group" aria-label="모둠 방식">
+                <button id="team-none" type="button" aria-pressed="true">안 함</button>
+                <button id="team-seat" type="button" aria-pressed="false">자리 모둠</button>
+                <button id="team-random" type="button" aria-pressed="false">무작위</button>
+            </div>
+            <p id="team-hint" class="hint" hidden></p>
+            <label id="team-setup-label" for="team-setup-count" hidden>모둠 수</label>
+            <select id="team-setup-count" hidden>
+                <option value="2">2모둠</option><option value="3">3모둠</option><option value="4" selected>4모둠</option><option value="5">5모둠</option><option value="6">6모둠</option><option value="7">7모둠</option><option value="8">8모둠</option>
+            </select>
             <p class="code-label">꾸미기</p>
             <div id="theme-swatches" class="swatches" role="group" aria-label="색 테마"></div>
             <div id="font-row" class="font-row" role="group" aria-label="글꼴"></div>
@@ -71,14 +82,18 @@
             <button id="present" class="secondary" type="button">발표</button>
             <button id="reset" class="secondary" type="button">새 방</button>
             <div id="team-tools" hidden>
-                <label for="team-count">팀</label>
+                <label for="team-count">모둠</label>
                 <select id="team-count">
                     <option value="0">혼자</option>
-                    <option value="2">2팀</option>
-                    <option value="3">3팀</option>
-                    <option value="4">4팀</option>
+                    <option value="2">2모둠</option>
+                    <option value="3">3모둠</option>
+                    <option value="4">4모둠</option>
+                    <option value="5">5모둠</option>
+                    <option value="6">6모둠</option>
+                    <option value="7">7모둠</option>
+                    <option value="8">8모둠</option>
                 </select>
-                <button id="assign-teams" class="secondary" type="button">팀 나누기</button>
+                <button id="assign-teams" class="secondary" type="button">모둠 나누기</button>
             </div>
             <button id="start" class="primary" type="button" hidden>문제 시작</button>
             <section id="roulette" hidden>
@@ -127,7 +142,7 @@
             <button id="next" class="primary" type="button" hidden>다음</button>
             <button id="back-board" class="primary" type="button" hidden>번호판</button>
             <section id="ranking" hidden>
-                <h2 id="team-ranking-title" hidden>팀 순위</h2>
+                <h2 id="team-ranking-title" hidden>모둠 순위</h2>
                 <ol id="team-ranking-list" class="team-list" hidden></ol>
                 <h2>순위</h2>
                 <ol id="ranking-list"></ol>
@@ -152,7 +167,7 @@
             <button id="announce-close" class="secondary" type="button">닫기</button>
         </div>
     </section>
-    <script type="module" src="js/host.js?v=20261127-design27"></script>
+    <script type="module" src="js/host.js?v=20261127-design31"></script>
 </body>
 
 </html>

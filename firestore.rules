@@ -118,7 +118,12 @@ service cloud.firestore {
           && !request.resource.data.nickname.matches('.*지랄.*')
           && !request.resource.data.nickname.matches('.*개새끼.*')
           && request.resource.data.joinedAt is timestamp
-          && request.resource.data.keys().hasOnly(["nickname", "joinedAt"]);
+          && request.resource.data.keys().hasOnly(["nickname", "joinedAt", "team"])
+          && (!("team" in request.resource.data)
+            || (request.resource.data.team is int
+              && request.resource.data.team >= 1
+              && request.resource.data.team <= 8
+              && request.resource.data.team <= get(/databases/$(database)/documents/rooms/$(roomId)).data.get('teamCount', 0)));
 
         allow delete: if request.auth != null
           && (request.auth.uid == playerId

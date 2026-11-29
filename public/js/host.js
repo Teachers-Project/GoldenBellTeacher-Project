@@ -81,6 +81,16 @@ const logoInput = document.getElementById("logo-input");
 const logoClear = document.getElementById("logo-clear");
 const logoStatus = document.getElementById("logo-status");
 let chosenTheme = { ...DEFAULT_THEME };
+const TEAM_HINTS = {
+    none: "",
+    seat: "학생이 입장할 때 자기 모둠을 고릅니다. 대기실에서 교사가 옮길 수 있습니다.",
+    random: "대기실에서 '모둠 나누기'를 누르면 무작위로 나뉩니다."
+};
+const teamModeButtons = { none: document.getElementById("team-none"), seat: document.getElementById("team-seat"), random: document.getElementById("team-random") };
+const teamSetupCount = document.getElementById("team-setup-count");
+const teamSetupLabel = document.getElementById("team-setup-label");
+const teamHint = document.getElementById("team-hint");
+let chosenTeamMode = "none";
 const audienceTeacherButton = document.getElementById("audience-teacher");
 const audienceStudentButton = document.getElementById("audience-student");
 const audienceSchoolButton = document.getElementById("audience-school");
@@ -245,18 +255,34 @@ function renderPlayers() {
         return;
     }
 
+    const teamsOpen = liveRoom?.teamMode !== "none" && (hasTeams() || liveRoom?.teamMode === "seat");
+    const teamLimit = Number(liveRoom?.teamCount || 0);
+    if (teamsOpen) {
+        // 모둠 번호 순으로 묶어 보여 준다. 모둠이 없는 학생은 맨 아래.
+        players.sort((left, right) => {
+            const a = Number(liveRoom?.teams?.[left.id] || 99);
+            const b = Number(liveRoom?.teams?.[right.id] || 99);
+            return a - b || left.nickname.localeCompare(right.nickname, "ko");
+        });
+    }
     players.forEach((player) => {
         const item = document.createElement("li");
         const team = Number(liveRoom?.teams?.[player.id] || 0);
-        item.textContent = team ? `${team}팀 ${player.nickname}` : player.nickname;
-        if (liveRoom?.phase === "lobby" && Number(liveRoom.teamCount) >= 2) {
-            const change = document.createElement("button");
-            change.type = "button";
-            change.className = "secondary";
-            change.textContent = "팀 바꾸기";
-            change.addEventListener("click", () => {
-                const teams = { ...(liveRoom.teams || {}) };
-                teams[player.id] = cycleTeam(teams[player.id], Number(liveRoom.teamCount));
+        item.textContent = team ? `${team}모둠 ${player.nickname}` : player.nickname;
+        if (liveRoom?.phase === "lobby" && teamLimit >= 2 && teamsOpen) {
+            const change = document.createElement("select");
+            change.setAttribute("aria-label", `${player.nickname} 모둠 옮기기`);
+            const blank = new Option("모둠 옮기기", "");
+            change.append(blank);
+            for (let number = 1; number <= teamLimit; number += 1) {
+                change.append(new Option(`${number}모둠`, String(number)));
+            }
+            change.addEventListener("change", () => {
+                const target = Number(change.value);
+                if (target < 1 || target > teamLimit) {
+                    return;
+                }
+                const teams = { ...(liveRoom.teams || {}), [player.id]: target };
                 updateDoc(doc(db, "rooms", roomCode), { teams })
                     .catch((error) => showStatus(toKoreanError(error), true));
             });
@@ -282,10 +308,33 @@ function renderPlayers() {
     });
 }
 
+// 자리 모둠: 학생이 입장 때 고른 모둠을 방의 teams에 채운다. 교사가 이미 정한 학생은 건드리지 않는다.
+function syncSeatTeams() {
+    if (!liveRoom || liveRoom.teamMode !== "seat" || liveRoom.phase !== "lobby") {
+        return;
+    }
+    const count = Number(liveRoom.teamCount || 0);
+    const teams = { ...(liveRoom.teams || {}) };
+    let changed = false;
+    playerDocs.forEach((player) => {
+        const picked = Number(player.data().team || 0);
+        if (!teams[player.id] && picked >= 1 && picked <= count) {
+            teams[player.id] = picked;
+            changed = true;
+        }
+    });
+    if (changed) {
+        liveRoom = { ...liveRoom, teams };
+        updateDoc(doc(db, "rooms", roomCode), { teams })
+            .catch((error) => showStatus(toKoreanError(error), true));
+    }
+}
+
 function watchPlayers(code) {
     stopPlayers?.();
     stopPlayers = onSnapshot(collection(db, "rooms", code, "players"), (snapshot) => {
         playerDocs = snapshot.docs;
+        syncSeatTeams();
         renderPlayers();
         if (liveRoom?.phase === "ranking") {
             showRanking();
@@ -931,7 +980,7 @@ function renderTeamRanking() {
     const standings = teamStandings(playerDocs.map((player) => player.id), liveRoom.teams, (id) => resultsById.get(id)?.points || 0);
     standings.forEach((row, index) => {
         const item = document.createElement("li");
-        item.textContent = `${index + 1}위 ${row.team}팀 · 평균 ${row.average}점 · ${row.members}명 합계 ${row.total}점`;
+        item.textContent = `${index + 1}위 ${row.team}모둠 · 평균 ${row.average}점 · ${row.members}명 합계 ${row.total}점`;
         teamRankingList.append(item);
     });
 }
@@ -1113,7 +1162,7 @@ function renderCoopTeams(room) {
     const standings = teamStandings(playerDocs.map((player) => player.id), room.teams, (id) => counts.get(id) || 0);
     standings.forEach((row) => {
         const item = document.createElement("li");
-        item.textContent = `${row.team}팀 ${row.total}번 · 1인 평균 ${row.average}번`;
+        item.textContent = `${row.team}모둠 ${row.total}번 · 1인 평균 ${row.average}번`;
         coopTeams.append(item);
     });
 }
@@ -1170,8 +1219,10 @@ function watchRoom(code) {
         }
         if (!room || room.phase === "lobby") {
             liveRoom = room || null;
+            syncSeatTeams();
             startButton.hidden = false;
-            teamTools.hidden = false;
+            // 방 만들 때 '안 함'·'자리 모둠'을 골랐으면 무작위 나누기 도구를 숨긴다. 예전 방은 그대로 보인다.
+            teamTools.hidden = !(!room?.teamMode || room.teamMode === "random");
             questionSection.hidden = true;
             boardSection.hidden = true;
             rankingSection.hidden = true;
@@ -1355,9 +1406,14 @@ async function createRoom() {
                 mode,
                 audience: selectedAudience,
                 theme: normalizeTheme({ ...chosenTheme, title: titleInput.value }),
+                teamMode: chosenTeamMode,
+                ...(chosenTeamMode === "none" ? {} : { teamCount: Number(teamSetupCount.value) }),
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
                 ...(roomRoundIds.length ? { roundIds: roomRoundIds } : {})
             });
+            if (chosenTeamMode !== "none") {
+                teamCountSelect.value = teamSetupCount.value;
+            }
             showRoom(code);
             return;
         }
@@ -1735,7 +1791,7 @@ function renderAssign(room) {
             lastTeam = row.team;
             const heading = document.createElement("li");
             heading.className = "assign-team";
-            heading.textContent = row.team ? `${row.team}팀` : "팀 없음";
+            heading.textContent = row.team ? `${row.team}모둠` : "모둠 없음";
             assignList.append(heading);
         }
         const item = document.createElement("li");
@@ -1863,6 +1919,24 @@ document.addEventListener("fullscreenchange", () => {
     document.body.classList.toggle("presenting", presenting);
     presentButton.textContent = presenting ? "발표 끄기" : "발표";
 });
+
+function renderTeamMode() {
+    Object.entries(teamModeButtons).forEach(([key, button]) => {
+        button.setAttribute("aria-pressed", String(key === chosenTeamMode));
+    });
+    const on = chosenTeamMode !== "none";
+    teamSetupLabel.hidden = !on;
+    teamSetupCount.hidden = !on;
+    teamHint.textContent = TEAM_HINTS[chosenTeamMode];
+    teamHint.hidden = !on;
+}
+Object.entries(teamModeButtons).forEach(([key, button]) => {
+    button.addEventListener("click", () => {
+        chosenTeamMode = key;
+        renderTeamMode();
+    });
+});
+renderTeamMode();
 
 function renderSwatches() {
     swatchBox.replaceChildren(...THEMES.map((theme) => {

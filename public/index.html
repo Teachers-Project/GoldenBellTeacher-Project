@@ -9,20 +9,32 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design27">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design31">
 </head>
 
 <body>
     <main>
         <div class="eyebrow"><a class="brand-link" href="guide.html" aria-label="클래스벨 사용 안내로 이동"><img src="brand/logo.png" alt="" width="32" height="32"><span>클래스벨</span></a></div>
         <h1>입장</h1>
-        <p class="hint">큰 화면은 호스트, 휴대폰은 참가 화면을 엽니다. 문제는 에디터에서 만듭니다.</p>
-        <p class="hint"><a href="guide.html">사용 안내 보기</a></p>
-        <nav class="entry">
-            <a class="entry-link" href="host.html">호스트 화면</a>
-            <a class="entry-link" href="join.html">참가 화면</a>
-            <a class="entry-link" href="editor.html">문제 에디터</a>
+        <p class="hint">어느 화면으로 들어갈지 골라 주세요.</p>
+        <nav class="choose" aria-label="화면 선택">
+            <a class="choose-row" href="join.html">
+                <span class="choose-who">학생</span>
+                <strong>참가 화면</strong>
+                <span class="choose-desc">휴대폰에서 방 코드와 이름을 입력해 참여합니다.</span>
+            </a>
+            <a class="choose-row" href="host.html">
+                <span class="choose-who">교사</span>
+                <strong>호스트 화면</strong>
+                <span class="choose-desc">큰 화면에서 방을 만들고 문제를 진행합니다.</span>
+            </a>
+            <a class="choose-row" href="editor.html">
+                <span class="choose-who">교사</span>
+                <strong>문제 에디터</strong>
+                <span class="choose-desc">문제를 만들어 파일로 저장합니다. 구글 교사 계정 로그인이 필요합니다.</span>
+            </a>
         </nav>
+        <p class="hint choose-guide"><a href="guide.html">클래스벨 사용 안내 보기</a></p>
     </main>
 </body>
 
