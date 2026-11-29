@@ -267,3 +267,25 @@ export function nextItem(current, items) {
     const index = list.indexOf(current);
     return list[(index + 1) % list.length];
 }
+
+// 바로 앞 문제. 첫 문제이거나 없는 문제면 null.
+export function previousOf(round, id) {
+    const index = round.findIndex((item) => item.id === id);
+    return index > 0 ? { question: round[index - 1], index: index - 1 } : null;
+}
+
+// 연속 정답: 3연속부터 문제 기본 점수의 10%씩, 최대 3단계(30%)까지 더 준다.
+export const STREAK_START = 3;
+export const STREAK_MAX_STEPS = 3;
+
+export function nextStreak(before, counted) {
+    return counted ? (Number(before) || 0) + 1 : 0;
+}
+
+export function streakBonus(streak, basePoints) {
+    if (!(streak >= STREAK_START) || !(basePoints > 0)) {
+        return 0;
+    }
+    const steps = Math.min(streak - STREAK_START + 1, STREAK_MAX_STEPS);
+    return Math.round(basePoints * 0.1) * steps;
+}

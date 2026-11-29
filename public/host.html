@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design36">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design40">
 </head>
 
 <body class="host">
@@ -32,6 +32,9 @@
             </select>
             <label id="subject-label" for="subject" hidden>과목</label>
             <select id="subject" hidden></select>
+            <p class="code-label">수업 프리셋</p>
+            <div id="preset-list" class="modes" role="group" aria-label="수업 프리셋"></div>
+            <p id="preset-hint" class="hint" hidden></p>
             <p class="code-label">모드</p>
             <div class="modes">
                 <button id="mode-speed" type="button" aria-pressed="true">속도 퀴즈</button>
@@ -60,6 +63,7 @@
                 <option value="0" selected>묶음 기본값</option>
                 <option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option value="30">30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option>
             </select>
+            <label class="check-row" for="streak-bonus"><input id="streak-bonus" type="checkbox"> 연속 정답 보너스 (3연속부터 점수 추가)</label>
             <p class="code-label">꾸미기</p>
             <div id="theme-swatches" class="swatches" role="group" aria-label="색 테마"></div>
             <div id="font-row" class="font-row" role="group" aria-label="글꼴"></div>
@@ -142,6 +146,7 @@
             <div id="controls" class="controls" hidden>
                 <button id="add-time" class="secondary control" type="button">시간 +10초</button>
                 <button id="close-now" class="secondary control" type="button">지금 마감</button>
+                <button id="prev-question" class="secondary control" type="button" hidden>이전 문제</button>
                 <button id="skip" class="secondary control" type="button">건너뛰기</button>
                 <label class="auto-close"><input id="auto-close" type="checkbox"> 모두 답하면 자동 마감</label>
             </div>
@@ -175,7 +180,7 @@
             <button id="announce-close" class="secondary" type="button">닫기</button>
         </div>
     </section>
-    <script type="module" src="js/host.js?v=20261127-design36"></script>
+    <script type="module" src="js/host.js?v=20261127-design40"></script>
 </body>
 
 </html>
