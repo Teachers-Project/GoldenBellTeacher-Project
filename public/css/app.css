@@ -716,7 +716,20 @@ body.host #room {
     margin-top: 40px;
 }
 
-body.host #present {
+/* 방 코드 아래 보조 버튼: 한 줄에 같은 높이·같은 간격으로 놓는다. */
+body.host .room-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+body.host .room-actions > button.secondary,
+body.host .room-actions > button.secondary + button.secondary {
+    margin: 0;
+}
+
+body.host #start {
     margin-top: 24px;
 }
 

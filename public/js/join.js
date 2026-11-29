@@ -13,6 +13,28 @@ import { rouletteView } from "./roulette.js";
 import { resultMessage } from "./standing.js";
 
 const JOIN_KEY = "goldenbell.join";
+// 브라우저를 닫았다 열어도 같은 방으로 돌아오도록 localStorage에 둔다. 오래된 기록은 쓰지 않는다.
+const JOIN_KEEP_MS = 6 * 60 * 60 * 1000;
+function readSavedJoin() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(JOIN_KEY) || "null");
+        if (saved && typeof saved.code === "string" && typeof saved.nickname === "string" && Date.now() - Number(saved.savedAt || 0) < JOIN_KEEP_MS) {
+            return saved;
+        }
+    } catch (error) {
+        // 읽을 수 없는 기록은 없는 것으로 본다.
+    }
+    clearSavedJoin();
+    return null;
+}
+function clearSavedJoin() {
+    try {
+        localStorage.removeItem(JOIN_KEY);
+        sessionStorage.removeItem(JOIN_KEY);
+    } catch (error) {
+        // 저장소를 못 쓰는 브라우저에서는 건너뛴다.
+    }
+}
 const presetCode = new URLSearchParams(location.search).get("code") || "";
 const form = document.getElementById("join-form");
 const codeInput = document.getElementById("code-input");
@@ -369,7 +391,9 @@ function showGoldenbellBody(room) {
         type: room.questionType,
         prompt: room.prompt,
         image: room.image || "",
-        deadline: Number.POSITIVE_INFINITY
+        deadline: room.startedAt?.toMillis && room.timeLimitSec
+            ? room.startedAt.toMillis() + room.timeLimitSec * 1000
+            : Number.POSITIVE_INFINITY
     };
     if (!sameQuestion) {
         resultLabel = "";
@@ -404,6 +428,17 @@ function showGoldenbellBody(room) {
     answerStatus.hidden = !(latestResult?.eliminated && latestResult.revivesLeft > 0);
     answerStatus.textContent = answerStatus.hidden ? "" : "탈락. 맞히면 돌아옵니다.";
     renderChoiceButtons(room.choices || []);
+    if (Number.isFinite(activeQuestion.deadline)) {
+        stopAnswerTimer = setInterval(() => {
+            if (!activeQuestion || hasAnswered || resultLabel) {
+                return;
+            }
+            if (Date.now() >= activeQuestion.deadline) {
+                showAnswerMessage("시간이 끝났습니다.");
+                clearInterval(stopAnswerTimer);
+            }
+        }, 200);
+    }
 }
 
 function showQuestionControls(question) {
@@ -664,7 +699,7 @@ document.getElementById("leave-room").addEventListener("click", () => {
 function leaveRoom(message) {
     applyTheme(null, document.getElementById("room-title"), document.getElementById("room-logo"));
     rankingView.hidden = true;
-    sessionStorage.removeItem(JOIN_KEY);
+    clearSavedJoin();
     stopRoom?.();
     stopRoom = null;
     stopOwnAnswer?.();
@@ -799,7 +834,11 @@ async function joinRoom(code, nickname, team = 0) {
         ...(team >= 1 && team <= teamCount ? { team } : {})
     });
     teamPick.hidden = true;
-    sessionStorage.setItem(JOIN_KEY, JSON.stringify({ code, nickname }));
+    try {
+        localStorage.setItem(JOIN_KEY, JSON.stringify({ code, nickname, savedAt: Date.now() }));
+    } catch (error) {
+        // 저장하지 못해도 입장은 계속된다.
+    }
     showWaiting(code, nickname);
 }
 
@@ -928,15 +967,21 @@ onAuthStateChanged(auth, async (user) => {
         return;
     }
 
-    const saved = sessionStorage.getItem(JOIN_KEY);
+    // 새로고침·재시작 뒤 복귀: 방과 내 참가 기록이 아직 있을 때만 다시 들어간다.
+    // 교사가 내보냈거나 방이 사라졌다면 입장 화면으로 둔다.
+    const saved = readSavedJoin();
     if (!saved) {
         return;
     }
     try {
-        const { code, nickname } = JSON.parse(saved);
-        await joinRoom(code, nickname);
+        const room = await getDoc(doc(db, "rooms", saved.code));
+        const me = room.exists() ? await getDoc(doc(db, "rooms", saved.code, "players", currentUser.uid)) : null;
+        if (!me?.exists()) {
+            clearSavedJoin();
+            return;
+        }
+        showWaiting(saved.code, me.data().nickname || saved.nickname);
     } catch (error) {
-        sessionStorage.removeItem(JOIN_KEY);
         showStatus(toKoreanError(error), true);
     }
 });

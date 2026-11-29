@@ -23,6 +23,7 @@ import { canPublishText } from "./nickname.js";
 import { parseQuestionFile, toRound } from "./question-file.js";
 import { rankPlayers, summarizeRanking, TOP_COUNT } from "./ranking.js";
 import { showImage } from "./question-image.js";
+import { isMuted, onMuteChange, playAnnounce, playResult, setMuted, setScene, startCountdown, stopAll } from "./sound.js";
 import { fillChoice } from "./choice-item.js";
 import { choiceLabel, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, questionTypeOf, roundInput, roundScore, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
@@ -88,6 +89,7 @@ const TEAM_HINTS = {
 };
 const teamModeButtons = { none: document.getElementById("team-none"), seat: document.getElementById("team-seat"), random: document.getElementById("team-random") };
 const teamSetupCount = document.getElementById("team-setup-count");
+const timeLimitSelect = document.getElementById("time-limit");
 const teamSetupLabel = document.getElementById("team-setup-label");
 const teamHint = document.getElementById("team-hint");
 let chosenTeamMode = "none";
@@ -371,6 +373,12 @@ function watchResults(code) {
     });
 }
 
+// 방을 만들 때 고른 제한 시간이 있으면 그것을, 없으면 묶음·파일의 기본값을 쓴다.
+function limitFor(fallback) {
+    const chosen = Number(liveRoom?.timeLimitChoice || 0);
+    return chosen >= 5 && chosen <= 600 ? chosen : fallback;
+}
+
 function roomQuestionPatch(question, index) {
     return {
         phase: "question",
@@ -383,7 +391,7 @@ function roomQuestionPatch(question, index) {
         image: question.image || "",
         sliderMin: Number(question.sliderMin ?? 0),
         sliderMax: Number(question.sliderMax ?? 100),
-        timeLimitSec: question.timeLimitSec,
+        timeLimitSec: limitFor(question.timeLimitSec),
         questionIndex: index,
         startedAt: serverTimestamp(),
         revealedAnswers: [],
@@ -536,9 +544,6 @@ function paintClock() {
     if (room?.phase === "lobby") {
         return;
     }
-    if ((room.mode || roomMode) === "goldenbell") {
-        return;
-    }
     if (!room?.startedAt || !room.timeLimitSec) {
         return;
     }
@@ -551,6 +556,9 @@ function paintClock() {
     }
     const left = remainingSeconds(room.startedAt, room.timeLimitSec);
     timerText.textContent = String(left);
+    if (left > 0 && left <= 5) {
+        startCountdown(`${room.questionId}`, left);
+    }
     if (left === 0) {
         scoreQuestion(room);
     }
@@ -637,7 +645,7 @@ function showQuestion(room, question) {
     rankingSection.hidden = true;
     roster.hidden = false;
     questionSection.hidden = false;
-    timerText.hidden = goldenbell;
+    timerText.hidden = false;
     promptText.textContent = question.prompt;
     showImage(questionImage, question.image);
     renderChoices(showsChoices(room, goldenbell) ? question.choices : []);
@@ -670,7 +678,7 @@ function showResult(room, question) {
     rankingSection.hidden = true;
     roster.hidden = false;
     questionSection.hidden = false;
-    timerText.hidden = goldenbell;
+    timerText.hidden = false;
     promptText.textContent = question.prompt;
     showImage(questionImage, question.image);
     renderChoices(showsChoices(room, goldenbell) ? question.choices : []);
@@ -930,6 +938,32 @@ function renderPlayerReview() {
 // 순위 발표 화면: 5위부터 한 줄씩 열어 1위를 마지막에 보여 준다.
 let announceRows = [];
 let announceShown = 0;
+let announceTeamRows = [];
+let announceStage = "person";
+const announceTitle = document.getElementById("announce-title");
+
+// 모둠 순위: 1인 평균 점수가 높은 순서. 평균이 같으면 같은 순위.
+function rankTeams() {
+    if (!hasTeams()) {
+        return [];
+    }
+    const standings = teamStandings(playerDocs.map((player) => player.id), liveRoom.teams, (id) => resultsById.get(id)?.points || 0);
+    let rank = 0;
+    return standings.map((row, index) => {
+        if (index === 0 || row.average !== standings[index - 1].average) {
+            rank = index + 1;
+        }
+        return { ...row, rank };
+    });
+}
+
+function startAnnounceStage(stage) {
+    announceStage = stage;
+    announceShown = 0;
+    announceList.replaceChildren();
+    announceTitle.textContent = stage === "team" ? "모둠 순위 발표" : "순위 발표";
+    announceRows = stage === "team" ? announceTeamRows.slice().reverse() : announceRows;
+}
 
 function openAnnounce() {
     const rows = rankPlayers(playerDocs.map((player) => ({
@@ -937,31 +971,42 @@ function openAnnounce() {
         nickname: player.data().nickname,
         points: resultsById.get(player.id)?.points || 0
     }))).filter((player) => player.rank <= TOP_COUNT);
+    announceTeamRows = rankTeams();
     announceRows = rows.slice().reverse();
-    announceShown = 0;
-    announceList.replaceChildren();
+    // 개인 순위가 없고 모둠만 있으면 모둠 순위부터 시작한다.
+    startAnnounceStage(announceRows.length === 0 && announceTeamRows.length ? "team" : "person");
     announceNext.hidden = announceRows.length === 0;
     announceNext.textContent = "다음 순위";
     announceSection.hidden = false;
+    playAnnounce();
     announceNext.focus();
 }
 
 function revealNextRank() {
     if (announceShown >= announceRows.length) {
-        closeAnnounce();
-        return;
+        if (announceStage === "person" && announceTeamRows.length) {
+            startAnnounceStage("team");
+        } else {
+            closeAnnounce();
+            return;
+        }
     }
-    const player = announceRows[announceShown];
+    const row = announceRows[announceShown];
     announceShown += 1;
     const item = document.createElement("li");
-    item.className = player.rank === 1 ? "first" : "";
+    item.className = row.rank === 1 ? "first" : "";
+    const isTeam = announceStage === "team";
     item.append(
-        Object.assign(document.createElement("span"), { className: "rank", textContent: `${player.rank}위` }),
-        Object.assign(document.createElement("span"), { className: "name", textContent: player.nickname }),
-        Object.assign(document.createElement("span"), { className: "pts", textContent: `${player.points}점` })
+        Object.assign(document.createElement("span"), { className: "rank", textContent: `${row.rank}위` }),
+        Object.assign(document.createElement("span"), { className: "name", textContent: isTeam ? `${row.team}모둠 (${row.members}명)` : row.nickname }),
+        Object.assign(document.createElement("span"), { className: "pts", textContent: isTeam ? `평균 ${row.average}점` : `${row.points}점` })
     );
     announceList.prepend(item);
-    announceNext.textContent = announceShown >= announceRows.length ? "마치기" : "다음 순위";
+    if (announceShown < announceRows.length) {
+        announceNext.textContent = "다음 순위";
+    } else {
+        announceNext.textContent = !isTeam && announceTeamRows.length ? "모둠 순위 보기" : "마치기";
+    }
 }
 
 function closeAnnounce() {
@@ -1219,6 +1264,7 @@ function watchRoom(code) {
         }
         if (!room || room.phase === "lobby") {
             liveRoom = room || null;
+            setScene(room ? "lobby" : "none");
             syncSeatTeams();
             startButton.hidden = false;
             // 방 만들 때 '안 함'·'자리 모둠'을 골랐으면 무작위 나누기 도구를 숨긴다. 예전 방은 그대로 보인다.
@@ -1238,6 +1284,9 @@ function watchRoom(code) {
             return;
         }
         teamTools.hidden = true;
+        if (room.phase === "assign" || room.phase === "spin" || room.phase === "tap" || room.phase === "tap-result" || room.phase === "ranking" || room.phase === "board") {
+            setScene("none");
+        }
         if (room.phase === "assign") {
             liveRoom = room;
             renderAssign(room);
@@ -1286,10 +1335,13 @@ function watchRoom(code) {
         }
         liveRoom = room;
         const question = round.find((item) => item.id === room.questionId) || round[0];
+        const soundKey = `${room.questionId}`;
         if (room.phase === "result") {
+            playResult(soundKey);
             showResult(room, question);
             return;
         }
+        setScene("question", soundKey);
         showQuestion(room, question);
     }, (error) => {
         showStatus(toKoreanError(error), true);
@@ -1336,7 +1388,7 @@ async function beginRound() {
             lastTapTotal = 0;
             await updateDoc(doc(db, "rooms", roomCode), {
                 phase: "tap",
-                timeLimitSec: Number(rules.timeLimitSec || 20),
+                timeLimitSec: limitFor(Number(rules.timeLimitSec || 20)),
                 targetCount: Number(rules.targetCount || 100),
                 startedAt: serverTimestamp()
             });
@@ -1407,6 +1459,7 @@ async function createRoom() {
                 audience: selectedAudience,
                 theme: normalizeTheme({ ...chosenTheme, title: titleInput.value }),
                 teamMode: chosenTeamMode,
+                ...(Number(timeLimitSelect.value) > 0 ? { timeLimitChoice: Number(timeLimitSelect.value) } : {}),
                 ...(chosenTeamMode === "none" ? {} : { teamCount: Number(teamSetupCount.value) }),
                 ...(roomBundleId ? { bundleId: roomBundleId } : {}),
                 ...(roomRoundIds.length ? { roundIds: roomRoundIds } : {})
@@ -1845,6 +1898,7 @@ function stopRoomWatchers() {
 }
 
 async function resetRoom() {
+    stopAll();
     const code = roomCode;
     resetButton.disabled = true;
     stopRoomWatchers();
@@ -2225,3 +2279,14 @@ fileClearButton.addEventListener("click", () => {
     setFileRound(null);
     showFileStatus([]);
 });
+
+// 소리 켜기/끄기 (큰 화면 전용, 선택은 이 브라우저에 기억된다)
+const soundToggle = document.getElementById("sound-toggle");
+function paintSoundToggle() {
+    const off = isMuted();
+    soundToggle.textContent = off ? "소리 꺼짐" : "소리 켜짐";
+    soundToggle.setAttribute("aria-pressed", String(!off));
+}
+soundToggle.addEventListener("click", () => setMuted(!isMuted()));
+onMuteChange(paintSoundToggle);
+paintSoundToggle();

@@ -66,7 +66,7 @@
         "q2"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -187,7 +187,7 @@
         "g20"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -221,7 +221,7 @@
         "g40"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -255,7 +255,7 @@
         "g60"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -289,7 +289,7 @@
         "g80"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -323,7 +323,7 @@
         "g100"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -387,7 +387,7 @@
         "a50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -451,7 +451,7 @@
         "b50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -515,7 +515,7 @@
         "c50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -579,7 +579,7 @@
         "d50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -643,7 +643,7 @@
         "e50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -707,7 +707,7 @@
         "f50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -771,7 +771,7 @@
         "h50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
@@ -835,7 +835,7 @@
         "i50"
       ],
       "rules": {
-        "timeLimitSec": 20,
+        "timeLimitSec": 15,
         "points": 100,
         "elimination": true,
         "reviveCount": 1
