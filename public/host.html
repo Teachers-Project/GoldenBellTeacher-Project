@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design31">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design36">
 </head>
 
 <body class="host">
@@ -55,6 +55,11 @@
             <select id="team-setup-count" hidden>
                 <option value="2">2모둠</option><option value="3">3모둠</option><option value="4" selected>4모둠</option><option value="5">5모둠</option><option value="6">6모둠</option><option value="7">7모둠</option><option value="8">8모둠</option>
             </select>
+            <label for="time-limit">문제당 제한 시간</label>
+            <select id="time-limit">
+                <option value="0" selected>묶음 기본값</option>
+                <option value="10">10초</option><option value="15">15초</option><option value="20">20초</option><option value="30">30초</option><option value="45">45초</option><option value="60">60초</option><option value="90">90초</option>
+            </select>
             <p class="code-label">꾸미기</p>
             <div id="theme-swatches" class="swatches" role="group" aria-label="색 테마"></div>
             <div id="font-row" class="font-row" role="group" aria-label="글꼴"></div>
@@ -79,8 +84,11 @@
             <p class="code-label">방 코드</p>
             <p id="code" class="code"></p>
             <canvas id="qr" hidden></canvas>
-            <button id="present" class="secondary" type="button">발표</button>
-            <button id="reset" class="secondary" type="button">새 방</button>
+            <div class="room-actions">
+                <button id="present" class="secondary" type="button">발표</button>
+                <button id="sound-toggle" class="secondary control" type="button" aria-pressed="true">소리 켜짐</button>
+                <button id="reset" class="secondary" type="button">새 방</button>
+            </div>
             <div id="team-tools" hidden>
                 <label for="team-count">모둠</label>
                 <select id="team-count">
@@ -160,14 +168,14 @@
         </section>
     </main>
     <section id="announce" class="announce" hidden aria-live="polite">
-        <h2>순위 발표</h2>
+        <h2 id="announce-title">순위 발표</h2>
         <ol id="announce-list" class="announce-list"></ol>
         <div class="announce-actions">
             <button id="announce-next" class="primary" type="button">다음 순위</button>
             <button id="announce-close" class="secondary" type="button">닫기</button>
         </div>
     </section>
-    <script type="module" src="js/host.js?v=20261127-design31"></script>
+    <script type="module" src="js/host.js?v=20261127-design36"></script>
 </body>
 
 </html>
