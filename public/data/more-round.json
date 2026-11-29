@@ -70,7 +70,27 @@
         "tp07",
         "tp08",
         "tp09",
-        "tp10"
+        "tp10",
+        "tp11",
+        "tp12",
+        "tp13",
+        "tp14",
+        "tp15",
+        "tp16",
+        "tp17",
+        "tp18",
+        "tp19",
+        "tp20",
+        "tp21",
+        "tp22",
+        "tp23",
+        "tp24",
+        "tp25",
+        "tp26",
+        "tp27",
+        "tp28",
+        "tp29",
+        "tp30"
       ],
       "rules": {
         "timeLimitSec": 20,
@@ -92,7 +112,27 @@
         "sp07",
         "sp08",
         "sp09",
-        "sp10"
+        "sp10",
+        "sp11",
+        "sp12",
+        "sp13",
+        "sp14",
+        "sp15",
+        "sp16",
+        "sp17",
+        "sp18",
+        "sp19",
+        "sp20",
+        "sp21",
+        "sp22",
+        "sp23",
+        "sp24",
+        "sp25",
+        "sp26",
+        "sp27",
+        "sp28",
+        "sp29",
+        "sp30"
       ],
       "rules": {
         "timeLimitSec": 20,
@@ -112,7 +152,11 @@
         "발표이 · 결과를 발표해요",
         "칭찬이 · 친구 의견을 칭찬해요",
         "지킴이 · 시간과 규칙을 챙겨요",
-        "자료지기 · 자료를 준비해요"
+        "자료지기 · 자료를 준비해요",
+        "질문이 · 궁금한 것을 먼저 물어요",
+        "정리왕 · 끝나고 자리를 정리해요",
+        "분위기메이커 · 즐거운 분위기를 만들어요",
+        "응원단장 · 친구들을 힘차게 응원해요"
       ],
       "questionIds": []
     },
@@ -137,7 +181,12 @@
         "선생님께 감사 인사 한마디 하기",
         "주변 정리 하나 도와주기",
         "친구의 말을 끝까지 듣고 고개 끄덕이기",
-        "누군가에게 '같이 하자'고 말 걸기"
+        "누군가에게 '같이 하자'고 말 걸기",
+        "친구가 웃을 만한 말 한마디 건네기",
+        "옆 사람 물건을 떨어뜨리면 먼저 주워 주기",
+        "오늘 들은 좋은 말을 한 가지 기억해 두기",
+        "모르는 친구에게 먼저 이름 물어보기",
+        "발표가 끝나면 '수고했어'라고 말해 주기"
       ],
       "questionIds": []
     },
@@ -157,7 +206,93 @@
         "오늘 처음 만난 사람 이름 외우기",
         "게임 중 '역시 담임!'을 한 번 외치기",
         "끝날 때 가장 먼저 박수 치기",
-        "누군가의 학교 자랑 하나 듣기"
+        "누군가의 학교 자랑 하나 듣기",
+        "가장 조용한 분께 먼저 말 걸기",
+        "누군가의 올해 좋았던 일 하나 물어보기",
+        "옆 선생님께 오늘 점심 메뉴 추천받기",
+        "처음 보는 분과 공통점 세 가지 찾기",
+        "마칠 때 한 사람에게 '덕분에 즐거웠어요' 말하기",
+        "누군가의 최근 수업 아이디어 하나 듣기"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-class",
+      "mode": "assign",
+      "title": "교실 1인 1역",
+      "kind": "role",
+      "audience": "student",
+      "items": [
+        "칠판 지킴이 · 칠판을 깨끗이 지켜요",
+        "불 끄미 · 교실 불을 꺼요",
+        "창문 지기 · 창문을 열고 닫아요",
+        "화분 도우미 · 화분에 물을 줘요",
+        "우유 도우미 · 우유 상자를 챙겨요",
+        "알림이 · 공지를 친구들에게 알려요",
+        "정리 대장 · 사물함 정리를 살펴요",
+        "분리수거 요정 · 쓰레기를 잘 나눠요",
+        "도서 지기 · 학급 책을 챙겨요",
+        "안전 요원 · 복도 질서를 살펴요",
+        "시간 지킴이 · 쉬는 시간 종료를 알려요",
+        "칭찬 담당 · 오늘의 칭찬을 찾아요"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-debate",
+      "mode": "assign",
+      "title": "토론 역할",
+      "kind": "role",
+      "audience": "student",
+      "items": [
+        "사회자 · 토론을 이끌어요",
+        "찬성 대표 · 찬성 의견을 말해요",
+        "반대 대표 · 반대 의견을 말해요",
+        "기록이 · 나온 의견을 적어요",
+        "시간 지킴이 · 발언 시간을 재요",
+        "판정단 · 가장 설득력 있는 말을 골라요",
+        "질문이 · 날카로운 질문을 던져요",
+        "정리이 · 마지막에 의견을 정리해요"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-fun",
+      "mode": "assign",
+      "title": "재미 미션",
+      "kind": "secret",
+      "audience": "all",
+      "items": [
+        "끝날 때까지 말끝에 '~했어요'를 붙여 보기",
+        "친구 말에 '오~' 하고 감탄하기",
+        "오늘 '역시!'라고 한 번 외치기",
+        "말할 때 손동작을 곁들여 보기",
+        "목소리를 한 단계 밝게 해서 말하기",
+        "존댓말만 쓰며 대화해 보기",
+        "누군가의 발표에 큰 박수 먼저 시작하기",
+        "눈이 마주친 사람에게 살짝 손 흔들기",
+        "친구 이름을 불러 칭찬 한마디 하기",
+        "오늘 가장 멋진 장면을 마음속으로 뽑아 두기",
+        "가장 먼저 '좋아요' 하고 외쳐 보기",
+        "옆 사람과 눈 마주치면 미소 짓기"
+      ],
+      "questionIds": []
+    },
+    {
+      "id": "assign-trole",
+      "mode": "assign",
+      "title": "연수 역할",
+      "kind": "role",
+      "audience": "teacher",
+      "items": [
+        "사회자 · 진행을 맡아요",
+        "서기 · 내용을 정리해요",
+        "발표자 · 모둠 결과를 발표해요",
+        "시간 지킴이 · 시간을 챙겨요",
+        "분위기메이커 · 편안한 분위기를 만들어요",
+        "질문 담당 · 궁금한 점을 대표로 물어요",
+        "사진 담당 · 오늘의 장면을 남겨요",
+        "칭찬 담당 · 좋은 의견을 칭찬해요"
       ],
       "questionIds": []
     }
@@ -641,6 +776,486 @@
       "choices": [
         "운동장",
         "교실"
+      ]
+    },
+    {
+      "id": "tp11",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "수업 시간에는?",
+      "choices": [
+        "내가 말을 많이 한다",
+        "학생이 말을 많이 한다"
+      ]
+    },
+    {
+      "id": "tp12",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 없앨 수 있다면?",
+      "choices": [
+        "회의",
+        "공문"
+      ]
+    },
+    {
+      "id": "tp13",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "점심시간에는?",
+      "choices": [
+        "동료와 수다",
+        "혼자 쉬기"
+      ]
+    },
+    {
+      "id": "tp14",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "학기 말에 더 힘든 일은?",
+      "choices": [
+        "생기부 작성",
+        "성적 처리"
+      ]
+    },
+    {
+      "id": "tp15",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "교무실 에어컨 온도는?",
+      "choices": [
+        "시원하게",
+        "따뜻하게"
+      ]
+    },
+    {
+      "id": "tp16",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "퇴근 후에는?",
+      "choices": [
+        "바로 집으로",
+        "잠깐 산책이나 운동"
+      ]
+    },
+    {
+      "id": "tp17",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "더 부담되는 일은?",
+      "choices": [
+        "공개수업",
+        "학부모 총회"
+      ]
+    },
+    {
+      "id": "tp18",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "아이들에게 더 필요한 것은?",
+      "choices": [
+        "칭찬",
+        "단호함"
+      ]
+    },
+    {
+      "id": "tp19",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "수업 준비는?",
+      "choices": [
+        "미리 꼼꼼하게",
+        "전날 몰아서"
+      ]
+    },
+    {
+      "id": "tp20",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 받는다면?",
+      "choices": [
+        "연가 하루",
+        "커피 쿠폰 한 달치"
+      ]
+    },
+    {
+      "id": "tp21",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "연수는?",
+      "choices": [
+        "대면",
+        "온라인"
+      ]
+    },
+    {
+      "id": "tp22",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "회식 장소는?",
+      "choices": [
+        "시끌벅적한 고깃집",
+        "조용한 식당"
+      ]
+    },
+    {
+      "id": "tp23",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "다시 선택한다면?",
+      "choices": [
+        "같은 학교급",
+        "다른 학교급"
+      ]
+    },
+    {
+      "id": "tp24",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "시험 감독은?",
+      "choices": [
+        "앉아서",
+        "교실을 돌면서"
+      ]
+    },
+    {
+      "id": "tp25",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "수업 시작은?",
+      "choices": [
+        "바로 본론",
+        "잡담 먼저"
+      ]
+    },
+    {
+      "id": "tp26",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "교실 자리 배치는?",
+      "choices": [
+        "모둠형",
+        "줄 맞춰 앉기"
+      ]
+    },
+    {
+      "id": "tp27",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "신학기 첫 주는?",
+      "choices": [
+        "규칙부터",
+        "친해지기부터"
+      ]
+    },
+    {
+      "id": "tp28",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 더 늘린다면?",
+      "choices": [
+        "수업 연구 시간",
+        "학생 상담 시간"
+      ]
+    },
+    {
+      "id": "tp29",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "출근 시간은?",
+      "choices": [
+        "일찍 가서 여유롭게",
+        "빠듯하게 도착"
+      ]
+    },
+    {
+      "id": "tp30",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "학급 행사는?",
+      "choices": [
+        "교사가 계획한다",
+        "학생이 직접 계획한다"
+      ]
+    },
+    {
+      "id": "sp11",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "점심시간에는?",
+      "choices": [
+        "운동하기",
+        "수다 떨기"
+      ]
+    },
+    {
+      "id": "sp12",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "급식은?",
+      "choices": [
+        "빨리 먹는 편",
+        "천천히 먹는 편"
+      ]
+    },
+    {
+      "id": "sp13",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "숙제는?",
+      "choices": [
+        "집에 가자마자",
+        "미루다가 늦게"
+      ]
+    },
+    {
+      "id": "sp14",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "내 방은?",
+      "choices": [
+        "깔끔하게",
+        "편하게 어질러"
+      ]
+    },
+    {
+      "id": "sp15",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "체육 시간에는?",
+      "choices": [
+        "이기고 싶다",
+        "재미있으면 된다"
+      ]
+    },
+    {
+      "id": "sp16",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "다시 태어난다면?",
+      "choices": [
+        "고양이",
+        "강아지"
+      ]
+    },
+    {
+      "id": "sp17",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "여행은?",
+      "choices": [
+        "계획 꼼꼼히",
+        "즉흥으로"
+      ]
+    },
+    {
+      "id": "sp18",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "시험 끝나면?",
+      "choices": [
+        "게임",
+        "잠"
+      ]
+    },
+    {
+      "id": "sp19",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "평생 하나만 먹는다면?",
+      "choices": [
+        "라면",
+        "피자"
+      ]
+    },
+    {
+      "id": "sp20",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "이어폰은?",
+      "choices": [
+        "한쪽만",
+        "양쪽 다"
+      ]
+    },
+    {
+      "id": "sp21",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "교실 자리는?",
+      "choices": [
+        "맨 앞",
+        "맨 뒤"
+      ]
+    },
+    {
+      "id": "sp22",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "발표는?",
+      "choices": [
+        "먼저 손든다",
+        "지목될 때까지 기다린다"
+      ]
+    },
+    {
+      "id": "sp23",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "친구와 다투면?",
+      "choices": [
+        "먼저 사과",
+        "시간이 지나길 기다림"
+      ]
+    },
+    {
+      "id": "sp24",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "더 좋은 날씨는?",
+      "choices": [
+        "비 오는 날",
+        "눈 오는 날"
+      ]
+    },
+    {
+      "id": "sp25",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "새 학기에는?",
+      "choices": [
+        "친구 먼저 사귀기",
+        "공부 먼저 시작"
+      ]
+    },
+    {
+      "id": "sp26",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "쉬는 날에는?",
+      "choices": [
+        "집에서 뒹굴기",
+        "밖에서 놀기"
+      ]
+    },
+    {
+      "id": "sp27",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "선생님께 질문은?",
+      "choices": [
+        "수업 중에 바로",
+        "끝나고 따로"
+      ]
+    },
+    {
+      "id": "sp28",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "문제를 풀 때는?",
+      "choices": [
+        "쉬운 것부터",
+        "어려운 것부터"
+      ]
+    },
+    {
+      "id": "sp29",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "간식은?",
+      "choices": [
+        "달콤한 것",
+        "짭짤한 것"
+      ]
+    },
+    {
+      "id": "sp30",
+      "mode": "balance",
+      "type": "choice",
+      "input": "choice",
+      "score": "predict",
+      "prompt": "하나만 줄일 수 있다면?",
+      "choices": [
+        "학원 시간",
+        "숙제 양"
       ]
     }
   ]

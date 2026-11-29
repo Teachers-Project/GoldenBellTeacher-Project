@@ -671,6 +671,24 @@ input[type="file"] {
     padding: 8px 0;
 }
 
+.review-list label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.25rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.review-list input[type="checkbox"] {
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+}
+
 #my-rank {
     margin-top: 24px;
     color: var(--text);
@@ -1409,4 +1427,92 @@ body.presenting .controls .auto-close {
     min-height: 0;
     margin: 0;
     padding: 0;
+}
+
+/* 결과 분포: 글자 · 가는 선 위의 막대 · 인원. 정답 막대만 빨강, 가장 많은 쪽은 하늘색 진하게. */
+.distribution {
+    margin-top: 24px;
+}
+
+.dist-list {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dist-row {
+    display: grid;
+    grid-template-columns: minmax(6em, 28%) 1fr auto;
+    align-items: center;
+    gap: 16px;
+    font-size: clamp(1rem, 2.4vw, 1.25rem);
+}
+
+.dist-label {
+    overflow-wrap: anywhere;
+}
+
+.dist-track {
+    display: block;
+    height: 20px;
+    border-bottom: 1px solid var(--line-strong);
+}
+
+.dist-bar {
+    display: block;
+    height: 100%;
+    background: var(--sky);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.dist-row.top .dist-bar {
+    background: var(--sky-ink);
+}
+
+.dist-row.correct .dist-bar {
+    background: var(--red);
+}
+
+.dist-row.correct .dist-label {
+    color: var(--red);
+    font-weight: 700;
+}
+
+.dist-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .dist-row {
+        grid-template-columns: 1fr auto;
+    }
+
+    .dist-track {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* 모둠 이름 입력 */
+.team-names {
+    margin: 16px 0;
+}
+
+.team-name-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+    gap: 8px 16px;
+    margin-bottom: 8px;
+}
+
+.team-name-list label {
+    display: grid;
+    grid-template-columns: 1.5em 1fr;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
 }

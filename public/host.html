@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design40">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design50">
 </head>
 
 <body class="host">
@@ -45,7 +45,7 @@
                 <button id="mode-estimate" type="button" aria-pressed="false">어림</button>
                 <button id="mode-timer" type="button" aria-pressed="false">타이머</button>
                 <button id="mode-chosung" type="button" aria-pressed="false">초성</button>
-                <button id="mode-assign" type="button" aria-pressed="false">역할 배정</button>
+                <button id="mode-assign" type="button" aria-pressed="false">역할·미션 뽑기</button>
             </div>
             <p class="code-label">모둠</p>
             <div id="team-mode" class="modes" role="group" aria-label="모둠 방식">
@@ -107,6 +107,11 @@
                 </select>
                 <button id="assign-teams" class="secondary" type="button">모둠 나누기</button>
             </div>
+            <div id="team-names" class="team-names" hidden>
+                <p class="hint">모둠 이름 (비워 두면 1모둠, 2모둠처럼 번호로 부릅니다)</p>
+                <div id="team-name-list" class="team-name-list"></div>
+                <button id="suggest-names" class="secondary" type="button">이름 추천</button>
+            </div>
             <button id="start" class="primary" type="button" hidden>문제 시작</button>
             <section id="roulette" hidden>
                 <p id="roulette-wheel" class="prompt roulette-wheel"></p>
@@ -121,7 +126,7 @@
                 <ol id="coop-teams" class="team-list" hidden></ol>
             </section>
             <section id="assign" hidden>
-                <h2 id="assign-title">역할 배정</h2>
+                <h2 id="assign-title">역할·미션 뽑기</h2>
                 <p id="assign-note" class="hint"></p>
                 <ul id="assign-list" class="assign-list"></ul>
             </section>
@@ -140,6 +145,8 @@
                 <ol id="choices" class="choices" hidden></ol>
                 <p id="answer-reveal" class="answer-reveal" hidden></p>
                 <p id="explanation" class="prompt" hidden></p>
+                <div id="distribution" class="distribution" hidden></div>
+                <p id="review-hint" class="hint" hidden>학생들이 적은 답입니다. 다른 학생에게도 보여 주고 싶은 답을 체크한 뒤 '고른 답 공개'를 누르면 학생 휴대폰에 나타납니다.</p>
                 <ul id="review-list" class="review-list" hidden></ul>
                 <p id="published" class="prompt" hidden></p>
             </section>
@@ -180,7 +187,7 @@
             <button id="announce-close" class="secondary" type="button">닫기</button>
         </div>
     </section>
-    <script type="module" src="js/host.js?v=20261127-design40"></script>
+    <script type="module" src="js/host.js?v=20261127-design50"></script>
 </body>
 
 </html>
