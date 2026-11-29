@@ -234,5 +234,92 @@ service cloud.firestore {
             || request.resource.data.count >= resource.data.count);
       }
     }
+
+    // ===== 교사 익명 게시판(techerboard) =====
+    // 클래스벨의 isTeacher()(구글 로그인 + teachers 목록)와 이름이 겹치지 않게 따로 둔다.
+    // 익명 로그인(방 참가자)은 게시판 쪽 로그인으로 치지 않는다.
+    function isBoardUser() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != "anonymous";
+    }
+
+    function isBoardAdmin() {
+      return isBoardUser() && request.auth.token.admin == true;
+    }
+
+    // 이메일 인증이 살아 있는 교사. 만료일(expiresAt)은 서버 함수가 1년 뒤로 적는다.
+    function isVerifiedTeacher() {
+      return isBoardUser()
+        && exists(/databases/$(database)/documents/teacherVerifications/$(request.auth.uid))
+        && get(/databases/$(database)/documents/teacherVerifications/$(request.auth.uid)).data.expiresAt > request.time;
+    }
+
+    match /users/{uid} {
+      allow read: if isBoardUser() && request.auth.uid == uid;
+      allow create: if isBoardUser() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() > 0
+        && request.resource.data.nickname.size() <= 16;
+      allow update: if isBoardUser() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
+        && request.resource.data.nickname.size() <= 16;
+      // 계정 삭제는 클라이언트에서 하지 않는다. 요청 흐름(후속 작업)으로만 처리한다.
+      allow delete: if false;
+    }
+
+    match /teacherVerifications/{uid} {
+      allow read: if isBoardUser() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    match /emailCodes/{uid} {
+      allow read, write: if false;
+    }
+
+    match /public_questions/{questionId} {
+      allow read: if isVerifiedTeacher();
+      allow create: if isVerifiedTeacher()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.reportCount == 0
+        && request.resource.data.createdAt == request.time;
+      allow update: if isVerifiedTeacher()
+        && resource.data.authorUid == request.auth.uid
+        && request.resource.data.authorUid == resource.data.authorUid
+        && request.resource.data.reportCount == resource.data.reportCount;
+      allow delete: if (isVerifiedTeacher() && resource.data.authorUid == request.auth.uid) || isBoardAdmin();
+    }
+
+    match /posts/{postId} {
+      allow read: if isVerifiedTeacher();
+      allow create: if isVerifiedTeacher()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.body is string
+        && request.resource.data.body.size() > 0
+        && request.resource.data.body.size() <= 2000
+        && request.resource.data.reportCount == 0
+        && request.resource.data.createdAt == request.time;
+      // 작성 후 24시간 안에서만 작성자가 고칠 수 있다.
+      allow update: if isVerifiedTeacher()
+        && resource.data.authorUid == request.auth.uid
+        && request.time < resource.data.createdAt + duration.value(24, 'h')
+        && request.resource.data.authorUid == resource.data.authorUid
+        && request.resource.data.reportCount == resource.data.reportCount
+        && request.resource.data.body.size() <= 2000;
+      allow delete: if (isVerifiedTeacher() && resource.data.authorUid == request.auth.uid) || isBoardAdmin();
+    }
+
+    // 신고는 서버 함수만 만든다. 자기 글 신고와 중복 신고를 서버에서 막는다.
+    match /reports/{reportId} {
+      allow read: if isBoardAdmin();
+      allow write: if false;
+    }
+
+    // 관리자 삭제 기록. 관리자만 남길 수 있고, 고치거나 지울 수 없다.
+    match /moderationLog/{logId} {
+      allow read: if isBoardAdmin();
+      allow create: if isBoardAdmin();
+      allow update, delete: if false;
+    }
   }
 }
