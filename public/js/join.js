@@ -50,6 +50,8 @@ const sliderSubmit = document.getElementById("slider-submit");
 const timingTap = document.getElementById("timing-tap");
 const timingClock = document.getElementById("timing-clock");
 const myTeam = document.getElementById("my-team");
+const teamPick = document.getElementById("team-pick");
+const teamButtons = document.getElementById("team-buttons");
 const choiceStep = document.getElementById("choice-step");
 const myAssignment = document.getElementById("my-assignment");
 const assignmentKind = document.getElementById("assignment-kind");
@@ -591,7 +593,7 @@ function watchRoom(code) {
         }
         const team = room?.teams?.[currentUser?.uid];
         myTeam.hidden = !team;
-        myTeam.textContent = team ? `${team}팀` : "";
+        myTeam.textContent = team ? `${team}모둠` : "";
         if (room?.mode === "coop-tap") {
             if (room.phase === "tap" || room.phase === "tap-result") {
                 showCoop(room);
@@ -756,17 +758,47 @@ async function submitChoice(choice) {
     await submitAnswer({ choice });
 }
 
-async function joinRoom(code, nickname) {
+function showTeamPicker(code, nickname, count) {
+    teamButtons.replaceChildren(...Array.from({ length: count }, (_, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${index + 1}모둠`;
+        button.addEventListener("click", async () => {
+            teamButtons.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+            try {
+                await joinRoom(code, nickname, index + 1);
+            } catch (error) {
+                showStatus(toKoreanError(error), true);
+                teamButtons.querySelectorAll("button").forEach((item) => { item.disabled = false; });
+            }
+        });
+        return button;
+    }));
+    teamPick.hidden = false;
+    showStatus("모둠을 골라 주세요.");
+}
+
+async function joinRoom(code, nickname, team = 0) {
     const room = await getDoc(doc(db, "rooms", code));
     if (!room.exists()) {
         showStatus("없는 방 코드입니다.", true);
         return;
     }
 
+    const info = room.data();
+    const teamCount = Number(info.teamCount || 0);
+    // 자리 모둠 방: 모둠을 고른 뒤에만 입장한다.
+    if (info.teamMode === "seat" && teamCount >= 2 && teamCount <= 8 && !team) {
+        showTeamPicker(code, nickname, teamCount);
+        return;
+    }
+
     await setDoc(doc(db, "rooms", code, "players", currentUser.uid), {
         nickname,
-        joinedAt: serverTimestamp()
+        joinedAt: serverTimestamp(),
+        ...(team >= 1 && team <= teamCount ? { team } : {})
     });
+    teamPick.hidden = true;
     sessionStorage.setItem(JOIN_KEY, JSON.stringify({ code, nickname }));
     showWaiting(code, nickname);
 }

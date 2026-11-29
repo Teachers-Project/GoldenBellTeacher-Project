@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="64x64" href="brand/favicon-64.png">
     <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-gov.min.css">
-    <link rel="stylesheet" href="css/app.css?v=20261127-design27">
+    <link rel="stylesheet" href="css/app.css?v=20261127-design31">
 </head>
 
 <body>
@@ -26,6 +26,10 @@
             </label>
             <button id="join" class="primary" type="submit">입장하기</button>
             <p id="status"></p>
+            <section id="team-pick" hidden>
+                <p class="code-label">우리 모둠을 골라 주세요</p>
+                <div id="team-buttons" class="modes"></div>
+            </section>
         </form>
         <section id="waiting" class="waiting" hidden>
             <strong id="welcome"></strong>
@@ -87,7 +91,7 @@
             <button id="leave-room" class="secondary" type="button">방 나가기</button>
         </section>
     </main>
-    <script type="module" src="js/join.js?v=20261127-design27"></script>
+    <script type="module" src="js/join.js?v=20261127-design31"></script>
 </body>
 
 </html>

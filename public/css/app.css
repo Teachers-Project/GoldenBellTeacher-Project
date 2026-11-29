@@ -1362,3 +1362,17 @@ body.presenting .controls .auto-close {
 .font-row button { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); background: #fff; border-radius: var(--radius); cursor: pointer; }
 .font-row button[aria-pressed="true"] { border: 2px solid #1f2326; font-weight: 600; background: var(--sky); }
 .logo-row { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+#players li select { width: auto; max-width: 150px; min-height: 40px; margin: 6px 8px 0 0; padding: 0 10px; font-size: 14px; }
+
+.choose { max-width: 640px; margin-top: 24px; border-top: 2px solid var(--text); }
+.choose-row { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; row-gap: 2px; align-items: baseline; padding: 20px 8px 20px 0; border-bottom: 1px solid var(--line); color: var(--text); text-decoration: none; }
+.choose-row:hover { background: #f4f8fa; }
+.choose-row:focus-visible { outline: 2px solid var(--sky-ink); outline-offset: -2px; }
+.choose-who { grid-row: 1 / span 2; align-self: start; padding-top: 4px; font-size: 14px; font-weight: 700; color: var(--sky-ink); }
+.choose-row strong { font-size: 20px; }
+.choose-desc { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.choose-guide { margin-top: 20px; }
+@media (max-width: 480px) {
+  .choose-row { grid-template-columns: 1fr; padding: 18px 0; }
+  .choose-who { grid-row: auto; padding: 0; }
+}
