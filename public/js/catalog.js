@@ -35,6 +35,16 @@ export async function checkTeacher(db, email) {
     }
 }
 
+// 교사 확인. 교사 인증을 방금 마쳤다면 로그인 토큰에 아직 반영되지 않았을 수 있어서,
+// 처음 실패하면 토큰을 새로 받아 한 번 더 확인한다.
+export async function checkTeacherFresh(db, user) {
+    if (await checkTeacher(db, user.email)) {
+        return true;
+    }
+    await user.getIdToken(true);
+    return checkTeacher(db, user.email);
+}
+
 // 이번 판에 나오는 문제의 정답만 읽는다. 정답 전체를 읽으면 문제 수만큼 읽기 횟수가 든다.
 export async function loadAnswersFor(db, questionIds, cache = {}) {
     const missing = [...new Set(questionIds)].filter((id) => id && !(id in cache));

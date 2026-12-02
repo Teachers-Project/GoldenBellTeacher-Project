@@ -16,7 +16,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { CODE_ALPHABET, firebaseConfig } from "./config.js";
 import { ROUND_SIZE, buildRoundIds, loadRound, useStoredCatalog } from "./first-question.js";
-import { checkTeacher, loadAnswersFor, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
+import { checkTeacherFresh, loadAnswersFor, loadStoredGameSet, loadStoredMissions, loadStoredQuestions } from "./catalog.js";
 import { rouletteView } from "./roulette.js";
 import { nextStanding } from "./standing.js";
 import { canPublishText } from "./nickname.js";
@@ -29,6 +29,8 @@ import { isMuted, onMuteChange, playAnnounce, playResult, setMuted, setScene, st
 import { fillChoice } from "./choice-item.js";
 import { choiceLabel, cleanTeamName, cycleTeam, dealAssignments, dealTeams, judgeAnswers, majorityChoices, nextItem, nextStreak, previousOf, questionTypeOf, roundInput, roundScore, streakBonus, suggestTeamNames, teamLabel, teamStandings } from "./round-flow.js";
 const ROOM_KEY = "goldenbell.hostRoomCode";
+// 새로 고치거나 다시 열었을 때 이어가는 방은 이 시간 안에 만든 방만이다. 오래된 방은 이어가지 않는다.
+const ROOM_RESTORE_MS = 12 * 60 * 60 * 1000;
 // 문제를 순서대로 푸는 모드. 골든벨만 번호판에서 고른다.
 const LINEAR_MODES = ["speed", "chosung", "balance", "estimate", "timer"];
 // 묶음 없이 시작하는 모드
@@ -1700,6 +1702,11 @@ async function restoreRoom(uid) {
         localStorage.removeItem(ROOM_KEY);
         return false;
     }
+    const createdAtMs = snapshot.data().createdAt?.toMillis?.();
+    if (Number.isFinite(createdAtMs) && Date.now() - createdAtMs > ROOM_RESTORE_MS) {
+        localStorage.removeItem(ROOM_KEY);
+        return false;
+    }
     // 파일로 만든 방은 정답이 이 브라우저 메모리에만 있다. 새로 고친 뒤에는 이어서 채점할 수 없다.
     if (snapshot.data().bundleId === FILE_BUNDLE && !fileRound) {
         localStorage.removeItem(ROOM_KEY);
@@ -1725,7 +1732,7 @@ function toKoreanError(error) {
         return "이 주소에서는 구글 로그인을 쓸 수 없습니다. Firebase 콘솔의 승인된 도메인을 확인해 주세요.";
     }
     if (error.code === "permission-denied") {
-        return "권한이 없습니다. 교사 목록에 있는 계정인지, Firestore 규칙을 배포했는지 확인해 주세요.";
+        return "권한이 없습니다. 교사 인증(teacher.me.kr)을 마친 계정인지 확인해 주세요. 방금 인증했다면 로그아웃 후 다시 로그인해 보세요.";
     }
     if (!error.code && error.message) {
         return error.message;
@@ -1754,11 +1761,11 @@ onAuthStateChanged(auth, async (user) => {
     }
 
     try {
-        if (!await checkTeacher(db, user.email)) {
+        if (!await checkTeacherFresh(db, user)) {
             loginButton.hidden = false;
             createButton.hidden = true;
             modePicker.hidden = true;
-            showStatus(`${user.email} 계정은 교사 목록에 없습니다. 관리자에게 등록을 요청하거나 다른 계정으로 로그인해 주세요.`, true);
+            showStatus(`${user.email} 계정은 교사 인증이 되어 있지 않습니다. teacher.me.kr에서 교사 인증을 마친 뒤 다시 로그인해 주세요.`, true);
             return;
         }
     } catch (error) {
@@ -1860,6 +1867,24 @@ function selectAudience(audience) {
     }
 }
 
+// 모드마다 한 줄 설명. 방 만들기 화면의 모드 버튼 아래에 보인다.
+const MODE_HINTS = {
+    speed: "선택지를 골라 답해요. 빨리 맞힐수록 점수가 높고, 틀려도 탈락하지 않아요.",
+    goldenbell: "틀리면 탈락해요. 끝까지 남은 학생이 우승이에요.",
+    roulette: "룰렛을 돌려 미션을 뽑아요. 활동을 시작하거나 벌칙·보상을 정할 때 좋아요.",
+    "coop-tap": "모두가 휴대폰을 눌러 제한 시간 안에 목표 횟수를 함께 채워요.",
+    balance: "정답 없이 두 선택지 중 하나를 골라요. 결과 분포를 같이 보며 이야기하기 좋아요.",
+    estimate: "숫자로 답해요. 정답에 가까울수록 점수가 높아요.",
+    timer: "목표 시간에 맞춰 멈춰요. 가장 가깝게 멈춘 사람이 이겨요.",
+    chosung: "초성과 설명을 보고 단어를 직접 입력해요. 빨리 맞힐수록 유리해요.",
+    assign: "학생에게 역할이나 미션을 무작위로 나눠요. 각자 휴대폰에서만 보여요."
+};
+const modeHint = document.getElementById("mode-hint");
+function showModeHint() {
+    modeHint.textContent = MODE_HINTS[selectedMode] || "";
+    modeHint.hidden = !modeHint.textContent;
+}
+
 function selectMode(mode) {
     if (bundleSelect.value) {
         bundleChoice[`${selectedAudience}:${selectedMode}`] = bundleSelect.value;
@@ -1868,6 +1893,7 @@ function selectMode(mode) {
     Object.entries(MODE_BUTTONS).forEach(([key, button]) => {
         button.setAttribute("aria-pressed", String(key === mode));
     });
+    showModeHint();
     if (bundles.length) {
         fillBundles();
     }
@@ -2165,6 +2191,7 @@ Object.assign(MODE_BUTTONS, {
     "coop-tap": modeCoopButton,
     assign: modeAssignButton
 });
+showModeHint();
 
 loginButton.addEventListener("click", () => {
     signInWithPopup(auth, new GoogleAuthProvider())
