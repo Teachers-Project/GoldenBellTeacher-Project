@@ -13,7 +13,7 @@ import {
     where
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { firebaseConfig } from "./config.js";
-import { checkTeacher } from "./catalog.js";
+import { checkTeacherFresh } from "./catalog.js";
 import { buildQuestionFile, parseQuestionFile } from "./question-file.js";
 import { THEMES, FONTS, DEFAULT_THEME, applyThemeTo, normalizeTheme, compressLogo } from "./theme.js";
 import { compressImage, showImage } from "./question-image.js";
@@ -182,7 +182,7 @@ onAuthStateChanged(auth, async (user) => {
 
     statusText.textContent = `${user.email} 로 로그인됨. 교사 확인 중...`;
     try {
-        const isTeacher = await checkTeacher(db, user.email);
+        const isTeacher = await checkTeacherFresh(db, user);
         if (!isTeacher) {
             statusText.textContent = "";
             deniedText.hidden = false;
